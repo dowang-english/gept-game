@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>撤離行動英語</title>
+<meta name="robots" content="noindex">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+/* 版面：指揮中心(戰區地圖) → 全寬戰場+HUD → 戰績 */
+[hidden]{display:none!important}
+body{margin:0}
+:root{color-scheme:dark;--bg:#0f1411;--panel:#19211c;--line:#34443a;--fg:#e8eee6;--dim:#93a597;--accent:#c8f25a;--bad:#ff6b63;--good:#6fe08a;--disp:"Chakra Petch","Noto Sans TC",sans-serif}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans TC",sans-serif}
+main{max-width:960px;margin:auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--disp);margin:0 0 8px;letter-spacing:.04em}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--dim)}.stats b{color:var(--accent);font-family:var(--disp);font-size:1.2em}
+.meter{height:8px;background:var(--line);flex:1;min-width:60px}.meter i{display:block;height:100%;background:var(--accent)}
+#map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-block:14px}
+.zone{display:block;padding:0;background:var(--panel);border:1px solid var(--line);color:var(--fg);text-align:left;cursor:pointer;font:700 19px var(--disp);overflow:hidden;transition:transform .15s,border-color .15s}
+.zone img{display:block;width:100%;aspect-ratio:12/7;object-fit:cover;background:#223}
+.zone span{display:block;padding:10px 12px 0}.zone small{display:block;padding:0 12px 12px;font:13px "Noto Sans TC",sans-serif;color:var(--dim)}
+.zone:hover{transform:translateY(-3px);border-color:var(--accent)}.zone.locked img{filter:grayscale(1) brightness(.45)}
+@media(max-width:700px){#map{grid-template-columns:1fr}}
+.voice{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.btn{font:700 16px "Noto Sans TC",sans-serif;background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:11px 16px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}.btn.main{background:var(--accent);color:#14190f;border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#stage{position:relative;overflow:hidden;border:1px solid var(--line);user-select:none;-webkit-user-select:none}
+#cv,#hud2{position:absolute;inset:0;width:100%;height:100%;display:block}#hud2{touch-action:none;-webkit-touch-callout:none}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 110px #000a}
+.hud{position:absolute;z-index:2;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--disp);pointer-events:none}
+.hud>span,.hud>div{background:#07100bd0;padding:4px 10px;border-left:3px solid var(--accent)}
+.hud>div{display:flex;gap:8px;align-items:center}.hud .meter{width:110px;min-width:80px;flex:none}
+.hud .btn{margin-left:auto;padding:4px 12px;pointer-events:auto;background:#07100bd0}
+#stage.hit::after{animation:hit .5s}@keyframes hit{30%{box-shadow:inset 0 0 90px 30px #ff2a1fcc}}
+#modal{position:fixed;inset:0;background:#000c;display:flex;padding:max(16px,env(safe-area-inset-top,0px)) 16px;overflow:auto;z-index:20}
+#card{margin:auto;background:var(--panel);border:1px solid var(--accent);padding:20px;width:min(600px,100%);box-sizing:border-box}
+.tag{font:600 14px var(--disp);color:var(--accent)}.clock{float:right;color:var(--bad);font:700 20px var(--disp)}
+.q{font-size:20px;font-weight:700;margin:10px 0}.hint,.why{color:var(--dim)}
+.opts{display:grid;gap:8px}.opt{text-align:left}.opt.good{border-color:var(--good);background:#1f3b27}.opt.bad{border-color:var(--bad);background:#40201e}
+p.good,h2.good{color:var(--good)}p.bad,h2.bad{color:var(--bad)}.ans{font-weight:700}
+.slot,.bank{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.slot{min-height:46px;border-bottom:2px dashed var(--line);padding-bottom:6px}
+.tile{font:700 18px var(--disp);background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:8px 13px;cursor:pointer}.tile:disabled{opacity:.25}
+.type{display:block;box-sizing:border-box;width:100%;font:700 22px var(--disp);background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:10px 12px;margin-bottom:10px}.type:focus{outline:3px solid var(--accent)}
+.passage{white-space:pre-wrap;background:var(--bg);padding:12px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000e;border:1px solid var(--accent);padding:8px 14px;width:max-content;max-width:88%;opacity:0;pointer-events:none;z-index:15}#toast.on{opacity:1}
+.row{display:flex;gap:10px;align-items:center;margin-block:6px}#days{white-space:pre-wrap;color:var(--dim);font-family:inherit}
+.arm{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;margin-block:14px;align-items:start}
+#pv{width:100%;height:auto;border:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:18px}
+.item{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);padding:10px}.item.on{border-color:var(--accent)}.item small{color:var(--dim);flex:1}
+@media(max-width:700px){.arm{grid-template-columns:1fr}#pv{position:static;max-width:300px;margin:auto}}
+#fire{position:absolute;z-index:3;right:14px;bottom:14px;width:84px;height:84px;border-radius:50%;border:3px solid #ff8a5c;background:#c23b22d0;color:#fff;font:700 19px var(--disp);cursor:pointer;touch-action:manipulation}
+#fire small{display:block;font:11px "Noto Sans TC",sans-serif}#fire:active{transform:scale(.93)}
+#radio{position:absolute;z-index:2;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:88%;background:#07100be0;border:1px solid #4bb8ff88;padding:6px 14px;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+#radio.on{opacity:1}#radio b{display:block;font-size:12px;color:#4bb8ff}#radio span{display:block;font:700 17px var(--disp)}#radio small{color:var(--dim)}
+#lootcard{position:absolute;z-index:2;right:12px;top:38%;min-width:130px;background:#07100be8;border:2px solid;padding:8px 14px;text-align:center;pointer-events:none;opacity:0}
+#lootcard b,#lootcard span,#lootcard em{display:block}#lootcard span{font:700 16px var(--disp)}#lootcard em{font-style:normal;color:var(--accent)}
+#lootcard.on{animation:loot 2.8s forwards}@keyframes loot{0%{opacity:0;transform:translateX(40px) scale(.8)}10%,82%{opacity:1;transform:none}100%{opacity:0}}
+body:has(#game:not([hidden])) #toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){#radio{top:96px}#radio span{font-size:14px}}
+#focus{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin-bottom:18px}#focus label{background:var(--panel);border:1px solid var(--line);padding:8px 10px;cursor:pointer}#focus input{accent-color:var(--accent)}#mocks{white-space:pre-wrap;color:var(--dim);font-family:inherit}
+.shadow{border:1px solid var(--line);background:var(--bg);padding:12px;margin-block:10px}.shadow>b{color:var(--accent)}.shadow .type{flex-basis:100%}.shadow p{margin:8px 0}
+#card.dictating .qbody,#card.dictating .why,#card.dictating .ans{display:none}
+#resume{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--accent);background:var(--panel);padding:10px 14px;margin-top:10px}#resume .btn{margin-left:auto}
+</style>
+<main>
+<section id="base">
+<h1>撤離行動英語</h1>
+<div class="stats"><span>隊員 <b id="who"></b> <button class="btn" id="switch" style="padding:0 8px;font-size:13px">換人</button></span><span>軍資 <b id="money">0</b></span><span>金幣 <b id="coins">0</b></span><span>連續出勤 <b id="streak">0</b> 天</span><span>本週 <b id="week">0</b> / 5 天</span><span>待清除錯題 <b id="due">0</b></span><span>裝備 <b id="kit"></b></span><span>今日出勤 <b id="mins">0</b> / 60 分鐘</span></div>
+<div class="meter" style="margin-top:6px"><i id="bar"></i></div>
+<div id="resume" hidden><b>有一場行動進行中</b><span id="resumeText"></span><button class="btn main" id="resumeGo">接著做</button></div>
+<div id="map">
+<button class="zone" data-g="1"><img alt="舊港訓練場實景"><span>舊港訓練場</span><small></small></button>
+<button class="zone" data-g="2"><img alt="紅岩水壩實景"><span>紅岩水壩</span><small></small></button>
+<button class="zone" data-g="3"><img alt="極光發射站實景"><span>極光發射站</span><small></small></button>
+</div>
+<p><b>任務：</b>清完地圖上全部目標、無人機與首領，再到撤離點通過 5 題驗收（至少對 4 題），才算當天成功。每答對一題回復 5 點生命。一週 5 天成功可得金幣與隱藏裝備。<br><span class="hint">電腦用 WASD 或方向鍵移動，也可用滑鼠點目的地；平板用手指按住拖曳就是搖桿，輕點可自動前往。靠上物件就會互動。紅圈是無人機偵測範圍。</span></p>
+<button class="btn main" id="toArmory">軍械庫：武器與服裝</button> <button class="btn" id="mock">模擬考 20 題</button> <button class="btn" id="toReport">段考範圍與戰績（家長）</button>
+</section>
+<section id="game" hidden>
+<div id="stage"><canvas id="cv"></canvas><canvas id="hud2"></canvas>
+<div id="radio" role="status"></div><div id="lootcard"></div><button id="fire" aria-label="開火">開火<small>空白鍵</small></button>
+<div class="hud"><div>生命 <b id="hpn">100</b><div class="meter"><i id="hp"></i></div></div><span>物資 <b id="loot">0</b></span><span id="goal"></span><button class="btn" id="pause">暫停離開</button><button class="btn" id="quit" style="margin-left:0">撤退</button></div></div>
+</section>
+<section id="armory" hidden>
+<h1>軍械庫</h1><div class="stats"><span>軍資 <b id="money2">0</b></span><span>累積撤離 <b id="wins">0</b> 次</span></div>
+<div class="arm"><canvas id="pv" width="480" height="520" aria-label="角色預覽"></canvas><div id="shop"></div></div>
+<button class="btn main" id="back2">回指揮中心</button>
+</section>
+<section id="report" hidden>
+<h2>段考範圍</h2><p class="hint">勾選這次段考的課次，約七成題目會從勾選範圍出。考完請取消勾選，恢復七八年級 80%、九年級 20%。</p><div id="focus"></div>
+<h2>模擬考成績</h2><pre id="mocks"></pre>
+<h2>答題正確率</h2><div id="stats"></div>
+<h2>待清除錯題</h2><ul id="wrong"></ul>
+<h2>最近出勤</h2><pre id="days"></pre>
+<button class="btn main" id="back">回指揮中心</button>
+</section>
+</main>
+<div id="modal" hidden><div id="card"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* 獨立網頁版：語音辨識改用瀏覽器內建功能；沒有雲端，紀錄存在這台裝置 */
+(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,partialCb,finalCb,stateCb,stopping=null;
+const code=e=>e==='not-allowed'||e==='service-not-allowed'?'not_granted':e==='audio-capture'||e==='language-not-supported'?'unavailable':e==='network'?'upstream_error':null;
+const dictation={onPartial:f=>partialCb=f,onFinal:f=>finalCb=f,onState:f=>stateCb=f,active:()=>!!rec,
+ start:({language}={})=>new Promise((ok,no)=>{if(rec){try{rec.abort()}catch(e){}}const r=new SR();rec=r;let fail=null,started=false;r.lang=language||'en-US';r.continuous=true;r.interimResults=true;
+   r.onstart=()=>{started=true;stateCb?.({state:'listening'});ok()};
+   r.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalCb?.({text:' '+t});else p+=t}partialCb?.({text:p})};
+   r.onerror=e=>{fail=code(e.error)};
+   r.onend=()=>{if(rec!==r)return;rec=null;if(!started){no({code:fail||'upstream_error'});return}const s=stopping;stopping=null;stateCb?.({state:'idle',reason:s?'stopped':fail||'ended'});s?.()};
+   try{r.start()}catch(e){rec=null;no({code:'unavailable'})}}),
+ stop:()=>new Promise(ok=>{if(!rec)return ok();const r=rec;stopping=ok;try{r.stop()}catch(e){}setTimeout(()=>{if(stopping===ok){stopping=null;rec=null;try{r.abort()}catch(e){}ok()}},2500)})};
+window.claude={use:async n=>n==='dictation'&&SR?dictation:null}})();
+</script>
+<script>
+
+/* 題庫：vocab "英|中"；mc [題目,正解,誤1,誤2,誤3,解析]；tr [中文,英文,提示]；ls [播放內容,問題,正解,誤1,誤2]；rd {t,q:[[問,正,誤,誤,誤,解析]]} */
+const BANK={
+1:{
+vocab:"breakfast|早餐;library|圖書館;kitchen|廚房;weather|天氣;family|家庭;student|學生;hungry|飢餓的;expensive|昂貴的;yesterday|昨天;usually|通常;bicycle|腳踏車;hospital|醫院;birthday|生日;between|在兩者之間;favorite|最喜愛的;January|一月;Wednesday|星期三;vegetable|蔬菜",
+gr:[
+["My brother ___ to school by bus every day.","goes","go","going","gone","主詞第三人稱單數 + every day，現在式動詞加 es。"],
+["___ you busy now?","Are","Do","Is","Does","busy 是形容詞，要用 be 動詞；you 搭配 Are。"],
+["There ___ two books and a pen on the desk.","are","is","has","have","There be 看最靠近的名詞 two books，用 are。"],
+["Look! The dog ___ in the park.","is running","runs","run","ran","Look! 表示正在發生，用現在進行式。"],
+["This is Amy. ___ hair is long.","Her","She","Hers","He","名詞前用所有格 Her。"],
+["Can your sister ___ the piano?","play","plays","playing","played","助動詞 can 後面接原形。"],
+["How ___ water do you drink every day?","much","many","long","often","water 不可數，用 How much。"],
+["We have English class ___ Monday.","on","in","at","to","星期前用 on。"],
+["Tom doesn't ___ breakfast.","eat","eats","ate","eating","doesn't 後面接原形。"],
+["___ is your birthday? It's in May.","When","Where","Who","How","回答是時間，用 When。"],
+["Please give the ball to ___.","me","I","my","mine","介系詞 to 後面用受格。"],
+["The cat is sleeping ___ the chair.","under","between","from","of","「在椅子下」用 under。"],
+["My parents ___ at home last night.","were","was","are","did","last night 是過去，複數主詞用 were。"],
+["Don't ___ in the library.","talk","talking","talks","to talk","否定祈使句：Don't + 原形。"]],
+tr:[["我弟弟每天打籃球。","My brother plays basketball every day"],["桌上有三顆蘋果。","There are three apples on the table"],["她現在正在看電視。","She is watching TV now"],["你昨天去哪裡？","Where did you go yesterday"],["我不喜歡喝牛奶。","I don't like to drink milk"],["他的爸爸是一位醫生。","His father is a doctor"],["你會游泳嗎？","Can you swim"],["我們通常七點吃晚餐。","We usually eat dinner at seven"]],
+ls:[["I get up at six thirty every morning.","說話者幾點起床？","6:30","6:13","7:30"],["Where is my cap? It's under the bed.","帽子在哪裡？","床下","椅子下","桌上"],["May I have two hamburgers and one cola, please?","說話者點了什麼？","兩個漢堡、一杯可樂","一個漢堡、兩杯可樂","兩個漢堡、兩杯可樂"],["It is rainy today, so take your umbrella.","今天天氣如何？","下雨","晴天","下雪"],["My mother is a nurse. She works in a hospital.","說話者的媽媽在哪裡工作？","醫院","學校","餐廳"],["I like dogs, but my sister likes cats.","姊妹喜歡什麼？","貓","狗","鳥"]],
+rd:[{t:"Kevin is thirteen. He gets up at seven and walks to school. His favorite subject is P.E. because he likes to play basketball. After school, he does his homework first. Then he plays video games for thirty minutes.",q:[["How does Kevin go to school?","He walks.","By bus.","By bike.","By car.","文中 walks to school。"],["What does Kevin do first after school?","His homework.","Play games.","Play basketball.","Eat dinner.","does his homework first。"]]},{t:"SPORTS DAY\nDate: Friday, November 6\nTime: 8:00 a.m. – 3:00 p.m.\nPlace: School playground\nBring your own water. No food from outside.",q:[["What should students bring?","Water","Lunch","A ball","Money","Bring your own water。"],["How long is Sports Day?","Seven hours","Five hours","Three hours","Eight hours","8:00 到 3:00 共 7 小時。"]]}]},
+2:{
+vocab:"experience|經驗;decide|決定;dangerous|危險的;comfortable|舒適的;environment|環境;practice|練習;successful|成功的;medicine|藥;message|訊息;invite|邀請;culture|文化;protect|保護;healthy|健康的;popular|受歡迎的;neighbor|鄰居;quickly|快速地;museum|博物館;difficult|困難的;borrow|借入;remember|記得",
+gr:[
+["I ___ my homework when Mom came home.","was doing","do","am doing","have done","媽媽回家時「正在做」，用過去進行式。"],
+["If it ___ tomorrow, we will stay home.","rains","will rain","rained","raining","if 條件句用現在式代替未來式。"],
+["Jack is ___ than his father.","taller","tall","tallest","more tall","than 前用比較級。"],
+["This is the ___ movie I have ever seen.","most interesting","more interesting","interestingest","interesting","the + 最高級。"],
+["You look ___. What happened?","sad","sadly","sadness","to sad","look 是連綴動詞，後面接形容詞。"],
+["My father enjoys ___ on weekends.","fishing","to fish","fish","fished","enjoy 後接 V-ing。"],
+["She wants ___ a doctor in the future.","to be","being","be","is","want 後接 to V。"],
+["The soup smells ___.","good","well","nicely","deliciously","感官動詞 smell + 形容詞。"],
+["It took me two hours ___ the report.","to finish","finishing","finish","finished","It takes + 人 + 時間 + to V。"],
+["He spent all day ___ video games.","playing","to play","play","played","spend + 時間 + V-ing。"],
+["I have two pens. One is red, and ___ is blue.","the other","another","other","others","兩者中的另一個用 the other。"],
+["My mom made me ___ my room.","clean","to clean","cleaning","cleaned","使役動詞 make + 受詞 + 原形。"],
+["___ good news it is!","What","How","What a","How a","news 不可數，用 What + 形容詞 + 名詞。"],
+["Either you or he ___ wrong.","is","are","be","am","either A or B，動詞看靠近的 he。"],
+["I was tired, ___ I went to bed early.","so","because","but","or","前因後果用 so。"],
+["___ it was raining, they played baseball.","Although","Because","If","So","「雖然下雨仍打球」用 Although，且不與 but 連用。"],
+["You had better ___ late again.","not be","not to be","don't be","not being","had better not + 原形。"],
+["Winnie is as ___ as her sister.","careful","more careful","most careful","carefully","as + 原級 + as；be 動詞後用形容詞。"]],
+tr:[["如果明天下雨，我們會待在家。","If it rains tomorrow we will stay home"],["他比他的哥哥跑得快。","He runs faster than his brother"],["當我媽媽回家時，我正在睡覺。","I was sleeping when my mother came home"],["學英文對我來說很重要。","It is important for me to learn English"],["她花了兩小時寫功課。","She spent two hours doing her homework"],["你昨天為什麼沒有來學校？","Why didn't you come to school yesterday"],["我的老師叫我們保持安靜。","My teacher asked us to be quiet"],["這是我看過最好看的電影。","This is the best movie I have ever seen"],["他太累了，以致於無法走路。","He was so tired that he couldn't walk"],["打籃球是我最喜歡的運動。","Playing basketball is my favorite sport"]],
+ls:[["The movie starts at seven fifteen. Let's meet twenty minutes before it.","他們幾點見面？","6:55","7:35","7:15"],["I wanted to ride my bike, but it was broken, so I took the bus.","說話者怎麼去的？","搭公車","騎腳踏車","走路"],["You look sick. You had better see a doctor.","說話者建議什麼？","去看醫生","早點睡覺","多喝水"],["Amy is taller than Ben, and Ben is taller than Cindy.","誰最高？","Amy","Ben","Cindy"],["Could you turn down the music? The baby is sleeping.","說話者希望對方做什麼？","把音樂關小聲","抱小寶寶","打開音樂"],["The shirt was eight hundred dollars, but I got it for half price.","說話者花了多少錢？","400 元","800 元","600 元"],["I used to hate vegetables, but now I eat them every day.","說話者現在如何？","每天吃蔬菜","討厭蔬菜","很少吃蔬菜"]],
+rd:[{t:"Lisa used to be shy. Last year, her teacher asked her to join the English speech club. At first, she was so nervous that her voice shook. She practiced in front of a mirror every night. Three months later, she won second prize in a school contest. Now she enjoys speaking in front of people.",q:[["What did Lisa do to get better?","She practiced every night.","She changed schools.","She read more novels.","She asked for a prize.","practiced in front of a mirror every night。"],["What can we learn from the story?","Practice can help people change.","Shy people cannot speak English.","Winning is the only goal.","Mirrors are expensive.","主旨：練習帶來改變。"]]},{t:"Hi Ben,\nI can't go to the museum with you on Saturday because I have to take care of my little sister. My parents will be out all day. How about Sunday afternoon? If that works, let's meet at the station at 1:30.\nJoe",q:[["Why can't Joe go on Saturday?","He has to look after his sister.","He is sick.","The museum is closed.","He has a test.","take care of = look after。"],["When does Joe want to meet?","Sunday at 1:30 p.m.","Saturday at 1:30 p.m.","Sunday morning","Saturday afternoon","Sunday afternoon 1:30。"]]}]},
+3:{
+vocab:"pollution|污染;opportunity|機會;influence|影響;especially|尤其;communicate|溝通;government|政府;knowledge|知識;recycle|回收;attention|注意力;invention|發明;confident|有自信的;traditional|傳統的;volunteer|志工;disappear|消失;suggest|建議;convenient|方便的;temperature|溫度;challenge|挑戰",
+gr:[
+["I ___ in Tainan since 2020.","have lived","live","lived","am living","since + 過去時間點，用現在完成式。"],
+["The window ___ by Tom yesterday.","was broken","broke","is broken","has broken","被動：was + p.p.。"],
+["The man ___ is talking to Mom is my uncle.","who","which","whose","whom","先行詞是人且在子句中當主詞。"],
+["Do you know ___?","where he lives","where does he live","where he live","where is he live","間接問句用直述句語序。"],
+["Have you finished your homework ___?","yet","already","ever","just","疑問句句尾「了沒」用 yet。"],
+["This is the bag ___ I bought last week.","which","who","whose","what","先行詞是物。"],
+["He has never ___ to Japan.","been","gone","went","go","曾經去過用 have been to。"],
+["English ___ in many countries.","is spoken","speaks","is speaking","spoke","英語「被說」，用被動。"],
+["I don't know ___ he will come or not.","whether","that","what","which","「是否…或不」用 whether。"],
+["The girl ___ father is a pilot wants to fly too.","whose","who","which","that","「女孩的爸爸」用所有格 whose。"],
+["The book is too hard ___.","for me to read","for me reading","that I read","to me read","too…to：too + 形容詞 + for 人 + to V。"],
+["We were excited ___ the news.","about","of","for","to","be excited about。"]],
+tr:[["我已經住在這裡五年了。","I have lived here for five years"],["這座橋是在一百年前建造的。","This bridge was built a hundred years ago"],["你知道他住在哪裡嗎？","Do you know where he lives"],["那個戴眼鏡的男孩是我的同學。","The boy who wears glasses is my classmate"],["我們應該盡可能減少污染。","We should reduce pollution as much as we can"],["他還沒有完成他的工作。","He has not finished his work yet"]],
+ls:[["I have been to Japan twice, but I have never been to Korea.","說話者去過哪裡？","日本","韓國","兩國都去過"],["The library is closed on Mondays. Let's go on Tuesday.","他們哪天去圖書館？","星期二","星期一","星期天"],["My phone was stolen on the train this morning.","發生了什麼事？","手機被偷了","手機摔壞了","錯過火車"],["Remember to recycle these bottles before you leave.","說話者要對方做什麼？","回收瓶子","買瓶裝水","離開時關燈"],["The more you practice, the better you will play.","說話者的意思是？","多練習會更好","比賽很困難","應該少玩一點"]],
+rd:[{t:"Many people use their phones before sleeping. However, scientists have found that the light from screens may make it harder to fall asleep. They suggest that people stop using phones an hour before bed and read a paper book instead. Teenagers who sleep well usually pay more attention in class.",q:[["What do scientists suggest?","Stop using phones an hour before bed.","Read on a phone at night.","Sleep in class.","Use brighter screens.","stop using phones an hour before bed。"],["The word \"instead\" means people should read a book ___.","in place of using the phone","after using the phone","with the phone","on the phone","instead = 改為、取代。"]]}]}
+};
+/* ---------- 逐課題庫：康軒 七、八年級／南一 九年級。題目為依課綱文法自編 ---------- */
+const UNITS=[],TR_ADD=[];
+function U(id,name,g,v,gr,tr,ls){UNITS.push({id,name,g,v,gr,tr,ls})}
+/* 七上 */
+U('1S','七上 預備課 代名詞・姓名年齡',1,"name|名字;twelve|十二;friend|朋友;classmate|同班同學",
+["A: ___ your name? B: I'm Leo.|What's|How's|Who's|Where's|問姓名用 What's your name?","A: ___ old is your brother? B: He's ten.|How|What|Who|When|問年齡用 How old。","This is my sister. ___ name is Ivy.|Her|His|She|Hers|名詞前用所有格，女生用 Her。","Tom and I are friends. ___ are in the same class.|We|They|Us|Our|Tom and I = We。"],
+["你叫什麼名字？|What is your name|you who names|name"],
+["What's your name?|選出最適合的回應|My name is Ken.|I'm fine, thank you.|I'm twelve."]);
+U('11','七上 L1 be 動詞・Who',1,"teacher|老師;happy|快樂的;tall|高的;father|父親;mother|母親;heavy|重的",
+["___ they your parents?|Are|Is|Am|Do|主詞 they 搭配 Are。","___ is that man? He is my uncle.|Who|What|How|Where|回答是身分，用 Who。","My father is tall, ___ my mother is tall, too.|and|but|or|so|兩件相同的事用 and。","A: Are you tired? B: No, I ___ not.|am|are|is|do|I 搭配 am。"],
+["那個高的男孩是誰？|Who is the tall boy|How tail toy|tall"],
+["Is your mother a teacher?|選出最適合的回應|No, she isn't. She's a nurse.|Yes, he is.|She is my mother."]);
+U('12','七上 L2 複數・this/those・所有格',1,"box|盒子;watch|手錶;knife|刀子;eraser|橡皮擦;umbrella|雨傘;these|這些",
+["___ are my books.|These|This|That|It|複數用 These。","There are three ___ on the table.|boxes|box|boxs|boxies|字尾 x，加 es。","The ___ bags are on the desk.|students'|student|students|student's'|複數所有格在 s 後加 '。","A: What are those? B: ___ are watches.|They|Those is|It|This|回答 those 用 They。"],
+["這些是我的手錶。|These are my watches|This watch is|watches"],
+["What are these?|選出最適合的回應|They're erasers.|It's an eraser.|Yes, they are."]);
+U('13','七上 L3 介系詞・祈使句・受詞',1,"behind|在後面;under|在下面;window|窗戶;chair|椅子;table|桌子;open|打開",
+["Please ___ the door. It's hot.|open|opens|opening|to open|祈使句用原形。","___ are my keys? They're on the bed.|Where|What|Who|How|回答地點，用 Where。","Mr. Lin is our teacher. We like ___.|him|he|his|she|動詞後用受格。","___ quiet, please.|Be|Is|Are|Being|形容詞的祈使句用 Be。"],
+["貓在椅子下面。|The cat is under the chair|on chain above|under"],
+["Where is my umbrella?|選出最適合的回應|It's behind the door.|It's my umbrella.|Yes, it is."]);
+U('14','七上 L4 助動詞 can',1,"swim|游泳;cook|煮飯;dance|跳舞;draw|畫圖;sing|唱歌;kite|風箏",
+["My sister can ___ very well.|sing|sings|singing|to sing|can 後接原形。","A: Can he cook? B: No, he ___.|can't|isn't|doesn't|don't|用 can 問就用 can 答。","___ can swim? Jack can.|Who|What|Where|How|回答是人。","Birds can fly, ___ dogs can't.|but|and|so|or|前後相反用 but。"],
+["你的弟弟會畫圖嗎？|Can your brother draw|Does draws bother|draw"],
+["Can you dance?|選出最適合的回應|Yes, I can.|Yes, I am.|Yes, I do."]);
+U('15','七上 L5 現在進行式・時間星期',1,"o'clock|點鐘;Monday|星期一;Friday|星期五;write|寫;sleep|睡覺;study|讀書",
+["Be quiet! The baby ___.|is sleeping|sleeps|sleep|slept|當下正在睡。","A: What are you doing? B: I ___ a letter.|am writing|write|writes|writing|be + V-ing。","What ___ is it today? It's Friday.|day|time|date|old|回答星期用 What day。","They are ___ in the river.|swimming|swim|swiming|swims|swim 重複字尾 m。"],
+["他們正在圖書館讀書。|They are studying in the library|is study on|studying"],
+["What day is today?|選出最適合的回應|It's Monday.|It's five o'clock.|It's sunny."]);
+U('16','七上 L6 There is/are',1,"park|公園;bookstore|書店;tree|樹;picture|圖畫;wall|牆;many|很多的",
+["There ___ a bookstore near my house.|is|are|am|be|單數用 is。","___ there any students in the classroom?|Are|Is|Do|Have|複數用 Are there。","There are five ___ in the park.|children|child|childs|childrens|child 的複數是 children。","How many pictures ___ on the wall?|are there|there are|is there|there is|問句倒裝。"],
+["公園裡有很多樹。|There are many trees in the park|is much three|trees"],
+["How many chairs are there in the room?|選出最適合的回應|There are six.|It's six o'clock.|They're chairs."]);
+/* 七下 */
+U('21','七下 L1 現在簡單式 (I/you/they)',1,"breakfast|早餐;exercise|運動;weekend|週末;homework|功課;jog|慢跑",
+["___ you play baseball on weekends?|Do|Are|Is|Does|一般動詞問句，you 用 Do。","My parents ___ TV after dinner.|watch|watches|watching|is watch|複數主詞用原形。","A: Do they live here? B: No, they ___.|don't|aren't|doesn't|can't be|用 do 問用 do 答。","I ___ like coffee.|don't|am not|doesn't|not|一般動詞否定用 don't。"],
+["你週末做運動嗎？|Do you exercise on weekends|Are does week|exercise"],
+["Do you like English?|選出最適合的回應|Yes, I do.|Yes, I am.|Yes, it is."]);
+U('22','七下 L2 第三人稱單數',1,"teach|教;wash|洗;dish|碗盤;office|辦公室;early|早的",
+["Amy ___ the dishes every night.|washes|wash|washing|is wash|第三人稱單數，wash 加 es。","___ your uncle work in an office?|Does|Do|Is|Are|單數主詞用 Does。","He doesn't ___ early.|get up|gets up|getting up|got up|doesn't 後接原形。","Mr. Wang ___ math at our school.|teaches|teach|teachs|teaching|teach 加 es。"],
+["她每天洗碗。|She washes the dishes every day|wash dish everyday|washes"],
+["Does your father cook?|選出最適合的回應|Yes, he does.|Yes, he is.|Yes, I do."]);
+U('23','七下 L3 時間的問與答',1,"quarter|一刻鐘;half|一半;arrive|抵達;leave|離開;afternoon|下午",
+["___ do you go to bed? At ten.|What time|How long|How many|How old|回答時刻。","School starts ___ seven thirty.|at|on|in|of|時刻前用 at。","I usually read ___ the evening.|in|at|on|to|in the evening。","It's a quarter to nine. It's ___ now.|8:45|9:15|9:45|8:15|差一刻九點。"],
+["你幾點起床？|What time do you get up|How old are got|time"],
+["A: What time does the movie start? B: At half past six.|電影幾點開始？|6:30|5:30|6:15"]);
+U('24','七下 L4 數量詞',1,"juice|果汁;bread|麵包;money|錢;bottle|瓶子;glass|玻璃杯",
+["How ___ money do you have?|much|many|long|old|money 不可數。","Would you like ___ juice?|some|a|many|an|表示邀請用 some。","There isn't ___ bread in the bag.|any|some|a|many|否定句用 any。","I want two ___ of water.|glasses|glass|glasss|a glass|兩杯：two glasses of。"],
+["我想要一瓶果汁。|I want a bottle of juice|an bottom off|bottle"],
+["How much is this bag?|選出最適合的回應|It's three hundred dollars.|There are three.|It's very big."]);
+U('25','七下 L5 頻率副詞・How often',1,"always|總是;often|經常;sometimes|有時;never|從不;twice|兩次",
+["My brother ___ late for school.|is often|often is|is often be|often|頻率副詞放 be 動詞後。","___ do you visit your grandma? Twice a month.|How often|How long|How much|How soon|回答頻率。","She ___ to school.|usually walks|walks usual|usually walk|is usually walk|頻率副詞放一般動詞前。","He is a vegetarian. He ___ eats meat.|never|always|often|usually|素食者不吃肉。"],
+["他總是很早起床。|He always gets up early|get all way|always"],
+["How often do you play basketball?|選出最適合的回應|Three times a week.|For two hours.|At the park."]);
+U('26','七下 L6 過去式 be 動詞',1,"yesterday|昨天;last|上一個的;absent|缺席的;busy|忙碌的;concert|音樂會",
+["I ___ at home last Sunday.|was|were|am|be|過去式，I 用 was。","___ you busy yesterday?|Were|Was|Are|Did|you 用 Were。","There ___ many people at the concert last night.|were|was|are|is|過去複數。","Ben ___ absent this morning, but he is here now.|was|is|were|be|早上是過去。"],
+["你昨天晚上在哪裡？|Where were you last night|was are late|were"],
+["Where were you this morning?|選出最適合的回應|I was at the library.|I am at home.|Yes, I was."]);
+/* 八上 */
+U('31','八上 L1 過去式・天氣',2,"typhoon|颱風;cloudy|多雲的;windy|颳風的;season|季節;temperature|溫度",
+["It ___ a lot yesterday.|rained|rains|raining|rain|yesterday 用過去式。","___ was the weather in Japan? It was snowy.|How|What|Where|Which|How was the weather?","We didn't ___ out because of the typhoon.|go|went|goes|going|didn't 後接原形。","Summer is hot, and ___ is my favorite season.|it|one|that's|they|指前面的 Summer。"],
+["昨天下了很多雨。|It rained a lot yesterday|rains lots rain|rained"],
+["How was the weather in Taipei yesterday?|選出最適合的回應|It was cloudy and windy.|It will be sunny.|I like summer."]);
+U('32','八上 L2 授與動詞・because/so',2,"headache|頭痛;fever|發燒;cough|咳嗽;rest|休息;dentist|牙醫",
+["My aunt gave ___.|me a present|a present me|to me a present|a present for me|give + 人 + 物。","Dad bought a bike ___ me.|for|to|at|of|buy 物 for 人。","He didn't go to school ___ he had a fever.|because|so|but|or|後面是原因。","___ didn't you see a doctor? Because I was busy.|Why|How|When|Where|用 Because 回答 Why。"],
+["我媽媽寄給我一張卡片。|My mother sent me a card|send cart sends|sent"],
+["A: You look terrible. What's wrong? B: I have a bad headache.|B 怎麼了？|頭痛|肚子痛|牙痛"]);
+U('33','八上 L3 過去進行式・when',2,"forest|森林;suddenly|突然地;hunt|打獵;river|河流;finally|終於",
+["I ___ a shower when the phone rang.|was taking|am taking|take|have taken|被打斷時「正在做」。","Wash your hands ___ you eat.|before|after|but|so|吃飯前。","While they ___ for water, they saw a snake.|were looking|are looking|looks|look|過去進行。","What ___ you doing at eight last night?|were|was|did|are|過去進行式，you 用 were。"],
+["電話響的時候，我正在看書。|I was reading when the phone rang|read ring were|reading"],
+["What were you doing when I called?|選出最適合的回應|I was cooking dinner.|I am cooking dinner.|I will cook dinner."]);
+U('34','八上 L4 不定詞・動名詞・虛主詞',2,"job|工作;dream|夢想;engineer|工程師;interesting|有趣的;habit|習慣",
+["___ is a good habit.|Reading|Read|Reads|To reading|動名詞當主詞。","It is fun ___ videos.|to make|make|made|makes|It is + adj + to V。","He finished ___ his report.|writing|to write|write|wrote|finish + V-ing。","I hope ___ an engineer someday.|to become|becoming|become|became|hope + to V。"],
+["我想要成為一位廚師。|I want to be a cook|being books went|want"],
+["What do you want to be in the future?|選出最適合的回應|I want to be a doctor.|I was a student.|I like your job."]);
+U('35','八上 L5 未來式・cost/spend/pay/take',2,"travel|旅行;ticket|票;hotel|旅館;plan|計畫;vacation|假期",
+["We ___ visit Bangkok next month.|are going to|is going to|going to|will to|be going to + V。","The ticket ___ me 500 dollars.|cost|spent|paid|took|物 cost 人 錢。","I ___ 300 dollars for the book.|paid|cost|took|was|pay … for。","It will ___ us two days to get there.|take|spend|cost|pay|花時間用 It takes。"],
+["你們打算在那裡待多久？|How long will you stay there|lone would stays|stay"],
+["A: How long will you be in Japan? B: For five days.|B 會在日本待多久？|五天|五週|四天"]);
+U('36','八上 L6 問路・交通方式',2,"station|車站;corner|轉角;straight|直直地;between|在兩者之間;across|穿越",
+["We go to the zoo ___ bus.|by|on|in|with|by + 交通工具。","The bank is ___ the post office and the park.|between|among|in|of|兩者之間。","___ right at the corner.|Turn|Turning|Turns|To turn|指路用祈使句。","My dad ___ the MRT to work.|takes|rides|drives|by|搭乘用 take。"],
+["請問我要怎麼去車站？|How do I get to the station|What does go station's|get"],
+["How do you go to school?|選出最適合的回應|By bike.|At seven.|Every day."]);
+/* 八下 */
+U('41','八下 L1 比較級・as…as',2,"jacket|夾克;sweater|毛衣;cheap|便宜的;light|輕的;expensive|昂貴的",
+["This coat is ___ than that one.|lighter|light|lightest|more light|than 前用比較級。","The jacket isn't as ___ as the sweater.|expensive|more expensive|most expensive|expensively|as + 原級 + as。","I don't like this shirt. Show me a blue ___.|one|it|ones|them|指同類單數用 one。","These shoes are nice. I'll take ___.|them|it|one|that|指特定複數用 them。"],
+["這件毛衣比那件便宜。|This sweater is cheaper than that one|cheap then sweeter|cheaper"],
+["A: Which is cheaper, the red bag or the blue one? B: The blue one.|哪個比較便宜？|藍色的|紅色的|一樣貴"]);
+U('42','八下 L2 最高級・used to',2,"singer|歌手;camera|相機;computer|電腦;useful|有用的;famous|有名的",
+["She is the ___ singer in our class.|best|better|good|well|good 的最高級是 best。","Which is ___, the phone, the TV, or the camera?|the most useful|more useful|usefulest|the more useful|三者以上用最高級。","I used to ___ up late, but now I go to bed early.|stay|staying|stayed|stays|used to + 原形。","He is one of the most famous ___ in Taiwan.|players|player|play|playing|one of 後接複數。"],
+["他是世界上最高的人。|He is the tallest man in the world|taller men word|tallest"],
+["I used to be afraid of dogs, but now I have two.|說話者現在如何？|養了兩隻狗|很怕狗|從不養狗"]);
+U('43','八下 L3 連綴動詞・使役動詞',2,"delicious|美味的;smell|聞起來;sweet|甜的;salad|沙拉;noodles|麵",
+["The soup smells ___.|delicious|deliciously|deliciousness|to delicious|連綴動詞接形容詞。","The cake tastes ___ chocolate.|like|as|of like|likes|taste like + 名詞。","The movie made me ___.|cry|to cry|crying|cried|make + 人 + 原形。","Let's ___ for lunch.|go out|to go out|going out|goes out|Let's 後接原形。"],
+["這些麵聞起來很香。|The noodles smell good|well taste noodle|smell"],
+["How does the cake taste?|選出最適合的回應|It's too sweet.|It's on the table.|I made it yesterday."]);
+U('44','八下 L4 副詞與比較',2,"carefully|小心地;quietly|安靜地;slowly|緩慢地;camp|營隊;tent|帳篷",
+["Please drive ___.|carefully|careful|care|more careful|修飾動詞用副詞。","Tom runs ___ than Jack.|faster|fast|fastest|more fast|fast 的比較級是 faster。","She sings the ___ of all.|most beautifully|more beautiful|beautifulest|beautiful|修飾動詞的最高級。","He did ___ on the test.|well|good|nice|goodly|修飾動詞用 well。"],
+["請安靜地把帳篷搭起來。|Please set up the tent quietly|quite sit tend|quietly"],
+["Could you speak more slowly, please?|選出最適合的回應|Sure. No problem.|I'm not slow.|He speaks English."]);
+U('45','八下 L5 感官動詞・反身代名詞',2,"earthquake|地震;shake|搖晃;floor|地板;safety|安全;yourself|你自己",
+["I felt the floor ___.|shaking|to shake|shook|shakes|感官動詞 + 受詞 + V-ing。","Did you see him ___ into the room?|go|to go|went|goes|感官動詞後接原形或 V-ing。","Be careful! Don't hurt ___.|yourself|you|your|yours|受詞和主詞同一人。","Not only my parents but also my sister ___ there.|was|were|are|have|動詞依靠近的主詞。"],
+["我聽到有人在唱歌。|I heard someone singing|hard sang sing|heard"],
+["A: Did you feel the earthquake last night? B: No, I was sleeping.|B 為什麼沒感覺到？|他在睡覺|他在上班|他在唱歌"]);
+U('46','八下 L6 不定代名詞・if・although',2,"plastic|塑膠;ocean|海洋;reduce|減少;protect|保護;another|另一個",
+["If we ___ now, there will be more plastic in the ocean.|don't act|won't act|didn't act|not act|if 子句用現在式。","___ he is young, he does a lot for the earth.|Although|Because|If|So|雖然年輕。","I have three pets. One is a dog, and ___ are cats.|the others|others|another|the other|剩下的全部用 the others。","This cup is dirty. May I have ___?|another|other|the other|others|再一個（不限定）。"],
+["如果你幫我，我會很開心。|I will be happy if you help me|would help's of|help"],
+["We should bring our own bags to reduce plastic.|說話者建議什麼？|自備購物袋|少喝飲料|到海邊玩"]);
+/* 九上（南一） */
+U('51','九上 L1 現在完成式',3,"already|已經;since|自從;abroad|到國外;experience|經驗;recently|最近",
+["She ___ to Japan three times.|has been|has gone|went to|is being|去過用 have been to。","I have known him ___ five years.|for|since|in|at|for + 一段時間。","Have you ___ eaten sushi?|ever|yet|since|ago|ever 表示曾經。","He ___ his homework an hour ago.|finished|has finished|finishes|has finish|ago 用過去式。"],
+["我從來沒有去過美國。|I have never been to America|ever gone has|never"],
+["Have you finished your report?|選出最適合的回應|Not yet.|Yes, I do.|I will finish it yesterday."]);
+U('52','九上 L2 被動語態',3,"invent|發明;build|建造;clean|打掃;produce|生產;language|語言",
+["The telephone ___ by Bell.|was invented|invented|is inventing|has invent|電話「被發明」。","Rice ___ in many Asian countries.|is grown|grows by|is growing|grew|米被種植。","___ the classroom cleaned every day?|Is|Does|Has|Did|被動問句用 be 動詞。","The work must ___ today.|be finished|finish|finished|is finished|助動詞 + be + p.p.。"],
+["這間學校是在 1990 年建造的。|This school was built in 1990|is build on|built"],
+["My bike was stolen last night.|發生了什麼事？|腳踏車被偷了|腳踏車壞了|說話者買了腳踏車"]);
+U('53','九上 L3 分詞形容詞・附加問句',3,"excited|興奮的;boring|無聊的;surprised|驚訝的;amazing|驚人的;tired|疲倦的",
+["The movie was so ___ that I fell asleep.|boring|bored|bore|to bore|事物令人無聊用 V-ing。","I am ___ in science.|interested|interesting|interest|interests|人感到有興趣用 p.p.。","You are a student, ___?|aren't you|are you|don't you|isn't it|肯定句接否定附加問句。","She didn't call, ___?|did she|didn't she|does she|was she|否定句接肯定附加問句。"],
+["這個消息令人驚訝。|The news is surprising|surprised new are|surprising"],
+["It's a nice day, isn't it?|選出最適合的回應|Yes, it is.|Yes, I am.|No, it doesn't."]);
+U('54','九上 L4 間接問句',3,"wonder|想知道;whether|是否;explain|解釋;address|地址;decide|決定",
+["Can you tell me where ___?|the station is|is the station|the station|is station|間接問句用直述語序。","I wonder ___ she will come.|if|that is|what|which|是否。","Do you know what time ___?|it is|is it|it|is|直述語序。","I don't know what ___ next.|to do|doing|do|did|疑問詞 + to V。"],
+["你可以告訴我他是誰嗎？|Can you tell me who he is|say how him|tell"],
+["Do you know when the library closes?|選出最適合的回應|At nine p.m.|On Park Road.|Yes, it's a library."]);
+U('55','九上 L5 關係代名詞（主格）',3,"author|作者;scientist|科學家;island|島嶼;popular|受歡迎的;museum|博物館",
+["The girl ___ is singing is my sister.|who|which|whose|whom|先行詞是人、當主詞。","I like the house ___ has a big garden.|which|who|whose|where|先行詞是物。","The man and his dog ___ are walking there are my neighbors.|that|who|which|whose|人和動物一起用 that。","Students who ___ hard usually do well.|study|studies|studying|to study|先行詞複數。"],
+["正在說話的那位女士是我的老師。|The woman who is talking is my teacher|which talk women|talking"],
+["The boy who is wearing a red cap is my cousin.|表弟有什麼特徵？|戴紅帽子|穿紅衣服|拿紅包包"]);
+U('56','九上 L6 關係代名詞（受格・whose）',3,"borrow|借入;invite|邀請;neighbor|鄰居;present|禮物;village|村莊",
+["The book ___ I borrowed is interesting.|which|who|whose|what|先行詞是物、當受詞。","I have a friend ___ mother is a pilot.|whose|who|which|that|某人的。","This is the best gift ___ I have ever received.|that|which is|who|what|有最高級時用 that。","The people ___ we invited didn't come.|whom|whose|which|what|人當受詞。"],
+["這就是我昨天買的手錶。|This is the watch that I bought yesterday|what buy washed|bought"],
+["The cake that my mom made is all gone.|蛋糕怎麼了？|吃完了|還沒做|掉到地上"]);
+/* 九下（南一） */
+U('61','九下 U1–U2 連接詞・both/neither・附和句',3,"neither|兩者皆不;either|兩者任一;healthy|健康的;weather|天氣;enough|足夠的",
+["Both Tom and Mary ___ tennis.|play|plays|is playing|playing|both A and B 用複數。","Neither he nor I ___ a doctor.|am|is|are|be|neither…nor 看靠近的主詞。","A: I like music. B: So ___ I.|do|am|have|like|附和一般動詞用 do。","The box is so heavy ___ I can't carry it.|that|than|as|which|so…that。"],
+["我們兩個都不喜歡下雨天。|Neither of us likes rainy days|Either or rain|rainy"],
+["A: I can't swim. B: Neither can I.|B 的意思是？|他也不會游泳|他會游泳|他不喜歡水"]);
+U('62','九下 U3–U4 總複習',3,"success|成功;environment|環境;technology|科技;opportunity|機會;effort|努力",
+["The house has ___ for years.|been painted|painted|be painted|painting|現在完成被動。","___ you are free, you can join us.|If|Although|Unless|But|如果有空。","I won't go ___ you go with me.|unless|if|because|so|除非。","English is one of the languages ___ spoken in Singapore.|that are|who are|which is|are|先行詞 languages 複數。"],
+["除非你努力，否則你不會成功。|You will not succeed unless you work hard|if success hardly|unless"],
+["You'll miss the bus unless you hurry.|說話者要對方做什麼？|快一點|搭計程車|在家休息"]);
+
+/* 長對話聽力（會考言談理解型） */
+const DIALOG={
+1:["A: Can you play the piano? B: No, but I can play the guitar.|B 會什麼？|彈吉他|彈鋼琴|唱歌","A: Is your sister in her room? B: No, she's in the kitchen. She's making a sandwich.|姊妹正在做什麼？|做三明治|睡覺|寫功課","A: What time do you have English class? B: At ten ten on Tuesday.|英文課幾點？|10:10|10:00|2:10"],
+2:["A: Did you go to the beach on Sunday? B: I wanted to, but it rained, so I stayed home and watched a movie.|B 星期天做了什麼？|在家看電影|去海邊|去看醫生","A: May I help you? B: I'm looking for a jacket. A: How about this one? B: It's nice, but it's too big. Do you have a smaller one?|那件夾克有什麼問題？|太大|太貴|顏色不好","A: Excuse me. How can I get to the museum? B: Go straight for two blocks and turn left. It's next to the bank.|博物館在哪裡？|銀行旁邊|車站對面|公園後面"],
+3:["A: Have you ever been to Kenting? B: Yes, twice. The first time was five years ago, and I went there again last summer.|B 去過墾丁幾次？|兩次|一次|五次","A: Do you know why Jack is so happy? B: He was chosen to join the school basketball team.|Jack 為什麼開心？|入選籃球隊|考試滿分|收到禮物"]};
+const READ={
+1:[["MENU\nHamburger $60\nSandwich $45\nMilk tea $30\nJuice $35\nSet meal: a hamburger and a milk tea $80",["How much is a set meal?|$80|$90|$95|$60|Set meal 一欄是 $80。","Amy has $80. What can she buy?|A sandwich and a juice|A hamburger and a juice|Two hamburgers|A hamburger, a juice and a milk tea|45+35=80。"]],
+["Hi, I'm Nina. There are four people in my family. My dad is a cook, and he makes great noodles. My mom works in a bookstore. My little brother is five. He likes to draw pictures on the wall, so Mom is often angry with him.",["Where does Nina's mom work?|In a bookstore|In a restaurant|At a school|In a hospital|works in a bookstore。","Why is Mom often angry with the boy?|He draws on the wall.|He doesn't eat noodles.|He reads too much.|He gets up late.|draw pictures on the wall。"]]],
+2:[["LOST DOG\nHis name is Lucky. He is small and brown with a white tail. We last saw him near City Park on Monday afternoon. If you find him, please call Mrs. Chen at 0912-345-678.",["What color is Lucky's tail?|White|Brown|Black|Yellow|with a white tail。","What should you do if you see Lucky?|Call Mrs. Chen.|Take him home for good.|Write a letter.|Go to school.|please call Mrs. Chen。"]],
+["Last winter, Jason and his family traveled to Japan. It was the first time he saw snow. He was so excited that he played outside for two hours without a hat. The next day, he had a fever and had to stay in bed while the others went skiing.",["Why did Jason get sick?|He played in the snow too long without a hat.|He ate bad food.|He went skiing all day.|He slept too little.|沒戴帽子在雪地玩兩小時。","What did Jason do the next day?|He stayed in bed.|He went skiing.|He flew home.|He made a snowman.|had to stay in bed。"]],
+["CLUB NOTICE\nRobot Club meets every Wednesday from 4 to 5:30 p.m. in Room 203. New members are welcome. You don't need any experience, but please bring your own laptop. Sign up before September 20.",["How long is each meeting?|One and a half hours|One hour|Two hours|Half an hour|4:00 到 5:30。","What must a new member bring?|A laptop|A robot|Money|A letter|bring your own laptop。"]]],
+3:[["More and more students use apps to learn languages. These apps are convenient because people can study anywhere. However, experts say that using an app for ten minutes a day is not enough if learners never try to speak or write. The best way is to use the language in real life.",["What is the main idea?|Apps help, but real use is also needed.|Apps are useless.|Students should not use phones.|Writing is easier than speaking.|However 之後是重點。","Why are the apps convenient?|People can study anywhere.|They are free.|They speak for you.|They give tests.|because 之後。"]]]};
+
+const READ2={
+1:[["Sam gets up at six. He eats bread and drinks milk for breakfast. Then he goes to school by bus. After school, he often plays baseball with his classmates. He never watches TV before he finishes his homework.",["How does Sam go to school?|By bus|By bike|On foot|By train|goes to school by bus。","When can Sam watch TV?|After he finishes his homework|Before breakfast|At school|Before he plays baseball|never … before he finishes。"]],
+["Dear Grandma,\nI am at the zoo with my class today. There are many animals here. The monkeys are jumping in the trees, and two pandas are sleeping. I like the pandas best because they are very cute.\nLove,\nJudy",["What are the pandas doing?|Sleeping|Jumping|Eating|Swimming|two pandas are sleeping。","Why does Judy like the pandas best?|They are cute.|They can jump.|They are big.|Grandma likes them.|because they are very cute。"]]],
+2:[["WEATHER REPORT\nMonday: sunny, 30°C\nTuesday: cloudy, 27°C\nWednesday: typhoon, 24°C. Schools may close.\nThursday: rainy, 25°C\nPlease stay home during the typhoon and keep a flashlight ready.",["Which day is the best for a picnic?|Monday|Wednesday|Thursday|The day of the typhoon|Monday 是晴天。","What should people do on Wednesday?|Stay home|Go swimming|Climb a mountain|Have a picnic|stay home during the typhoon。"]],
+["Emma wanted to buy a birthday present for her dad. A watch cost 1,200 dollars, but she only had 500. So she decided to make a photo book for him. It took her three nights. When her dad saw it, he was so happy that he almost cried.",["Why didn't Emma buy the watch?|She didn't have enough money.|Her dad had one.|The store was closed.|She didn't like it.|only had 500。","How did her dad feel?|Very happy|Angry|Bored|Worried|so happy that he almost cried。"]]]};
+for(const g in READ2)READ[g].push(...READ2[g]);
+
+/* 併入題庫（原有題目保留在前面，舊紀錄不受影響） */
+const UNIT_OF={};
+const UNAME=Object.fromEntries(UNITS.map(u=>[u.id,u.name]));
+for(const u of UNITS){const B=BANK[u.g],tag=(cat,i)=>UNIT_OF[u.g+cat+i]=u.id;
+  for(const w of u.v.split(';')){let list=B.vocab.split(';'),i=list.findIndex(x=>x.split('|')[0]===w.split('|')[0]);if(i<0){B.vocab+=';'+w;i=list.length}const k=u.g+'v'+i;if(!UNIT_OF[k])UNIT_OF[k]=u.id}
+  for(const s of u.gr){tag('gr',B.gr.length);B.gr.push(s.split('|'))}
+  for(const s of u.tr){const[zh,en,decoy,key]=s.split('|');TR_ADD.push([en,decoy.split(' '),key]);tag('tr',B.tr.length);B.tr.push([zh,en])}
+  for(const s of u.ls){tag('ls',B.ls.length);const p=s.split('|');if(p[1]==='選出最適合的回應')p[1]='聽完後，選出最適合的回應';B.ls.push(p)}
+}
+for(const g in DIALOG)for(const s of DIALOG[g])BANK[g].ls.push(s.split('|'));
+for(const g in READ)for(const[t,q]of READ[g])BANK[g].rd.push({t,q:q.map(s=>s.split('|'))});
+/* ---------- 片語默寫、搭配詞填空（七八年級約八成） ---------- */
+const EXTRA={
+1:{ph:"起床|get up;上床睡覺|go to bed;做功課|do homework;看電視|watch TV;騎腳踏車|ride a bike;在學校|at school;彈鋼琴|play the piano;洗碗|wash the dishes;在晚上|at night;聽音樂|listen to music;在週末|on weekends;吃早餐|eat breakfast;在樹下|under the tree;走路上學|walk to school",
+co:["I ___ a shower every night.|take|每晚洗澡","She can ___ the guitar.|play|彈吉他","Let's ___ a picture here.|take|拍照","My dad ___ dinner for us every day.|makes,cooks|煮晚餐","Please ___ off the light.|turn|關燈","We ___ fun at the park.|have|玩得開心","He goes to school ___ bike.|by|騎車上學","I am good ___ drawing.|at|擅長"]},
+2:{ph:"照顧|take care of;尋找|look for;期待|look forward to;放棄|give up;對…有興趣|be interested in;因為（後接名詞）|because of;找出、查明|find out;打開（電器）|turn on;和…一樣|the same as;不再|not any more;一些|a few;穿上|put on;等待|wait for;準時|on time;例如|for example",
+co:["Don't ___ noise in the library.|make|製造噪音","May I ___ a question?|ask|問問題","He ___ a cold last week.|caught,had|感冒","You should ___ more exercise.|get,do,take|多運動","She ___ a mistake on the test.|made|犯錯","It ___ me an hour to get home.|took|花時間","I am afraid ___ dogs.|of|害怕","Thank you ___ helping me.|for|感謝","He spent 200 dollars ___ the book.|on|花錢在"]},
+3:{ph:"依賴|depend on;處理|deal with;取笑|make fun of;為…感到驕傲|be proud of;用完|run out of;忍受|put up with;以…聞名|be famous for;與…相處|get along with;代替|instead of",
+co:["We should ___ attention to our health.|pay|注意","The news ___ a big influence on people.|has|影響","She ___ a decision to study abroad.|made|做決定","They ___ part in the game.|took|參加"]}};
+for(const g in EXTRA){BANK[g].ph=EXTRA[g].ph.split(';').map(s=>s.split('|'));BANK[g].co=EXTRA[g].co.map(s=>s.split('|'))}
+/* 字母挖空：保留第一個字母，其餘約六到八成挖掉 */
+function gapWord(w){const idx=shuffle([...w].map((_,i)=>i).slice(1)).slice(0,Math.max(1,Math.round((w.length-1)*.7)));return[...w].map((c,i)=>idx.includes(i)?'_':c).join(' ')}
+/* ---------- 3D 繪圖引擎 (WebGL2，無外部函式庫) ---------- */
+const THEMES={
+1:{sky:[.56,.72,.86],ground:[.34,.38,.36],floor:[.46,.49,.47],wall:[.62,.64,.62],cap:[.20,.36,.46],sun:[1.05,.98,.86],amb:[.46,.52,.62],prop:[[.72,.28,.22],[.18,.42,.62],[.86,.62,.18]]},
+2:{sky:[.86,.55,.36],ground:[.48,.27,.17],floor:[.55,.42,.32],wall:[.68,.45,.32],cap:[.36,.20,.15],sun:[1.25,.82,.54],amb:[.44,.36,.42],prop:[[.62,.36,.22],[.30,.38,.32],[.75,.66,.48]]},
+3:{sky:[.05,.08,.18],ground:[.08,.10,.18],floor:[.27,.32,.44],wall:[.38,.45,.62],cap:[.12,.16,.30],sun:[.62,.72,1.1],amb:[.34,.36,.56],prop:[[.22,.62,.72],[.46,.28,.72],[.70,.74,.82]]}};
+const VS=`#version 300 es
+in vec3 p;in vec3 n;uniform mat4 M,VP,L;out vec3 w,N;out vec4 s;
+void main(){vec4 q=M*vec4(p,1.);w=q.xyz;N=mat3(M)*n;s=L*q;gl_Position=VP*q;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;
+in vec3 w,N;in vec4 s;out vec4 o;
+uniform vec3 col,sun,amb,fog,cam;uniform float mat,alpha;uniform sampler2DShadow sm;uniform vec4 lamp;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){
+ if(mat>3.5&&mat<4.5){o=vec4(col,alpha);return;}
+ vec3 n=normalize(N),c=col;
+ vec2 uv=abs(n.y)>.5?w.xz:(abs(n.x)>.5?w.zy:w.xy);
+ if(mat>.5&&mat<1.5){vec2 g=abs(fract(uv)-.5);float seam=smoothstep(.47,.495,max(g.x,g.y));
+   c*=.86+.22*nz(uv*3.)+.10*nz(uv*17.);c*=1.-seam*.32;c*=1.-.18*smoothstep(.55,.8,nz(uv*.7+9.));}
+ else if(mat>1.5&&mat<2.5){c*=.82+.24*nz(uv*5.)+.12*nz(uv*23.);
+   if(abs(n.y)<.5){float row=floor(w.y*3.);float bx=fract(uv.x*1.0+row*.5);c*=1.-.3*step(.95,max(bx,fract(w.y*3.)));c*=.62+.38*smoothstep(0.,.5,w.y);}}
+ else if(mat>2.5&&mat<3.5){if(abs(n.y)<.5)c*=.78+.3*smoothstep(-.3,.3,sin(uv.x*42.));c*=.9+.18*nz(uv*9.);}
+ else if(mat>4.5){float t=step(.5,fract((uv.x+uv.y)*3.));c=mix(vec3(.08),col,t);}
+ vec3 pr=s.xyz/s.w*.5+.5;float sh=1.;
+ if(pr.x>0.&&pr.x<1.&&pr.y>0.&&pr.y<1.&&pr.z<1.){sh=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)sh+=texture(sm,vec3(pr.xy+vec2(i,j)/2048.,pr.z-.0025));sh/=9.;}
+ vec3 ld=normalize(vec3(-.45,.85,.35));
+ float d=max(dot(n,ld),0.);
+ vec3 lit=c*(amb*(.75+.25*n.y)+sun*d*sh);
+ float r=length(lamp.xyz-w);lit+=c*vec3(1.,.82,.55)*lamp.w*max(0.,1.-r/4.)*max(0.,dot(n,normalize(lamp.xyz-w))+.3);
+ vec3 v=normalize(cam-w);lit+=sun*.12*pow(max(dot(reflect(-ld,n),v),0.),24.)*sh;
+ float f=clamp((length(cam-w)-13.)/20.,0.,1.);
+ lit=mix(lit,fog,f);o=vec4(pow(lit/(1.+lit*.16),vec3(.94)),alpha);
+}`;
+const M4={
+ mul(a,b){const r=new Float32Array(16);for(let c=0;c<4;c++)for(let k=0;k<4;k++)r[c*4+k]=a[k]*b[c*4]+a[4+k]*b[c*4+1]+a[8+k]*b[c*4+2]+a[12+k]*b[c*4+3];return r},
+ persp(f,as,n,fa){const t=1/Math.tan(f/2);return new Float32Array([t/as,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0])},
+ ortho(s,n,f){return new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1])},
+ look(e,t){let z=[e[0]-t[0],e[1]-t[1],e[2]-t[2]],l=Math.hypot(...z);z=z.map(v=>v/l);let x=[z[2],0,-z[0]];l=Math.hypot(...x);x=x.map(v=>v/l);const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];const d=a=>-(a[0]*e[0]+a[1]*e[1]+a[2]*e[2]);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,d(x),d(y),d(z),1])},
+ /* 平移 → 繞 Y 旋轉 → 縮放 */
+ trs(x,y,z,a,sx,sy,sz){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,x,y,z,1])}
+};
+let G3=null;
+function initGL(canvas){
+  const gl=canvas.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});if(!gl)return null;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(pg,0,'p');gl.bindAttribLocation(pg,1,'n');gl.linkProgram(pg);gl.useProgram(pg);
+  const U={};for(const k of['M','VP','L','col','sun','amb','fog','cam','mat','alpha','sm','lamp'])U[k]=gl.getUniformLocation(pg,k);
+  const mesh=v=>{const va=gl.createVertexArray();gl.bindVertexArray(va);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);return{va,n:v.length/6}};
+  /* 倒角方塊 */
+  const cube=[];{const b=.08,F=[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]];
+    const pt=(a,s,u,v)=>{const p=[0,0,0];p[a]=.5*s;p[(a+1)%3]=u;p[(a+2)%3]=v;return p};
+    const tri=(p,q,r)=>{let ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=r[0]-p[0],vy=r[1]-p[1],vz=r[2]-p[2];let n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];const c=[p[0]+q[0]+r[0],p[1]+q[1]+r[1],p[2]+q[2]+r[2]];if(n[0]*c[0]+n[1]*c[1]+n[2]*c[2]<0){[q,r]=[r,q];n=n.map(v=>-v)}const l=Math.hypot(...n)||1;for(const v of[p,q,r])cube.push(...v,n[0]/l,n[1]/l,n[2]/l)};
+    const quad=(a,b2,c,d)=>{tri(a,b2,c);tri(a,c,d)};const i=.5-b;
+    for(const[a,s]of F)quad(pt(a,s,-i,-i),pt(a,s,i,-i),pt(a,s,i,i),pt(a,s,-i,i));
+    for(let a=0;a<3;a++){const x=(a+1)%3,y=(a+2)%3;for(const sa of[1,-1])for(const sb of[1,-1]){const P0=(t)=>{const p=[0,0,0];p[a]=t;p[x]=.5*sa;p[y]=i*sb;return p},P1=(t)=>{const p=[0,0,0];p[a]=t;p[x]=i*sa;p[y]=.5*sb;return p};quad(P0(-i),P0(i),P1(i),P1(-i))}}
+    for(const sx of[1,-1])for(const sy of[1,-1])for(const sz of[1,-1])tri([.5*sx,i*sy,i*sz],[i*sx,.5*sy,i*sz],[i*sx,i*sy,.5*sz]);
+  }
+  const cyl=[],ball=[];
+  for(let k=0;k<20;k++){const a=k/20*6.2832,b=(k+1)/20*6.2832,c1=Math.cos(a)/2,s1=Math.sin(a)/2,c2=Math.cos(b)/2,s2=Math.sin(b)/2;
+    const V=(x,y,z,nx,ny,nz)=>cyl.push(x,y,z,nx,ny,nz);
+    V(c1,-.5,s1,c1*2,0,s1*2);V(c1,.5,s1,c1*2,0,s1*2);V(c2,.5,s2,c2*2,0,s2*2);V(c1,-.5,s1,c1*2,0,s1*2);V(c2,.5,s2,c2*2,0,s2*2);V(c2,-.5,s2,c2*2,0,s2*2);
+    V(0,.5,0,0,1,0);V(c2,.5,s2,0,1,0);V(c1,.5,s1,0,1,0);
+    for(let j=0;j<10;j++){const t=j/10*3.1416,u=(j+1)/10*3.1416;const q=(th,ph)=>{const v=[Math.sin(th)*Math.cos(ph)/2,Math.cos(th)/2,Math.sin(th)*Math.sin(ph)/2];ball.push(...v,v[0]*2,v[1]*2,v[2]*2)};q(t,a);q(u,a);q(u,b);q(t,a);q(u,b);q(t,b)}
+  }
+  const sm=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,sm);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,2048,2048,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+  for(const[k,v]of[['TEXTURE_MIN_FILTER','LINEAR'],['TEXTURE_MAG_FILTER','LINEAR'],['TEXTURE_COMPARE_MODE','COMPARE_REF_TO_TEXTURE'],['TEXTURE_WRAP_S','CLAMP_TO_EDGE'],['TEXTURE_WRAP_T','CLAMP_TO_EDGE']])gl.texParameteri(gl.TEXTURE_2D,gl[k],gl[v]);
+  const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sm,0);
+  const dummy=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,dummy);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1,1,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.uniform1i(U.sm,0);gl.enable(gl.DEPTH_TEST);
+  return{gl,U,fb,sm,dummy,cube:mesh(cube),cyl:mesh(cyl),ball:mesh(ball),canvas};
+}
+/* 場景清單：[mesh, 矩陣, 顏色, 材質, 透明度] */
+let solidQ=[],glowQ=[],STATIC=[];
+function add(mesh,x,y,z,sx,sy,sz,col,mat=0,a=0,alpha=1,list){(list||(alpha<1?glowQ:solidQ)).push([mesh,M4.trs(x,y,z,a,sx,sy,sz),col,mat,alpha])}
+const box=(...v)=>add(G3.cube,...v),cyl=(...v)=>add(G3.cyl,...v),ball=(...v)=>add(G3.ball,...v);
+/* 以 (x,z) 為中心、朝向 a 的局部座標零件 */
+function rig(x,y,z,a){const c=Math.cos(a),s=Math.sin(a);return(mesh,lx,ly,lz,sx,sy,sz,col,mat=0,alpha=1,spin=0)=>add(G3[mesh],x+lx*c+lz*s,y+ly,z-lx*s+lz*c,sx,sy,sz,col,mat,a+spin,alpha)}
+const rnd=(x,y)=>{const v=Math.sin(x*91.7+y*47.3)*43758.5;return v-Math.floor(v)};
+function buildStatic(g,grid){
+  const T=THEMES[g],w=grid[0].length,h=grid.length;STATIC=[];
+  const put=(m,...v)=>add(G3[m],...v.slice(0,6),v[6],v[7]||0,v[8]||0,1,STATIC);
+  put('cube',w/2-.5,-.3,h/2-.5,w,.6,h,T.floor,1);
+  put('cube',w/2-.5,-.75,h/2-.5,90,.6,70,T.ground,1);
+  grid.forEach((r,y)=>r.forEach((c,x)=>{if(c!=='#')return;const k=rnd(x,y),edge=!x||!y||x===w-1||y===h-1;
+    put('cube',x,.45,y,1.02,.9,1.02,T.wall,2);
+    put('cube',x,.95,y,1.04,.12,1.04,T.cap);
+    if(edge&&y===0&&k>.45)put('cube',x,1.35,y,1,.7,.9,T.prop[(k*30|0)%3],3);
+    else if(!edge&&k>.8){put('cyl',x-.15,1.22,y,.42,.44,.42,T.prop[(k*50|0)%3],3);put('cyl',x-.15,1.45,y,.34,.04,.34,[.15,.15,.16])}
+    else if(!edge&&k<.16){put('cube',x,1.14,y,.8,.26,.5,[.56,.5,.36],2);put('cube',x+.05,1.36,y,.6,.2,.42,[.5,.45,.32],2)}
+    else if(k>.55&&k<.62){put('cyl',x,1.5,y,.07,1.1,.07,[.2,.2,.22]);put('ball',x,2.08,y,.16,.16,.16,g===3?[.4,.9,1]:[1,.85,.5],4)}
+  }));
+  /* 地面裝飾與遠景 */
+  grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='.'&&rnd(y,x)>.93)put('cube',x+rnd(x,y+3)*.5-.25,.02,y+rnd(x+5,y)*.5-.25,.18,.05,.12,[.22,.2,.18],2,rnd(x,y)*3)}));
+  if(g===1){put('cube',w/2-.5,-.44,-11,90,.1,19,[.14,.42,.56],1);put('cube',w/2-.5,-.44,h+9,90,.1,17,[.14,.42,.56],1);
+    for(const x of[3,13,23]){for(const s of[-.6,.6])put('cube',x+s,1.3,-2.6,.22,3.4,.22,[.9,.66,.14],3);put('cube',x,3,-2.6,1.6,.3,.5,[.9,.66,.14]);put('cube',x+.9,3.15,-1.8,.2,.2,2.6,[.9,.66,.14]);put('cyl',x+.9,2.4,-.8,.04,1.4,.04,[.1,.1,.1])}}
+  if(g===2){put('cube',w/2-.5,-.3,-8,60,.2,8,[.16,.44,.52],1);put('cube',w/2-.5,.55,-3.4,w+8,2,1.1,[.62,.56,.5],2);put('cube',w/2-.5,1.62,-3.4,w+8,.14,1.3,[.36,.2,.15]);
+    for(let x=1;x<w;x+=5){put('cube',x,.5,-2.7,.7,2,.5,[.55,.48,.42],2);put('cube',x+2.5,.35,-2.8,1.1,1.6,.08,[.72,.9,.96],4)}}
+  if(g===3){const rx=13,rz=-3.4;put('cyl',rx,.1,rz,2.8,.5,2.8,[.3,.32,.4],2);put('cyl',rx,2,rz,1,3.6,1,[.86,.88,.93],3);put('cyl',rx,2.6,rz,1.04,.25,1.04,[.8,.18,.2]);put('ball',rx,3.8,rz,1,1.5,1,[.86,.88,.93]);
+    for(const s of[-1,1]){put('cube',rx+s*.62,.8,rz,.3,1,.2,[.8,.18,.2]);for(let k=0;k<6;k++)put('cube',rx+s*1.5,.4+k*.6,rz,.6,.08,.08,[.9,.5,.2]);put('cube',rx+s*1.8,1.9,rz,.1,3.6,.1,[.9,.5,.2])}
+    put('ball',rx,.3,rz+1,.3,.3,.3,[1,.7,.3],4)}
+  for(let i=0;i<46;i++){const a=rnd(i,1),b=rnd(i,2),x=-12+a*(w+24),z=i<30?-3.5-b*9:h+4+b*7;const s=1+rnd(i,3)*2.4;
+    if(g===2)put('cube',x,s*.3-.6,z,s*1.6,s*(i<30?1.3:.4),s,[.55,.3,.19],2,a*3);
+    else put('cube',x,s*.3-.5,z,s*1.3,s*(i<30?1:.4),s*.8,T.prop[i%3].map(v=>v*.7),3,g===3?a:0);
+    if(g===3&&i<30&&i%3===0)put('ball',x,s,z,.2,.2,.2,[.4,.9,1],4)}
+}
+function render(vp,lightVP,cam,T,lamp){
+  const{gl,U,fb,sm,dummy,canvas}=G3,all=STATIC.concat(solidQ);
+  const draw=list=>{for(const[m,M,col,mat,al]of list){gl.bindVertexArray(m.va);gl.uniformMatrix4fv(U.M,false,M);gl.uniform3fv(U.col,col);gl.uniform1f(U.mat,mat);gl.uniform1f(U.alpha,al);gl.drawArrays(gl.TRIANGLES,0,m.n)}};
+  gl.uniform3fv(U.sun,T.sun);gl.uniform3fv(U.amb,T.amb);gl.uniform3fv(U.fog,T.sky);gl.uniform3fv(U.cam,cam);gl.uniform4fv(U.lamp,lamp);
+  gl.bindTexture(gl.TEXTURE_2D,dummy);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.VP,false,lightVP);gl.uniformMatrix4fv(U.L,false,lightVP);draw(all);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,sm);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...T.sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(U.VP,false,vp);gl.uniformMatrix4fv(U.L,false,lightVP);draw(all);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(glowQ);gl.depthMask(true);gl.disable(gl.BLEND);
+}
+/* ---------- 角色與物件造型 ---------- */
+function operator(x,z,a,walk,t){
+  const R=rig(x,0,z,a),sw=Math.sin(walk*11)*.11,bob=Math.abs(Math.sin(walk*11))*.03,o=gearOf('o'),U=o.u,V=o.v,T=o.t,D=V.map(v=>v*.7),K=[.07,.08,.09];
+  const armor=S.eq.a==='exo'?'heavy':S.eq.a,pack=S.eq.b==='void'?'big':S.eq.b,gun=S.eq.w,acc=S.eq.c;
+  if(S.eq.a==='exo')for(const s of[-1,1]){R('cube',s*.34,.5+bob,-.04,.05,.5,.07,[.6,.65,.72]);R('cube',s*.34,.72+bob,-.04,.08,.08,.1,[.3,1,.9],4)}
+  if(acc==='band')R('cube',-.27,.66+bob,0,.16,.08,.2,[.9,.15,.12]);
+  if(acc==='goggle')R('cube',0,1.0+bob,.13,.26,.07,.08,[1,.55,.1],4);
+  if(acc==='antenna'){R('cyl',-.12,1.0+bob,-.25,.025,.55,.025,[.2,.2,.22]);R('ball',-.12,1.3+bob,-.25,.08,.08,.08,[1,.3,.2],4)}
+  if(acc==='charm')R('ball',.25,.34+bob,.08,.11,.11,.11,[1,.85,.2],4);
+  if(S.eq.b==='void')R('cube',0,.56+bob,-.36,.24,.24,.04,[.75,.45,1],4);
+  for(const s of[-1,1]){R('cube',s*.11,.2,s*sw,.15,.34,.17,U);R('cube',s*.11,.05,s*sw+.03,.17,.11,.25,K);R('cube',s*.11,.26,s*sw+.09,.13,.09,.05,K)}
+  R('cube',0,.54+bob,0,.42,.38,.26,U);R('cube',0,.55+bob,.11,.34,.28,.12,V);
+  for(const s of[-.1,0,.1])R('cube',s,.47+bob,.18,.08,.1,.05,D);
+  if(armor!=='none')for(const s of[-1,1])R('cube',s*.26,.72+bob,0,armor==='heavy'?.2:.15,.1,.26,V);
+  if(armor==='heavy'){R('cube',0,.6+bob,.17,.36,.22,.07,D);R('cube',0,.36+bob,.12,.3,.12,.1,V)}
+  const bs=pack==='big'?1.4:pack==='mid'?1.18:1;
+  R('cube',0,.56+bob,-.19,.3*bs,.32*bs,.17*bs,D);R('cube',0,.56+.14*bs+bob,-.19-.1*bs,.2,.07,.05,T,4);
+  if(pack==='big')R('cyl',.14,.82+bob,-.3,.08,.22,.08,V);
+  for(const s of[-1,1]){R('cube',s*.27,.62+bob,0,.14,.17,.19,V);R('cube',s*.25,.5+bob,.1,.11,.13,.3,U)}
+  R('ball',0,.86+bob,0,.25,.25,.25,[.78,.6,.46]);
+  if(armor==='none'){R('ball',0,.95+bob,-.02,.28,.17,.28,V);R('cube',0,.95+bob,.12,.2,.04,.13,V)}
+  else{R('ball',0,.92+bob,-.01,.33,.27,.34,V);R('cube',0,.87+bob,.13,.23,.075,.08,T,4);if(armor==='heavy'){R('cube',0,.81+bob,.12,.22,.08,.1,D);R('cube',0,1.06+bob,0,.06,.05,.22,D)}}
+  const G=(z0,y,len,wd,ht,c,m=0)=>R('cube',.09,y+bob,z0+len/2,wd,ht,len,c,m);
+  if(gun==='pistol'){G(.24,.53,.17,.06,.09,K);G(.24,.46,.06,.05,.1,D)}
+  else if(gun==='smg'){G(.14,.52,.34,.1,.14,K);G(.48,.54,.14,.05,.05,K);G(.26,.36,.08,.06,.2,D);G(.3,.62,.08,.05,.05,T,4)}
+  else if(gun==='sniper'){G(.04,.5,.5,.09,.12,[.24,.27,.2]);G(.54,.54,.48,.04,.04,K);G(.18,.64,.3,.07,.07,K);G(.48,.64,.02,.05,.05,[.4,.9,1],4);G(1.0,.54,.07,.07,.07,K)}
+  else{const au=gun==='aurora'||gun==='thunder',glow=gun==='thunder'?[.75,.45,1]:[.3,1,.9],body=au?[.2,.24,.36]:K;G(.08,.52,.46,.1,.13,body);G(.54,.54,.26,.045,.045,K);G(.26,.39,.1,.06,.16,D);G(.22,.62,.18,.05,.06,D);G(.06,.5,.1,.08,.18,body);
+    if(au){G(.14,.53,.38,.11,.028,glow,4);G(.78,.54,.03,.07,.07,glow,4)}}
+  R('cyl',0,.012,0,.78,.01,.78,T,4,.25);
+}
+function boss(f,t,aim){
+  const y=1.05+Math.sin(t*2)*.06,R=rig(f.px,y,f.py,aim),K=[.1,.1,.12],A=[.42,.12,.12];
+  R('ball',0,0,0,.95,.6,.95,[.26,.27,.3]);R('cube',0,.26,0,.5,.2,.6,A);R('ball',0,-.02,.45,.3,.3,.18,[1,.15,.1],4);
+  for(const s of[-1,1]){R('cube',s*.56,-.05,0,.24,.3,.56,A);R('cube',s*.56,-.12,.4,.1,.1,.36,K);R('cube',s*.34,-.38,0,.12,.34,.16,K);R('cyl',s*.56,.2,-.25,.16,.14,.16,K);R('cube',s*.56,.3,-.25,.7,.015,.08,[.75,.78,.8],0,1,t*26*s)}
+  for(let i=0;i<f.hp;i++)R('cube',(i-1)*.24,.68,0,.18,.09,.09,[1,.25,.2],4);
+  R('cyl',0,-y+.015,0,3.3,.008,3.3,[1,.1,.1],4,.26+.08*Math.sin(t*6));R('cyl',0,-y+.025,0,.9,.008,.9,[0,0,0],4,.32);
+}
+function drone(f,t,aim){
+  const y=.82+Math.sin(t*3+f.ox)*.07,a=aim,R=rig(f.px,y,f.py,a),K=[.12,.12,.14];
+  R('ball',0,0,0,.46,.28,.5,[.3,.31,.34]);R('cube',0,.1,0,.24,.08,.3,[.62,.14,.14]);R('ball',0,-.02,.23,.16,.16,.1,[1,.18,.12],4);
+  for(const sx of[-1,1])for(const sz of[-1,1]){R('cube',sx*.2,.02,sz*.2,.3,.05,.07,K,0,1,sx*sz*-.78);R('cyl',sx*.32,.08,sz*.3,.09,.1,.09,K);R('cube',sx*.32,.15,sz*.3,.34,.012,.05,[.75,.78,.8],0,1,t*30)}
+  R('cyl',0,-y+.015,0,3.1,.008,3.1,[1,.12,.1],4,.24+.06*Math.sin(t*5));
+  R('cyl',0,-y+.02,0,.5,.008,.5,[0,0,0],4,.3);
+}
+function beam(x,z,col,t){cyl(x,1.9,z,.16,2.4,.16,col,4,0,.16+.06*Math.sin(t*3+x));cyl(x,.015,z,1.05,.01,1.05,col,4,0,.28);box(x,1.55+Math.sin(t*2.5+x)*.09,z,.17,.17,.17,col,4,t*1.6)}
+function thing(c,x,z,t,grid,ready){
+  const K=[.13,.14,.15],Me=[.46,.49,.52];
+  if(c==='c'){box(x,.24,z,.72,.46,.52,[.36,.42,.22],3);box(x,.5,z,.76,.09,.56,[.28,.33,.18]);box(x,.3,z+.265,.5,.09,.02,[1,.76,.2],4);for(const s of[-.24,.24])box(x+s,.29,z,.07,.52,.57,K);beam(x,z,[1,.76,.2],t)}
+  else if(c==='D'){const ns=grid[z-1]?.[x]==='#'&&grid[z+1]?.[x]==='#',R=rig(x,0,z,ns?1.5708:0);
+    for(const s of[-1,1]){R('cube',s*.46,.62,0,.14,1.24,.42,K);R('cube',s*.2,.53,0,.38,1.02,.2,Me,3);R('cube',s*.2,.3,0,.38,.14,.23,[1,.75,.1],5)}
+    R('cube',0,1.28,0,1.06,.16,.44,K);for(const s of[-.115,.115]){R('cube',0,.72,s,.2,.2,.03,K);R('cube',0,.72,s*1.17,.09,.09,.02,[1,.25,.2],4)}R('ball',0,1.42,0,.13,.13,.13,Math.sin(t*6)>0?[1,.3,.2]:[.4,.08,.06],4)}
+  else if(c==='r'){box(x,.28,z,.8,.08,.5,[.3,.24,.18],2);for(const s of[-.32,.32])box(x+s,.13,z,.07,.26,.4,K);box(x-.1,.48,z,.46,.32,.3,[.22,.3,.3],3);box(x-.18,.5,z+.155,.2,.14,.02,[.3,.95,1],4);
+    cyl(x+.27,.78,z-.1,.03,.9,.03,Me);for(let i=0;i<3;i++){const k=(t*1.2+i/3)%1;cyl(x+.27,1.22,z-.1,.1+k*.7,.02,.1+k*.7,[.3,.9,1],4,0,.35*(1-k))}beam(x,z,[.3,.85,1],t)}
+  else if(c==='i'){box(x,.3,z,.84,.07,.56,[.42,.3,.2],2);for(const s of[-.34,.34])box(x+s,.14,z,.07,.28,.42,K);box(x-.05,.36,z+.06,.4,.03,.26,Me);box(x-.05,.5,z-.09,.4,.28,.03,K);box(x-.05,.5,z-.07,.34,.22,.01,[.55,.95,.75],4);box(x+.28,.36,z+.05,.2,.04,.26,[.86,.8,.6]);beam(x,z,[.9,.9,.85],t)}
+  else if(c==='S'){box(x,.4,z,.78,.78,.66,[.3,.32,.36],3);box(x,.4,z+.335,.62,.62,.04,[.42,.45,.5]);cyl(x,.82,z,.44,.04,.44,[1,.78,.2]);
+    const R=rig(x,.42,z+.37,0);R('ball',0,0,0,.24,.24,.06,[1,.78,.22]);for(let i=0;i<3;i++){const a=t*.7+i*2.094;R('ball',Math.cos(a)*.17,Math.sin(a)*.17,0,.06,.06,.06,[1,.85,.4],4)}beam(x,z,[1,.35,.3],t)}
+  else if(c==='E'){const col=ready?[.3,1,.45]:[1,.66,.2];cyl(x,.03,z,1.5,.04,1.5,K);cyl(x,.055,z,1.25,.01,1.25,col,4,0,.5);for(const s of[-.19,.19])box(x+s,.07,z,.09,.02,.6,[.95,.95,.9],4);box(x,.07,z,.38,.02,.09,[.95,.95,.9],4);
+    for(let i=0;i<4;i++){const a=i*1.5708+.785;ball(x+Math.cos(a)*.72,.12,z+Math.sin(a)*.72,.13,.13,.13,Math.sin(t*5+i)>0?col:[.2,.2,.2],4)}
+    chopper(x+(ready?0:.9),ready?2.1+Math.sin(t*2)*.1:3.4,z-.3,t,col)}
+}
+function chopper(x,y,z,t,col){const R=rig(x,y,z,-1.35),B=[.24,.3,.26],K=[.1,.11,.12];
+  R('ball',0,0,.1,.72,.55,1.15,B);R('ball',0,.04,.52,.52,.36,.4,[.35,.75,.9]);R('cube',0,.06,-.78,.16,.16,.9,B);R('cube',0,.26,-1.2,.05,.4,.2,B);R('cube',.08,.14,-1.22,.02,.5,.07,[.7,.72,.74],0,1,0);
+  R('cyl',0,.36,0,.12,.18,.12,K);for(const a of[0,1.5708])R('cube',0,.47,0,2.2,.02,.11,[.16,.17,.18],0,1,t*22+a);
+  for(const s of[-.3,.3]){R('cube',s,-.38,.1,.06,.05,.95,K);R('cube',s*.8,-.28,.1,.04,.2,.04,K)}R('ball',.37,0,.1,.08,.08,.08,col,4)}
+/* ---------- 裝備、服裝、劇情、無線電 ---------- */
+const GEAR={
+w:{title:'武器',list:[
+ {id:'pistol',n:'P1 手槍',p:0,d:'射程 2.5',range:2.5,bonus:1},
+ {id:'smg',n:'蜂鳥衝鋒槍',p:3000,d:'射程 3・擊毀獎勵 ×1.2',range:3,bonus:1.2},
+ {id:'rifle',n:'鐵砧突擊步槍',p:9000,win:2,d:'射程 4・擊毀獎勵 ×1.5',range:4,bonus:1.5},
+ {id:'sniper',n:'長空狙擊槍',p:18000,win:5,d:'射程 6・擊毀獎勵 ×1.7',range:6,bonus:1.7},
+ {id:'aurora',n:'極光步槍（傳說）',p:30000,win:10,d:'射程 5・擊毀獎勵 ×2',range:5,bonus:2},
+ {id:'thunder',n:'雷霆脈衝槍（隱藏）',p:0,hidden:true,d:'射程 6・擊毀獎勵 ×2.2',range:6,bonus:2.2}]},
+a:{title:'護甲頭盔',list:[
+ {id:'none',n:'作戰帽',p:0,d:'沒有防護',cut:0},
+ {id:'light',n:'三級防彈套裝',p:4000,d:'受到傷害 -20%',cut:.2},
+ {id:'heavy',n:'六級重裝甲',p:12000,win:4,d:'受到傷害 -35%',cut:.35},
+ {id:'exo',n:'外骨骼裝甲（隱藏）',p:0,hidden:true,d:'受到傷害 -40%',cut:.4}]},
+b:{title:'背包（安全箱）',list:[
+ {id:'small',n:'輕便背包',p:0,d:'失敗時保住 2 件物資',slots:2},
+ {id:'mid',n:'戰術背包',p:5000,d:'失敗時保住 3 件物資',slots:3},
+ {id:'big',n:'遠征背包',p:14000,win:4,d:'失敗時保住 4 件物資',slots:4},
+ {id:'void',n:'黑盒背包（隱藏）',p:0,hidden:true,d:'失敗時保住 5 件物資',slots:5}]},
+o:{title:'服裝',list:[
+ {id:'green',n:'新兵叢林服',p:0,d:'標準配發',u:[.27,.33,.24],v:[.16,.2,.17],t:[.78,.95,.35]},
+ {id:'desert',n:'沙漠迷彩',p:2500,d:'黃沙色系',u:[.68,.54,.34],v:[.42,.32,.2],t:[1,.6,.2]},
+ {id:'snow',n:'雪地突擊服',p:5000,win:1,d:'白色系',u:[.82,.85,.9],v:[.5,.56,.66],t:[.3,.8,1]},
+ {id:'night',n:'暗夜特勤服',p:8000,win:3,d:'黑色系、紅色識別燈',u:[.1,.11,.14],v:[.04,.04,.06],t:[1,.2,.25]},
+ {id:'gold',n:'黃金指揮官',p:25000,win:8,d:'傳說外觀',u:[.16,.14,.12],v:[.86,.66,.2],t:[1,.82,.25]},
+ {id:'phantom',n:'幻影迷彩（隱藏）',p:0,hidden:true,d:'紫光外觀',u:[.28,.2,.45],v:[.16,.1,.28],t:[.75,.45,1]}]},
+c:{title:'小配件（任務中撿到）',list:[
+ {id:'none',n:'不配戴',p:0,d:''},
+ {id:'band',n:'紅色臂章',p:0,drop:true,d:'左臂識別'},
+ {id:'goggle',n:'橘色護目鏡',p:0,drop:true,d:'頭部配件'},
+ {id:'antenna',n:'通訊天線',p:0,drop:true,d:'背部配件'},
+ {id:'charm',n:'黃色吊飾',p:0,drop:true,d:'腰間掛飾'}]}};
+const gearOf=k=>GEAR[k].list.find(i=>i.id===S.eq[k])||GEAR[k].list[0];
+const totalWins=()=>Object.values(S.wins).reduce((a,b)=>a+b,0);
+function initGear(){S.eq=Object.assign({w:'pistol',a:'none',b:'small',o:'green',c:'none'},S.eq);S.own=S.own||{};for(const k in GEAR)S.own[k+':'+GEAR[k].list[0].id]=1}
+
+/* 稀有度：顏色、價值倍率、機率 */
+const RARE=[['普通','#cfd4cf',.7,34],['精良','#6fe08a',1,30],['稀有','#4bb8ff',1.3,20],['史詩','#c07bff',1.7,10],['傳說','#ffc233',2.3,4.6],['大紅','#ff4d4d',4,1.4]];
+function rollRare(){let r=Math.random()*100;for(const x of RARE){if((r-=x[3])<0)return x}return RARE[0]}
+const ITEMS={'彈藥':['手槍彈盒','步槍彈鏈','穿甲彈箱','特製曳光彈','鍍金彈匣','龍鱗穿甲彈'],'門禁卡':['訪客證','員工門卡','主管門卡','研究室金鑰','金色通行證','黑潮最高權限卡'],
+'加密晶片':['舊記憶卡','通訊晶片','軍規晶片','量子晶片','衛星控制晶片','黑潮母片'],'情報檔案':['值班表','巡邏路線圖','據點藍圖','密令文件','指揮官日記','黑潮終極計畫'],
+'機器人零件':['生鏽螺絲組','旋翼馬達','感測鏡頭','核心電路板','黃金處理器','紅晶能源核心'],'黃金核心':['金條','金條','黃金核心','黃金核心','鑽石原礦','海洋之星寶石']};
+function lootCard(name,value,r){const c=$('#lootcard');c.innerHTML='';c.style.borderColor=r[1];const a=el('b',null,r[0]);a.style.color=r[1];c.append(a,el('span',null,name),el('em',null,'+'+value));c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
+
+const STORY={
+1:{ch:'第一章　舊港潛入',lines:['黑潮公司佔領了卡薩爾舊港，切斷全城通訊。','你是新加入的特勤隊員。潛入貨櫃區，打開保險箱取回「通訊密鑰」。','守衛無人機正在巡邏。拿到密鑰後，到停機坪搭直升機撤離。'],radio:['This is Command. Be careful out there.','指揮部呼叫，行動小心。'],goal:'取回通訊密鑰',boss:'港口守衛者'},
+2:{ch:'第二章　紅岩水壩',lines:['通訊恢復後，我們截獲壞消息：黑潮打算控制紅岩水壩，威脅下游城鎮。','保險箱裡有水壩的控制晶片，必須搶回來。','重型機甲「鐵閘」可能在撤離路線上埋伏，擊毀它會掉落高價物資。'],radio:['The dam is in danger. Move fast.','水壩有危險，動作要快。'],goal:'搶回水壩控制晶片',boss:'重型機甲「鐵閘」'},
+3:{ch:'第三章　極光發射站',lines:['最後一戰。黑潮準備發射衛星，控制整個地區的網路。','趁夜潛入發射站，取得中止發射的密碼。','指揮官的護衛機「夜梟」正在待命。祝你好運。'],radio:['This is our last chance. Stop the launch!','這是最後機會，阻止發射！'],goal:'取得中止發射密碼',boss:'護衛機「夜梟」'}};
+let radioTimer;
+function radio(en,zh){const r=$('#radio');r.innerHTML='';r.append(el('b',null,'📻 指揮官'),el('span',null,en),el('small',null,zh));r.classList.add('on');clearTimeout(radioTimer);radioTimer=setTimeout(()=>r.classList.remove('on'),4200);if(!modalOpen)speak(en,.9)}
+function briefing(g){
+  const s=STORY[g],b=openModal();b.append(el('div','tag','任務簡報'),el('h2',null,s.ch));
+  s.lines.forEach(t=>b.append(el('p',null,t)));
+  const hear=el('button','btn say','🔊 聽指揮官（聽完要跟著念）');b.append(hear);
+  b.append(el('p','hint','目前戰備：'+['w','a','b','o'].map(k=>gearOf(k).n).join('、')));
+  const row=el('div','voice'),go=el('button','btn main','出擊'),arm=el('button','btn','更換裝備'),no=el('button','btn','返回');
+  go.onclick=()=>{closeModal();startRun(g)};arm.onclick=()=>{closeModal();armory()};no.onclick=closeModal;row.append(go,arm,no);b.append(row);
+  go.disabled=true;go.textContent='先完成指揮官跟讀';
+  hear.onclick=()=>{hear.remove();const host=el('div');host.append(el('p','hint',s.radio[1]));b.insertBefore(host,row);shadow(host,s.radio[0]).then(()=>{go.disabled=false;go.textContent='出擊'})};
+}
+function armory(){
+  show('armory');$('#money2').textContent=S.money;$('#wins').textContent=totalWins();
+  const box=$('#shop');box.innerHTML='';
+  for(const k in GEAR){box.append(el('h2',null,GEAR[k].title));const grid=el('div','items');box.append(grid);
+    for(const it of GEAR[k].list){const own=S.own[k+':'+it.id],on=S.eq[k]===it.id,need=(it.win||0)>totalWins();
+      const secret=!own&&(it.hidden||it.drop);
+      const c=el('div','item'+(on?' on':''));c.append(el('b',null,secret?'？？？':it.n),el('small',null,secret?(it.hidden?'一週完成 5 天解鎖':'在地圖上撿到'):it.d));
+      const btn=el('button','btn'+(!own&&!need&&S.money>=it.p?' main':''),on?'使用中':own?'裝備':secret?'未解鎖':need?'撤離 '+it.win+' 次解鎖':'購買 '+it.p);
+      btn.disabled=on||secret||(!own&&(need||S.money<it.p));
+      btn.onclick=()=>{if(!own){S.money-=it.p;S.own[k+':'+it.id]=1;beep(1200,.2,'triangle')}S.eq[k]=it.id;save(true);const y=scrollY;armory();scrollTo(0,y)};
+      c.append(btn);grid.append(c)}}
+}
+/* 軍械庫的 3D 角色預覽 */
+function preview(t){
+  if(!G3||$('#armory').hidden)return;const c=G3.canvas,pv=$('#pv'),w=c.width,h=c.height;c.width=480;c.height=520;
+  solidQ=[];glowQ=[];STATIC=[];cyl(0,-.1,0,1.7,.2,1.7,[.16,.19,.2],1);cyl(0,.005,0,1.45,.01,1.45,gearOf('o').t,4,0,.25);operator(0,0,t*.7,0,t);
+  const eye=[0,1.55,2.9];VPm=M4.mul(M4.persp(.62,480/520,.3,40),M4.look(eye,[0,.58,0]));
+  render(VPm,M4.mul(M4.ortho(2.5,1,20),M4.look([-3,6,3],[0,0,0])),eye,{sky:[.2,.26,.25],sun:[1.5,1.4,1.3],amb:[.95,1,1.1]},[0,1.5,1,.9]);
+  pv.getContext('2d').drawImage(c,0,0,pv.width,pv.height);c.width=w;c.height=h;
+}
+const $=s=>document.querySelector(s);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayNo=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+const KEY='evac-english-v1';
+let S={name:'',money:0,items:{},stat:{},days:{},wins:{},inRun:null};
+const day=()=>S.days[today()]||(S.days[today()]={sec:0,runs:0,win:0,rest:false});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const CAT={vocab:'單字',gr:'文法',tr:'翻譯',ph:'片語',co:'搭配詞',ls:'聽力',rd:'閱讀',sp:'跟讀'};
+const vocabList=g=>BANK[g].vocab.split(';').map(x=>x.split('|'));
+function pool(g,cat){
+  if(cat==='vocab')return vocabList(g).map((v,i)=>({id:g+'v'+i,cat,en:v[0],zh:v[1],g}));
+  if(cat==='rd')return BANK[g].rd.map((r,i)=>({id:g+'r'+i,cat,d:r,g}));
+  return BANK[g][cat].map((d,i)=>({id:g+cat+i,cat,d,g}));
+}
+let used=new Set();
+function record(q,ok){
+  const st=S.stat[q.cat]||(S.stat[q.cat]=[0,0]);st[1]++;if(ok)st[0]++;
+  let m=S.items[q.id]||{s:0,w:0,last:-1};
+  const mastered=m.s>=2;
+  if(ok){ if(m.last!==dayNo()){m.s++;m.last=dayNo()} m.due=dayNo()+[1,3,7,14][Math.min(m.s,4)-1||0]; if(m.s>=2)m.w=0 }
+  else{m.s=0;m.w=1;m.due=dayNo();m.last=-1}
+  S.items[q.id]=m;save();return mastered;
+}
+
+const ALT={'If it rains tomorrow we will stay home':['We will stay home if it rains tomorrow'],'I was sleeping when my mother came home':['When my mother came home I was sleeping'],'Playing basketball is my favorite sport':['My favorite sport is playing basketball'],'I will be happy if you help me':['If you help me I will be happy'],'Please set up the tent quietly':['Please set the tent up quietly'],'You will not succeed unless you work hard':['Unless you work hard you will not succeed'],'I was reading when the phone rang':['When the phone rang I was reading']};
+
+/* 翻譯：[混淆字, 填空字] */
+const TR={"My brother plays basketball every day": [["play", "playing", "everyday"], "plays"], "There are three apples on the table": [["is", "their", "apple"], "apples"], "She is watching TV now": [["watch", "watches", "watched"], "watching"], "Where did you go yesterday": [["went", "were", "do"], "go"], "I don't like to drink milk": [["doesn't", "drank", "drunk"], "drink"], "His father is a doctor": [["He's", "farther", "an"], "doctor"], "Can you swim": [["swims", "swam", "swimming"], "swim"], "We usually eat dinner at seven": [["usual", "diner", "in"], "usually"], "If it rains tomorrow we will stay home": [["rain", "raining", "stays"], "rains"], "He runs faster than his brother": [["then", "run", "fast"], "faster"], "I was sleeping when my mother came home": [["come", "were", "slept"], "sleeping"], "It is important for me to learn English": [["impotant", "of", "learned"], "important"], "She spent two hours doing her homework": [["spend", "hour", "did"], "spent"], "Why didn't you come to school yesterday": [["came", "don't", "comes"], "yesterday"], "My teacher asked us to be quiet": [["quite", "ask", "quit"], "quiet"], "This is the best movie I have ever seen": [["better", "see", "never"], "seen"], "He was so tired that he couldn't walk": [["tried", "too", "can't"], "tired"], "Playing basketball is my favorite sport": [["Plays", "favor", "spot"], "favorite"], "I have lived here for five years": [["since", "has", "live"], "lived"], "This bridge was built a hundred years ago": [["build", "were", "before"], "built"], "Do you know where he lives": [["live", "does", "leaves"], "lives"], "The boy who wears glasses is my classmate": [["whose", "wear", "grass"], "wears"], "We should reduce pollution as much as we can": [["reduse", "many", "polution"], "pollution"], "He has not finished his work yet": [["have", "finish", "already"], "finished"]};
+
+/* ---------- 聲音 ---------- */
+let ac;
+function beep(f,t=.12,type='square',v=.05){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
+const canSpeak='speechSynthesis' in window;
+let usVoice=null;
+function findVoice(){const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));usVoice=v.find(v=>/Google US|Samantha|Aria|Jenny/i.test(v.name))||v[0]||null}
+if(canSpeak){findVoice();speechSynthesis.onvoiceschanged=findVoice}
+function speak(t,rate=.85,onend){if(!canSpeak)return;speechSynthesis.cancel();let tail;for(const part of t.split(/(?=\b[AB]: )/)){const m=part.match(/^([AB]): /),u=new SpeechSynthesisUtterance(part.replace(/^[AB]: /,''));u.lang='en-US';if(usVoice)u.voice=usVoice;u.rate=rate;u.pitch=m?(m[1]==='A'?1.25:.8):1;speechSynthesis.speak(u);tail=u}if(tail&&onend)tail.onend=onend}
+function voiceButtons(word){const d=el('div','voice');for(const[label,r]of[['🔊 美式發音',.85],['🐢 慢速',.5]]){const b=el('button','btn say',label);b.onclick=()=>{speak(word,r);const i=document.querySelector('#answer');if(i&&!i.disabled)i.focus()};d.append(b)}return d}
+function gunfire(){for(let i=0;i<4;i++)setTimeout(()=>beep(90+Math.random()*60,.07,'sawtooth',.09),i*75)}
+
+/* ---------- 題目視窗 ---------- */
+let modalOpen=false, fastWrong=0;
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function openModal(){$('#card').classList.remove('dictating');const m=$('#modal');m.hidden=false;modalOpen=true;const b=$('#card');b.innerHTML='';keys={};path=[];return b}
+function closeModal(){if(DICT?.active()){onStop=null;DICT.stop().catch(()=>{})}$('#card').classList.remove('dictating');$('#modal').hidden=true;modalOpen=false;if(canSpeak)speechSynthesis.cancel()}
+/* 回傳 Promise<{ok,mastered}> */
+function ask(q,label,opt={}){
+  return new Promise(res=>{
+    const box=openModal(),t0=Date.now();let done=false;
+    box.append(el('div','tag',label+'・'+(q.sub!=null?'閱讀':CAT[q.cat])+'・'+(UNAME[UNIT_OF[q.id]]||'國'+'一二三'[q.g-1]+'總複習')));
+    const body=el('div','qbody');box.append(body);
+    const fb=el('div','fb');box.append(fb);
+    const finish=(ok,answer,why)=>{
+      if(done)return;done=true;
+      const mastered=record(q,ok);
+      if(!ok&&run&&!opt.exam&&q.cat!=='rd')run.missed.push(q);
+      beep(ok?880:150,ok?.15:.4);
+      body.querySelectorAll('button:not(.say),input').forEach(b=>b.disabled=true);
+      if(q.cat==='vocab')speak(q.en);
+      fb.append(el('p',ok?'good':'bad',ok?'命中！':'失手了'));
+      if(!ok)fb.append(el('p','ans','正解：'+answer));
+      if(why)fb.append(el('p','why',why));
+      let alarm=false;
+      if(!ok&&Date.now()-t0<3500){fastWrong++;if(fastWrong>=2){alarm=true;fastWrong=0;fb.append(el('p','bad','警報！連續亂猜，損失 20% 物資。'));penalty()}}
+      if(ok)fastWrong=0;
+      const b=el('button','btn main','繼續');b.onclick=()=>{closeModal();res({ok,mastered})};
+      const voiced=['vocab','ph'].includes(q.cat)&&!opt.exam;
+      const last=()=>{fb.append(b);b.scrollIntoView({block:'nearest'})};
+      const speakStep=skip=>{const line=q.cat==='ls'?lineOf(q.d[0]):q.cat==='ph'?q.d[1]:q.en;
+        if(!voiced)return last();
+        if(!DICT&&skip===line){speak(line);return last()}
+        shadow(fb,line).then(last)};
+      if(ok||opt.exam){speakStep();return}
+      /* 答錯：看完解析 → 收起正解 → 自己打對才能繼續 */
+      const target=q.cat==='vocab'?q.en:q.cat==='ph'?q.d[1]:q.cat==='co'?q.d[1].split(',')[0]:q.cat==='gr'?q.d[1]:q.cat==='tr'?q.d[1]:q.cat==='ls'?(/[a-z]/i.test(q.d[2])&&/^[ -~]+$/.test(q.d[2])?q.d[2]:lineOf(q.d[0])):q.d.q[q.sub][1];
+      const alt=(q.cat==='tr'&&ALT[target])||[];if(run){if(run.cur)run.cur.failed=true;run.owe={target,alt};snapshot()}
+      const go=el('button','btn main','');fb.append(go);let wait=5;
+      const tick=()=>{go.disabled=wait>0;go.textContent=wait>0?'先看懂解析（'+wait+'）':'看懂了，換我打一次'};tick();
+      const iv=setInterval(()=>{if(wait>0){wait--;tick()}else clearInterval(iv)},1000);
+      go.onclick=()=>{clearInterval(iv);go.remove();retype(fb,target,alt).then(()=>{if(run){run.owe=null;snapshot()}speakStep(target)})};
+      go.scrollIntoView({block:'nearest'});
+    };
+    const choices=(right,wrongs,why)=>{
+      const g=el('div','opts');body.append(g);
+      shuffle([right,...wrongs]).forEach((o,i)=>{const b=el('button','btn opt',(i+1)+'. '+o);b.onclick=()=>{b.classList.add(o===right?'good':'bad');finish(o===right,right,why)};g.append(b)});
+    };
+    /* 拼字/重組：點方塊，再點一次可拿回 */
+    const tiles=(parts,target,sep,show,alt=[],extra=[])=>{
+      const norm=t=>t.toLowerCase();
+      const slot=el('div','slot'),bank=el('div','bank'),chosen=[];body.append(slot,bank);
+      let mix=shuffle([...parts,...extra].map((p,i)=>({p,i})));if(mix.map(x=>x.p).join(sep)===parts.join(sep))mix.reverse();
+      const ok=el('button','btn main','送出');
+      const draw=()=>{slot.innerHTML='';chosen.forEach((c,k)=>{const b=el('button','tile',c.p);b.onclick=()=>{if(done)return;chosen.splice(k,1);c.b.disabled=false;draw()};slot.append(b)});ok.disabled=!chosen.length};
+      mix.forEach(c=>{const b=el('button','tile',c.p);c.b=b;b.onclick=()=>{b.disabled=true;chosen.push(c);draw();beep(500,.04)};bank.append(b)});
+      ok.onclick=()=>{const mine=chosen.map(c=>c.p).join(sep),right=[target,...alt].map(norm).includes(norm(mine));if(!right)fb.append(el('p','why','你的答案：'+mine));finish(right,show)};body.append(ok);draw();
+    };
+    const typing=(word,show,accept=[])=>{
+      const inp=el('input','type');inp.id='answer';
+      for(const[k,v]of Object.entries({autocomplete:'off',autocorrect:'off',autocapitalize:'none',spellcheck:'false','aria-label':'輸入英文單字'}))inp.setAttribute(k,v);
+      inp.placeholder='在這裡打出完整單字';
+      const ok=el('button','btn main','送出');
+      const send=()=>{const v=inp.value.trim().toLowerCase();if(!v||done)return;const nm=t=>t.toLowerCase().replace(/[’‘]/g,"'").replace(/[.?!,]/g,'').replace(/\s+/g,' ').trim();const right=[word,...accept].some(w=>nm(w)===nm(v));if(!right)fb.append(el('p','why','你打的是：'+v));finish(right,show)};
+      ok.onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}};
+      inp.onpaste=inp.ondrop=e=>e.preventDefault();
+      body.append(inp,ok);setTimeout(()=>inp.focus(),50);
+    };
+    if(q.cat==='vocab'){
+      if(opt.spell){
+        const gap=!opt.exam&&!(S.items[q.id]?.s>0);
+        body.append(el('p','q','拼出單字：「'+q.zh+'」'),el('p','hint',gap?'字母挖空：'+gapWord(q.en):'默寫：'+q.en[0]+' 開頭，共 '+q.en.length+' 個字母'));
+        body.append(voiceButtons(q.en));typing(q.en,q.en);setTimeout(()=>speak(q.en),350);
+      }else{
+        const others=shuffle(vocabList(q.g).filter(v=>v[0]!==q.en)).slice(0,3).map(v=>v[1]);
+        body.append(el('p','q',q.en),voiceButtons(q.en));choices(q.zh,others,q.en+' = '+q.zh);setTimeout(()=>speak(q.en),350);
+      }
+    }else if(q.cat==='ph'){
+      const[zh,en]=q.d;body.append(el('p','q','片語默寫：「'+zh+'」'),el('p','hint',en.split(' ').map(w=>w[0]+' '+'_ '.repeat(w.length-1)).join('　')));typing(en,en);
+    }else if(q.cat==='co'){
+      const[line,ans,zh]=q.d,ok=ans.split(',');body.append(el('p','q',line),el('p','hint','搭配詞填空（'+zh+'）：打出空格裡的字'));typing(ok[0],ok[0],ok.slice(1));
+    }else if(q.cat==='gr'){const d=q.d;body.append(el('p','q',d[0]));choices(d[1],d.slice(2,5),d[5])}
+    else if(q.cat==='tr'){
+      const[zh,en]=q.d,[decoy,key]=TR[en];body.append(el('p','q',zh));
+      if(opt.full){
+        body.append(el('p','hint','整句中翻英。提示：'+en.split(' ').map(w=>w[0]+'___').join(' ')));typing(en,en,ALT[en]||[]);
+        body.querySelector('input').placeholder='打出整個英文句子';
+      }else if(opt.cloze){
+        body.append(el('p','q',en.split(' ').map(w=>w===key?key[0]+' _____':w).join(' ')),el('p','hint','填空：打出空格裡的單字（共 '+key.length+' 個字母）'));
+        typing(key,en,key==='favorite'?['favourite']:[]);
+      }else{
+        body.append(el('p','hint','依序點選單字組成句子。裡面混了長得很像的錯字，不是每個都要用。'));
+        tiles(en.split(' '),en,' ',en,ALT[en],decoy);
+      }
+    }
+    else if(q.cat==='ls'){
+      const d=q.d;const play=el('button','btn','▶ 播放無線電（可重聽）');play.onclick=()=>speak(d[0]);body.append(play);
+      if(!canSpeak)body.append(el('p','hint','此裝置無法播放語音，改看文字：'+d[0]));
+      body.append(el('p','q',d[1]));choices(d[2],d.slice(3,5),'原文：'+d[0]);setTimeout(()=>speak(d[0]),300);
+    }else if(q.cat==='rd'){
+      const s=q.d.q[q.sub];body.append(el('div','passage',q.d.t),el('p','q',s[0]));choices(s[1],s.slice(2,5),s[5]);
+    }
+  });
+}
+document.addEventListener('keydown',e=>{if(!modalOpen)return;const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll('#card .opt')[n-1];if(b&&!b.disabled)b.click()}});
+
+/* ---------- 地圖 ---------- */
+const MAPS={
+1:{name:'舊港訓練場',floor:'#2b3a33',wall:'#5d7263',mult:0.6,rows:[
+"##########################",
+"#P....#.........#....c...#",
+"#.....#..c......#........#",
+"#.....#.........D....#...#",
+"#..c..####..#####....#.r.#",
+"#...........#........#...#",
+"#......e....#...e....#####",
+"####D########............#",
+"#.......#.......######...#",
+"#...i...#...c...#....D...#",
+"#.......#.......#.S..#.e.#",
+"#.......D.......#....#...#",
+"#..r....#.......######.E.#",
+"##########################"]},
+2:{name:'紅岩水壩',floor:'#3a322b',wall:'#8a6a4f',mult:1,rows:[
+"##########################",
+"#P.......#....c....#....E#",
+"#..##....#.........#.....#",
+"#..##....D....e....#..e..#",
+"#........#.........#.....#",
+"#####.####.........###D###",
+"#.c...#..#####..####.....#",
+"#.....#.....r............#",
+"#..e..D.....####....c....#",
+"#.....#.....#..#.........#",
+"#######..c..#..#####D#####",
+"#.i...#.....D....#.......#",
+"#.....D.....#..r.#...S...#",
+"##########################"]},
+3:{name:'極光發射站',floor:'#252d3d',wall:'#4f6591',mult:1.5,rows:[
+"##########################",
+"#P....D.....#......#..c..#",
+"#.....#..e..#..c...#.....#",
+"#.....#.....#......D..e..#",
+"###.#####D########.#.....#",
+"#.....#........r.#.#######",
+"#..c..#..####....#.......#",
+"#.....#..#S.#....#...r...#",
+"#..e.....#..D..e.........#",
+"#.....#..####....####.####",
+"###D###..........#.......#",
+"#.....#....c.....D...#...#",
+"#..i..#..........#...#.E.#",
+"##########################"]}};
+
+let run=null,P={x:1,y:1,px:1,py:1},keys={},path=[],moveCool=0,last=0;
+function spawnBoss(){
+  const G=run.grid;let e;G.forEach((r,y)=>r.forEach((c,x)=>{if(c==='E')e=[x,y]}));if(!e)return;let best,bd=1e9;
+  G.forEach((r,y)=>r.forEach((c,x)=>{const d=Math.abs(Math.hypot(x-e[0],y-e[1])-2.5);if(c==='.'&&d<bd&&Math.hypot(x-P.px,y-P.py)>4){bd=d;best=[x,y]}}));
+  if(!best)return;const[x,y]=best;run.foes.push({x,y,px:x,py:y,ox:x,dir:1,stun:2,boss:true,hp:3});
+}
+function startRun(g){
+  settleStale();
+  if(S.inRun)return offerResume();
+  const M=MAPS[g],d=day();
+  if(d.sec>=3600)return notice('今日收工','今天已經出勤滿 60 分鐘，明天再來。');
+  if(!G3)return notice('無法開啟 3D 畫面','請改用新版的 Chrome、Edge 或 Safari，或重新整理頁面。');
+  used=new Set();
+  const grid=M.rows.map(r=>r.split(''));const foes=[];
+  grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='P'){P={x,y,px:x,py:y};r[x]='.'}if(c==='e'){foes.push({id:foes.length,x,y,px:x,py:y,ox:x,dir:1,stun:1});r[x]='.'}}));
+  run={g,M,grid,foes,hp:100,loot:[],safe:false,lock:0,missed:[],q:{},ex:{k:0,n:0},owe:null,pickups:scatter(grid)};
+  d.runs++;enter();toast('任務：'+STORY[g].goal+'。清完全部目標與敵人後撤離。');
+}
+function enter(){
+  fastWrong=0;lastInput=Date.now();show('game');for(const i of['#radio','#toast','#lootcard'])$(i).classList.remove('on');
+  fx=[];joy=null;marker=null;keys={};path=[];yaw=Math.PI;camX=P.px;camZ=P.py;buildStatic(run.g,run.grid);resize();hud();snapshot();
+}
+/* 進行中的行動存在名字底下，當天隨時可接著做 */
+function snapshot(){if(!run)return;const{g,foes,hp,loot,safe,missed,q,ex,owe,pickups}=run;
+  S.inRun={date:today(),g,grid:run.grid.map(r=>r.join('')),foes,hp,loot,safe,missed,q,ex,owe,pickups,p:[P.x,P.y],used:[...used]};save()}
+function pause(){if(!run||modalOpen)return;snapshot();run=null;save(true);base();toast('已暫停。今天之內回來都可以接著做。')}
+function resume(){
+  settleStale();const s=S.inRun;if(!s||!G3)return;
+  used=new Set(s.used);P={x:s.p[0],y:s.p[1],px:s.p[0],py:s.p[1]};
+  run={g:s.g,M:MAPS[s.g],grid:s.grid.map(r=>r.split('')),foes:s.foes.map(f=>({...f,stun:2})),hp:s.hp,loot:s.loot,safe:s.safe,lock:0,missed:s.missed,q:s.q,ex:s.ex,owe:s.owe,pickups:s.pickups};
+  enter();
+  if(run.owe){const R=run,b=openModal();b.append(el('div','tag','上次答錯的題目'),el('p','ans','正解：'+R.owe.target));retype(b,R.owe.target,R.owe.alt).then(()=>{R.owe=null;closeModal();snapshot()})}
+}
+function offerResume(){const b=openModal();b.append(el('h2',null,'有一場行動還沒完成'),el('p',null,MAPS[S.inRun.g].name+'。先接著做完，或放棄後重新出擊。'));
+  const row=el('div','voice'),go=el('button','btn main','接著做'),no=el('button','btn','返回');go.onclick=()=>{closeModal();resume()};no.onclick=closeModal;row.append(go,no);b.append(row)}
+/* 過了當天沒完成：只保住安全箱 */
+function settleStale(){const s=S.inRun;if(!s)return false;if(!s.grid){S.inRun=null;return false}if(s.date===today())return false;
+  const kept=s.loot.slice().sort((a,b)=>b.v-a.v).slice(0,gearOf('b').slots),v=kept.reduce((a,b)=>a+b.v,0);S.money+=v;S.inRun=null;save(true);base();
+  notice('上次行動已過期','沒有在當天完成，只保住安全箱裡的 '+kept.length+' 件物資：'+v+'。');return true}
+/* 地上偶爾有小額軍資，少數時候有小配件 */
+function scatter(grid){const floor=[];grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='.'&&Math.hypot(x-P.x,y-P.y)>4)floor.push([x,y])}));
+  const spots=shuffle(floor),out=[],n=Math.random()<.4?2:Math.random()<.7?1:0;
+  for(let i=0;i<n;i++){const[x,y]=spots.pop();out.push({x,y,kind:'money'})}
+  if(Math.random()<.15&&GEAR.c.list.some(i=>i.drop&&!S.own['c:'+i.id])){const[x,y]=spots.pop();out.push({x,y,kind:'gear'})}
+  return out}
+function collect(p){run.pickups=run.pickups.filter(z=>z!==p);burst(p.x,.3,p.y,[1,.85,.3],18);beep(1400,.15,'triangle');
+  if(p.kind==='money'){const v=100+Math.floor(Math.random()*7)*50;run.loot.push({name:'散落軍資',v});lootCard('散落軍資',v,RARE[1])}
+  else{const left=GEAR.c.list.filter(i=>i.drop&&!S.own['c:'+i.id]);if(left.length){const it=shuffle(left)[0];S.own['c:'+it.id]=1;lootCard(it.n,'小配件',RARE[3]);toast('撿到「'+it.n+'」，到軍械庫裝備')}}
+  hud();snapshot()}
+const remaining=()=>run.grid.reduce((n,r)=>n+r.filter(c=>'cDriS'.includes(c)).length,0);
+const cleared=()=>remaining()===0&&run.foes.length===0;
+/* 題目黏在物件上：關掉網頁再回來，還是同一題 */
+async function askAt(key,make,label){const R=run,s=R.q[key]||(R.q[key]=make());
+  /* 上次已答錯才關掉網頁：直接算錯，不能拿同一題重答 */
+  if(s.failed){delete R.q[key];snapshot();return{ok:false,mastered:false}}
+  R.cur=s;snapshot();
+  const a=await ask(s.q,typeof label==='function'?label(s):label,s.opt||{});delete R.q[key];if(run===R&&a.ok)heal();return a}
+function heal(){if(run.hp>=100)return;run.hp=Math.min(100,run.hp+5);burst(P.px,.7,P.py,[.3,1,.5],14);hud()}
+const value=()=>run.loot.reduce((a,b)=>a+b.v,0);
+function gain(kind,base,mastered,rare){const r=mastered?RARE[0]:rare||rollRare(),i=RARE.indexOf(r),name=(ITEMS[kind]||[])[i]||kind,v=Math.round(base*run.M.mult*r[2]*(mastered?.15:1));run.loot.push({name,v});lootCard(name+(mastered?'（熟題）':''),v,r);beep(900+i*160,.14,'triangle');if(i>=4)setTimeout(()=>beep(1800,.35,'triangle'),140)}
+function penalty(){if(!run)return;run.loot.forEach(l=>l.v=Math.round(l.v*.8));hud()}
+function hurt(n){run.hp-=Math.round(n*(1-gearOf('a').cut));hud();const s=$('#stage');s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');if(run.hp<=0)endRun(false,'生命值歸零')}
+function hud(){if(!run)return;$('#hp').style.width=Math.max(0,run.hp)+'%';$('#hpn').textContent=Math.max(0,run.hp);$('#loot').textContent=value();
+  $('#goal').textContent='剩餘目標 '+remaining()+'　敵人 '+run.foes.length}
+
+async function interact(x,y){
+  const R=run,c=R.grid[y][x],key=x+','+y;if(modalOpen||!R)return;
+  path=[];keys={};
+  const clear=()=>{R.grid[y][x]='.';burst(x,.6,y,c==='D'?[.7,.75,.8]:[1,.8,.3])};
+  if(c==='c'){const a=await askAt(key,()=>{const r=Math.random();return{q:pick(R.g,r<.6?'vocab':r<.8?'ph':'co'),opt:{spell:Math.random()<.7}}},'彈藥箱');if(run!==R)return;if(a.ok)gain('彈藥',300,a.mastered);else{toast('箱子自毀了');hurt(10)}if(run===R)clear()}
+  else if(c==='D'){const a=await askAt(key,()=>({q:pick(R.g,'gr')}),'密碼門');if(run!==R)return;if(a.ok){clear();gain('門禁卡',250,a.mastered)}else{hurt(15);toast('密碼錯誤，再撞一次門會換新題')}}
+  else if(c==='r'){const a=await askAt(key,()=>({q:pick(R.g,'ls')}),'截獲無線電');if(run!==R)return;if(a.ok)gain('加密晶片',400,a.mastered);else hurt(10);if(run===R)clear()}
+  else if(c==='i'){const s=R.q[key]||(R.q[key]={q:pick(R.g,'rd'),res:[]});if(s.failed){s.res.push([false,false]);s.failed=false}while(s.res.length<2){const k=s.res.length;R.cur=s;snapshot();const a=await ask({...s.q,sub:k},'情報文件 '+(k+1)+'/2');if(run!==R)return;if(a.ok)heal();s.res.push([a.ok,a.mastered]);s.failed=false}const n=s.res.filter(r=>r[0]).length,m=s.res.every(r=>r[1]);delete R.q[key];if(n)gain('情報檔案',350*n,m);clear()}
+  else if(c==='S'){for(let k=0;k<2;k++){const a=await askAt(key+':'+k,()=>{const q=pick(R.g,'tr');return{q,opt:k===1?(S.items[q.id]?.s>0?{full:true}:{cloze:true}):{}}},'保險箱 第 '+(k+1)+' 道鎖');if(run!==R)return;if(!a.ok){hurt(10);toast('上鎖了，再靠近一次重新破解');return}}
+    clear();R.safe=true;gain('黃金核心',2000,false);spawnBoss();hud();snapshot();await say('Watch out! A big enemy is coming.','小心！大型敵人接近中。');if(run!==R)return}
+  else if(c==='E'){
+    if(!cleared()){toast('撤離前要清完地圖：剩餘目標 '+remaining()+'、敵人 '+R.foes.length);return}
+    if(Date.now()<R.lock){toast('直升機重新進場中，'+Math.ceil((R.lock-Date.now())/1000)+' 秒');return}
+    const cats=shuffle(['gr','tr','vocab',Math.random()<.5?'ph':'co',Math.random()<.5?'ls':'rd']),E=R.ex;
+    while(E.k<5){const k=E.k;const a=await askAt('ex'+k,()=>{const redo=R.missed.shift();let q=redo||pick(R.g,cats[k]);if(q.cat==='rd')q={...q,sub:0};return{q,redo:!!redo,opt:{spell:true,cloze:Math.random()<.5}}},
+        s=>(s.redo?'錯題重考・':'')+'撤離驗收 '+(k+1)+'/5（需答對 4 題，目前 '+E.n+'）');if(run!==R)return;if(a.ok)E.n++;E.k++;snapshot()}
+    const n=E.n;R.ex={k:0,n:0};
+    if(n>=4)endRun(true,'撤離驗收 '+n+'/5');else{R.lock=Date.now()+30000;toast('只對 '+n+' 題，撤離失敗，30 秒後再試');hurt(20)}
+  }
+  hud();snapshot();
+}
+async function fight(f,first){
+  if(f.boss)return bossFight(f);
+  const R=run,W=gearOf('w');path=[];keys={};beep(220,.3,'sawtooth');
+  const a=await askAt('foe'+f.id,()=>({q:pick(R.g,Math.random()<.65?'gr':'vocab')}),first?'先制攻擊！答對即擊毀':'遭遇巡邏機器人！反擊');if(run!==R)return;
+  const me=[P.px,.6,P.py],it=[f.px,.82,f.py];if(a.ok){tracer(me,it,[1,.9,.4]);burst(...it,[1,.55,.15],40);R.foes=R.foes.filter(z=>z!==f);gain('機器人零件',Math.round(200*W.bonus*(first?1.3:1)),a.mastered);gunfire();radio('Nice shot!','打得好！')}else{tracer(it,me,[1,.25,.2]);f.stun=4;hurt(30);gunfire()}
+  hud();snapshot();
+}
+async function bossFight(f){
+  const R=run,W=gearOf('w');path=[];keys={};joy=null;beep(110,.6,'sawtooth');
+  while(f.hp>0){
+    const a=await askAt('boss'+f.hp,()=>({q:pick(R.g,shuffle(['gr','vocab','gr'])[0])}),'首領戰：'+STORY[R.g].boss+'（裝甲剩 '+f.hp+'）');if(run!==R)return;
+    const me=[P.px,.6,P.py],it=[f.px,1.05,f.py];
+    if(a.ok){f.hp--;tracer(me,it,[1,.9,.4]);burst(...it,[1,.55,.15],30);gunfire();snapshot()}else{f.stun=5;tracer(it,me,[1,.25,.2]);gunfire();hurt(25);return}
+  }
+  for(let i=0;i<3;i++)setTimeout(()=>burst(f.px,1,f.py,[1,.5,.1],50),i*220);R.foes=R.foes.filter(z=>z!==f);
+  gain('機器人零件',900*W.bonus,false,RARE[Math.random()<.35?5:4]);hud();snapshot();await say('Go to the helicopter now!','立刻前往直升機！');
+}
+function endRun(win,why){
+  const R=run;if(!R)return;run=null;S.inRun=null;closeModal();
+  let kept=R.loot.slice();
+  const slots=gearOf('b').slots;if(!win)kept=kept.sort((a,b)=>b.v-a.v).slice(0,slots);
+  const v=kept.reduce((a,b)=>a+b.v,0);S.money+=v;let prize=null;if(win){S.wins[R.g]=(S.wins[R.g]||0)+1;day().win++;prize=checkWeek()}save(true);
+  const b=openModal();b.append(el('div','tag',R.M.name),el('h2',win?'good':'bad',win?'撤離成功':'行動失敗'),el('p','q',why),
+    el('p',null,win?'全部物資入庫：'+v:'只保住安全箱裡的 '+kept.length+' 件物資：'+v),el('p','hint','答錯的題目之後會再出現，隔天以上再答對兩次才算清除。'));
+  if(kept.length){const ul=el('ul');kept.slice().sort((a,b)=>b.v-a.v).slice(0,6).forEach(l=>ul.append(el('li',null,l.name+'　+'+l.v)));b.append(ul)}
+  if(prize)b.append(el('p','good','本週完成 5 天！獲得 1 枚金幣'+(prize.item?'，解鎖隱藏裝備「'+prize.item.n+'」':'')+'。'));
+  const x=el('button','btn main','回指揮中心');x.onclick=()=>{closeModal();base()};b.append(x);beep(win?660:120,.5,'triangle');
+}
+/* 只計算有在操作的時間：停 3 分鐘沒動作就不算 */
+let lastInput=Date.now();for(const e of['keydown','pointerdown','pointermove'])addEventListener(e,()=>lastInput=Date.now(),true);
+setInterval(()=>{
+  if(document.hidden)return;
+  if(run&&Date.now()-lastInput<180000){day().sec++;snapshot()}
+},1000);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e.h);e.h=setTimeout(()=>e.classList.remove('on'),3500)}
+function show(id){['base','game','report','armory'].forEach(s=>$('#'+s).hidden=s!==id);scrollTo(0,0)}
+function notice(h,p){const b=openModal();b.append(el('h2',null,h),el('p',null,p));const x=el('button','btn main','知道了');x.onclick=closeModal;b.append(x)}
+function base(){
+  show('base');const d=day();
+  $('#money').textContent=S.money;$('#who').textContent=S.name;$('#coins').textContent=S.coins||0;$('#streak').textContent=streak();$('#week').textContent=Math.min(5,weekDays());$('#resume').hidden=!S.inRun?.grid;if(S.inRun?.grid)$('#resumeText').textContent=MAPS[S.inRun.g].name+(S.inRun.date===today()?'・今天之內可接著做':'・已過期');$('#kit').textContent=['w','o'].map(k=>gearOf(k).n).join('・');$('#mins').textContent=Math.floor(d.sec/60);
+  $('#bar').style.width=Math.min(100,d.sec/36)+'%';
+  const due=Object.values(S.items).filter(m=>m.w).length;$('#due').textContent=due;
+  document.querySelectorAll('.zone').forEach(z=>{const g=+z.dataset.g,lock=g===3&&!(S.wins[2]>0);z.classList.toggle('locked',lock);
+    z.querySelector('small').textContent=lock?'先從紅岩水壩成功撤離一次':['七年級為主','八年級為主','七八年級混合'][g-1]+'・物資 ×'+MAPS[g].mult+'・撤離 '+(S.wins[g]||0)+' 次'});
+}
+document.querySelectorAll('.zone').forEach(z=>z.onclick=()=>{settleStale();if(S.inRun)return offerResume();if(z.classList.contains('locked'))return notice('尚未解鎖','先從紅岩水壩（國二）成功撤離一次。');briefing(+z.dataset.g)});
+let quitArm=0;
+$('#quit').onclick=()=>{if(Date.now()-quitArm<3000)endRun(false,'中途撤退');else{quitArm=Date.now();toast('撤退算失敗。3 秒內再按一次確認。')}};
+$('#toReport').onclick=()=>{
+  show('report');focusPanel();const s=$('#stats');s.innerHTML='';
+  for(const k in CAT){const[a,n]=S.stat[k]||[0,0];const r=el('div','row');const bar=el('div','meter');const f=el('i');f.style.width=(n?a/n*100:0)+'%';bar.append(f);r.append(el('span',null,CAT[k]),bar,el('b',null,n?Math.round(a/n*100)+'%（'+a+'/'+n+'）':'尚無資料'));s.append(r)}
+  const w=$('#wrong');w.innerHTML='';
+  for(const id in S.items){if(!S.items[id].w)continue;const g=+id[0];const q=['vocab','gr','tr','ph','co','ls','rd'].flatMap(c=>pool(g,c)).find(q=>q.id===id);if(!q)continue;
+    if(q.cat==='ph'||q.cat==='co'){w.append(el('li',null,q.cat==='ph'?q.d[0]+' → '+q.d[1]:q.d[0]+' → '+q.d[1].split(',')[0]));continue}
+    const t=q.cat==='vocab'?q.en+'：'+q.zh:q.cat==='gr'?q.d[0]+' → '+q.d[1]+'。'+q.d[5]:q.cat==='tr'?q.d[0]+' → '+q.d[1]:q.cat==='ls'?q.d[0]:'閱讀：'+q.d.t.slice(0,40)+'…';w.append(el('li',null,t))}
+  if(!w.children.length)w.append(el('li',null,'目前沒有待清除的錯題。'));
+  $('#days').textContent=Object.entries(S.days).slice(-7).map(([k,v])=>k+'　'+Math.floor(v.sec/60)+' 分鐘、出擊 '+v.runs+' 次、撤離 '+v.win+' 次').join('\n');
+};
+/* ---------- 跟讀：聽 → 跟著念 → 念錯重聽再念一次；無麥克風時改聽寫缺字 ---------- */
+let DICT=null,heard='',partial='',onStop=null;
+(async()=>{try{const d=await window.claude?.use?.('dictation');if(!d)return;DICT=d;
+  d.onPartial(e=>partial=e.text);d.onFinal(e=>{heard+=e.text;partial=''});
+  d.onState(e=>{if(e.state==='idle'&&e.reason&&e.reason!=='stopped'&&onStop){const f=onStop;onStop=null;f(e.reason)}})}catch(e){}})();
+const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),TENS=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
+const num=n=>n<20?ONES[n]:n<100?TENS[n/10|0]+(n%10?' '+ONES[n%10]:''):n<1000?ONES[n/100|0]+' hundred'+(n%100?' '+num(n%100):''):n<1e4?num(n/1000|0)+' thousand'+(n%1000?' '+num(n%1000):''):String(n);
+/* 辨識結果常寫成數字，比對前一律轉成英文單字 */
+const words=t=>t.toLowerCase().replace(/[’‘]/g,"'").replace(/(\d),(\d{3})/g,'$1$2').replace(/(\d{1,2}):00/g,"$1 o'clock").replace(/(\d{1,2}):(\d\d)/g,'$1 $2').replace(/\d+/g,n=>' '+num(+n)+' ').replace(/-/g,' ').replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+function close1(a,b){if(a===b)return true;if(a.length<5||Math.abs(a.length-b.length)>1)return false;let i=0;while(a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)}
+function score(target,said){const A=words(target),B=words(said);if(!A.length)return 1;const L=Array.from({length:A.length+1},()=>Array(B.length+1).fill(0));
+  for(let i=1;i<=A.length;i++)for(let j=1;j<=B.length;j++)L[i][j]=close1(A[i-1],B[j-1])?L[i-1][j-1]+1:Math.max(L[i-1][j],L[i][j-1]);return L[A.length][B.length]/A.length}
+/* 長對話只要求跟讀其中一句 */
+function lineOf(t){const s=t.replace(/\b[AB]: /g,'|').split(/\||(?<=[.!?])\s+(?=[A-Z])/).map(x=>x.trim()).filter(Boolean);const ok=s.filter(x=>{const n=x.split(' ').length;return n>=3&&n<=12});return ok[ok.length-1]||s[s.length-1]}
+function playThen(text,done){let fired=false;const end=()=>{if(!fired){fired=true;done()}};speak(text,.8,end);setTimeout(end,canSpeak?text.split(' ').length*650+1800:0)}
+function spStat(ok){const s=S.stat.sp||(S.stat.sp=[0,0]);s[1]++;if(ok)s[0]++;save()}
+function shadow(host,text){
+  return new Promise(res=>{
+    const card=$('#card'),box=el('div','shadow');host.append(box);let tries=0,silent=0,busy=false;
+    const done=ok=>{spStat(ok);card.classList.remove('dictating');res(ok)};
+    const msg=el('p','hint'),line=el('p','q'),row=el('div','voice');
+    const listen=el('button','btn say','🔊 再聽一次');
+    const next=(ok,note)=>{msg.textContent=note;msg.className=ok?'good':'bad';row.innerHTML='';const b=el('button','btn main','完成');b.onclick=()=>{b.disabled=true;done(ok)};row.append(b);b.scrollIntoView({block:'nearest'})};
+    const head=el('b',null,'');box.append(head,line,row,msg);
+    const lock=v=>{card.querySelectorAll('.say').forEach(b=>b.disabled=v)};
+    function typed(){ /* 無語音辨識：聽寫缺字 */
+      card.classList.add('dictating');head.textContent='👂 聽寫：聽完打出空格的字，並跟著念一次';
+      const list=text.match(/[A-Za-z']+/g)||[text],key=list.reduce((a,b)=>b.length>a.length?b:a);
+      line.textContent=list.length>1?text.replace(key,'_____'):'＿＿＿＿（打出你聽到的單字）';
+      const inp=el('input','type');for(const[k,v]of Object.entries({autocomplete:'off',autocorrect:'off',autocapitalize:'none',spellcheck:'false','aria-label':'聽寫'}))inp.setAttribute(k,v);inp.onpaste=inp.ondrop=e=>e.preventDefault();
+      const send=el('button','btn main','送出');listen.onclick=()=>speak(text,.75);row.innerHTML='';row.append(inp,listen,send);
+      const go=()=>{const v=inp.value.trim().toLowerCase();if(!v||send.disabled)return;if(v===key.toLowerCase()){line.textContent=text;next(true,'聽對了！再跟著念一次。');playThen(text,()=>{})}
+        else if(++tries<2){msg.textContent='不對喔，再聽一次、再打一次。';msg.className='bad';inp.value='';playThen(text,()=>inp.focus())}
+        else{line.textContent=text;next(false,'正確是「'+key+'」。看著句子跟著念一次，下次再挑戰。');playThen(text,()=>{})}};
+      send.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};playThen(text,()=>inp.focus());
+    }
+    function mic(){
+      head.textContent='🎤 換你念：聽完後按下麥克風，大聲念一次';line.textContent=text;
+      const rec=el('button','btn main','🎤 開始念');listen.onclick=()=>speak(text,.75);row.innerHTML='';row.append(rec,listen);
+      const replay=()=>{rec.disabled=true;playThen(text,()=>rec.disabled=false)};
+      const judge=reason=>{
+        busy=false;onStop=null;lock(false);rec.textContent='🎤 開始念';
+        if(reason&&['not_granted','unavailable','upstream_error','rate_limited'].includes(reason)){DICT=null;typed();return}
+        const said=(heard+' '+partial).trim();
+        if(!said&&++silent<3){msg.textContent='沒有聽到聲音，靠近麥克風再念一次。';msg.className='bad';return}
+        if(said&&score(text,said)>=.7){next(true,'念得好！聽到：'+said);return}
+        if(++tries<2){msg.textContent='和原句不太一樣（聽到：'+(said||'沒有聲音')+'）。再聽一次，再念一次。';msg.className='bad';replay()}
+        else next(false,'這句先記下來，下次再練。聽到：'+(said||'沒有聲音'));
+      };
+      rec.onclick=()=>{
+        if(!busy){busy=true;heard='';partial='';if(canSpeak)speechSynthesis.cancel();lock(true);rec.disabled=true;rec.textContent='麥克風開啟中…';onStop=judge;
+          DICT.start({language:'en-US'}).then(()=>{rec.disabled=false;rec.textContent='■ 念完了'}).catch(e=>{if(!busy)return;if(e.code==='dismissed'){busy=false;onStop=null;lock(false);rec.disabled=false;rec.textContent='🎤 開始念';msg.textContent='請按允許麥克風。'}else judge(e.code==='stopped'?null:e.code)})}
+        else{rec.disabled=true;DICT.stop().then(()=>{rec.disabled=false;if(busy)judge()}).catch(()=>{rec.disabled=false;if(busy)judge('upstream_error')})}
+      };
+      replay();
+    }
+    DICT?mic():typed();box.scrollIntoView({block:'nearest'});
+  });
+}
+/* 指揮官無線電：跟讀完才能繼續行動 */
+function say(en,zh){return new Promise(res=>{const b=openModal();b.append(el('div','tag','📻 指揮官'),el('p','hint',zh));shadow(b,en).then(()=>{closeModal();res()})})}
+/* 答錯後重打：正解收起來，打錯會再亮 4 秒 */
+function retype(host,target,alt=[]){
+  return new Promise(res=>{
+    const card=$('#card'),box=el('div','shadow');host.append(box);card.classList.add('dictating');
+    const norm=t=>t.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+    const msg=el('p','hint','大小寫和標點不計。忘了可以按「再看一次」。');
+    const inp=el('input','type');inp.id='retype';for(const[k,v]of Object.entries({autocomplete:'off',autocorrect:'off',autocapitalize:'none',spellcheck:'false','aria-label':'重新輸入正解'}))inp.setAttribute(k,v);inp.onpaste=inp.ondrop=e=>e.preventDefault();
+    const send=el('button','btn main','送出'),peek=el('button','btn','👀 再看一次'),row=el('div','voice');row.append(send,peek);
+    box.append(el('b',null,'⌨️ 把正確答案打出來（'+target.split(' ').length+' 個字）'),inp,row,msg);
+    let t;const show=()=>{card.classList.remove('dictating');send.disabled=true;clearTimeout(t);t=setTimeout(()=>{card.classList.add('dictating');send.disabled=false;inp.focus()},4000)};
+    peek.onclick=show;
+    const go=()=>{if(send.disabled||!inp.value.trim())return;if([target,...alt].map(norm).includes(norm(inp.value))){clearTimeout(t);card.classList.remove('dictating');box.innerHTML='';box.append(el('p','good','打對了：'+target));beep(880,.15);res()}
+      else{msg.textContent='還不對，看清楚再打一次。';msg.className='bad';beep(150,.3);show()}};
+    send.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};inp.focus();box.scrollIntoView({block:'nearest'});
+  });
+}
+/* ---------- 名字存檔：本機 + 帳號雲端備份 ---------- */
+let CLOUD=null,cloudTimer,writing=false,again=false;
+const cloudKey=n=>'evac-'+Array.from(n,c=>c.codePointAt(0).toString(36)).join('-');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const blank=n=>({name:n,money:0,coins:0,items:{},stat:{},days:{},wins:{},inRun:null,updated:0});
+const cloudReady=(async()=>{try{const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');const id=db&&user&&await user.id();if(!id)return;CLOUD={doc:k=>db.doc('data/users/'+id+'/'+k)}}catch(e){}})();
+const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+async function cloudRead(k){if(!CLOUD)return null;const s=await within(CLOUD.doc(k).get(),8000);return s.exists?s.data():null}
+let synced=false; /* 讀到雲端之前不寫入，避免空白紀錄蓋掉舊資料 */
+async function push(){if(!CLOUD||!synced||!S.name)return;if(writing){again=true;return}writing=true;
+  try{await CLOUD.doc(cloudKey(S.name)).set({json:JSON.stringify(S),updated:S.updated});await CLOUD.doc('evac-index').set({names:store.get('evac-names')||[]})}catch(e){}
+  writing=false;if(again){again=false;push()}}
+function save(now){if(!S.name)return;S.updated=Date.now();store.set(KEY+':'+S.name,S);if(now===true){clearTimeout(cloudTimer);cloudTimer=null;push()}else if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;push()},15000)}
+addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+async function useProfile(name){
+  const names=store.get('evac-names')||[];
+  let local=store.get(KEY+':'+name);
+  if(!local&&!names.length)local=store.get(KEY); /* 第一位隊員接收改版前的紀錄 */
+  synced=false;S=Object.assign(blank(name),local||{});S.name=name;
+  if(!names.includes(name))store.set('evac-names',[...names,name]);store.set('evac-current',name);
+  initGear();base();
+  await cloudReady;
+  try{const c=await cloudRead(cloudKey(name));if(S.name!==name)return;if(c&&c.updated>(local?.updated||0)&&!run){S=Object.assign(blank(name),JSON.parse(c.json));S.name=name;initGear();store.set(KEY+':'+name,S);base()}synced=!!CLOUD&&!(run&&c&&c.updated>(local?.updated||0));if(S.updated)push()}catch(e){}
+  if(!run&&!modalOpen)settleStale();
+}
+async function chooseProfile(){
+  const b=openModal();b.append(el('div','tag','隊員登入'),el('h2',null,'你的代號是？'),el('p','hint','裝備、軍資、成績都存在這個名字下面，每天接著玩。'));
+  const list=el('div','voice'),inp=el('input','type'),ok=el('button','btn main','進入基地');inp.id='pname';inp.maxLength=12;inp.placeholder='輸入名字';inp.setAttribute('aria-label','名字');
+  const go=n=>{n=n.trim().slice(0,12);if(!n)return;closeModal();useProfile(n)};ok.onclick=()=>go(inp.value);inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go(inp.value)};
+  const show_=names=>{list.innerHTML='';names.forEach(n=>{const x=el('button','btn',n);x.onclick=()=>go(n);list.append(x)})};
+  show_(store.get('evac-names')||[]);b.append(list,inp,ok);
+  await cloudReady;try{const c=await cloudRead('evac-index');if(c){const all=[...new Set([...(store.get('evac-names')||[]),...c.names])];store.set('evac-names',all);show_(all)}}catch(e){}
+}
+/* 連續出勤：有成功撤離的天數；每滿 7 天得 1 金幣 */
+function streak(){let n=0;const d=new Date();for(let i=0;;i++){const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(S.days[k]?.win>0)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
+/* 週一到週日完成 5 天：1 金幣＋下一件隱藏裝備 */
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function weekStart(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d}
+function weekDays(){const d=weekStart();let n=0;for(let i=0;i<7;i++){if(S.days[dayKey(d)]?.win>0)n++;d.setDate(d.getDate()+1)}return n}
+function checkWeek(){const w=dayKey(weekStart());if(weekDays()<5||S.weekDone===w)return null;S.weekDone=w;S.coins=(S.coins||0)+1;
+  for(const k of['o','w','a','b']){const item=GEAR[k].list.find(i=>i.hidden&&!S.own[k+':'+i.id]);if(item){S.own[k+':'+item.id]=1;return{item}}}
+  return{item:null}}
+/* ---------- 出題比例、段考範圍、模擬考 ---------- */
+for(const[en,d,k]of TR_ADD)TR[en]=[d,k];
+/* 每 5 題固定 1 題九年級；其餘 4 題依地圖分配七、八年級 */
+const MIX={1:[1,1,1,2],2:[2,2,2,1],3:[1,1,2,2]};
+const decks={};
+function gradeFor(map,cat){const k=map+cat;if(!decks[k]?.length)decks[k]=shuffle([...MIX[map],3]);return decks[k].pop()}
+const focusPool=cat=>[1,2,3].flatMap(g=>pool(g,cat)).filter(q=>(S.focus||[]).includes(UNIT_OF[q.id]));
+function pick(map,cat){
+  let all=null;
+  if((S.focus||[]).length&&Math.random()<.7){const f=focusPool(cat).filter(q=>!used.has(q.id));if(f.length)all=f}
+  if(!all)all=pool(gradeFor(map,cat),cat);
+  let p=all.filter(q=>!used.has(q.id));if(!p.length)p=all;
+  const rank=q=>{const m=S.items[q.id];if(!m)return 1;if(m.w&&m.due<=dayNo())return 0;if(m.due<=dayNo())return 2;return 3};
+  p=shuffle(p).sort((a,b)=>rank(a)-rank(b));used.add(p[0].id);return p[0];
+}
+function focusPanel(){
+  const box=$('#focus');box.innerHTML='';S.focus=S.focus||[];
+  for(const u of UNITS){const l=el('label'),c=el('input');c.type='checkbox';c.id='f'+u.id;c.checked=S.focus.includes(u.id);
+    c.onchange=()=>{S.focus=c.checked?[...S.focus,u.id]:S.focus.filter(x=>x!==u.id);save()};l.append(c,' '+u.name);box.append(l)}
+  $('#mocks').textContent=(S.mocks||[]).slice(-8).map(m=>m.d+'　'+m.score+' 分（聽力 '+m.ls+'/6、語法單字翻譯 '+m.lang+'/10、閱讀 '+m.rd+'/4）').join('\n')||'還沒有模擬考紀錄。';
+}
+async function mockExam(){
+  used=new Set();fastWrong=0;for(const k in decks)delete decks[k];
+  const plan=[...Array(6).fill('ls'),...shuffle(['gr','gr','gr','gr','gr','gr','vocab','vocab','tr','tr']),'rd','rd'];
+  const r={ls:0,lang:0,rd:0};let n=0;
+  for(const cat of plan){const q=pick(3,cat);
+    if(cat==='rd'){for(let k=0;k<2;k++){n++;const a=await ask({...q,sub:k},'模擬考 '+n+'/20',{exam:true});if(a.ok)r.rd++}}
+    else{n++;const a=await ask(q,'模擬考 '+n+'/20',{exam:true,cloze:Math.random()<.5,spell:Math.random()<.5});if(a.ok)r[cat==='ls'?'ls':'lang']++}
+  }
+  const score=(r.ls+r.lang+r.rd)*5;S.mocks=[...(S.mocks||[]),{d:today(),score,...r}].slice(-30);S.money+=score*30;save(true);
+  const b=openModal();b.append(el('div','tag','模擬考結束'),el('h2',score>=60?'good':'bad',score+' 分'),el('p',null,'聽力 '+r.ls+'/6　語法單字翻譯 '+r.lang+'/10　閱讀 '+r.rd+'/4'),el('p',null,'獲得軍資 '+score*30),el('p','hint','答錯的題目已列入錯題清單。'));
+  const x=el('button','btn main','回指揮中心');x.onclick=()=>{closeModal();base()};b.append(x);
+}
+/* ---------- 操作、鏡頭、特效 ---------- */
+let hudCv,hx,yaw=Math.PI,walk=0,clockT=0,camX=0,camZ=0,VPm,camPos=[0,0,0],fx=[],joy=null,bump=0,SW=800,SH=500;
+const DIR={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(run&&!modalOpen&&DIR[k]){e.preventDefault();keys[k]=1;path=[]}});
+addEventListener('keyup',e=>{delete keys[e.key.length===1?e.key.toLowerCase():e.key]});
+addEventListener('blur',()=>keys={});
+function resize(){const st=$('#stage'),r=Math.min(devicePixelRatio||1,1.6);SW=st.clientWidth;SH=Math.max(360,Math.min(innerHeight-24,760));st.style.height=SH+'px';
+  for(const c of[$('#cv'),hudCv]){c.width=SW*r;c.height=SH*r}hx.setTransform(r,0,0,r,0,0)}
+addEventListener('resize',()=>{if(run)resize()});
+function camera(tx,tz,as){
+  const far=as<1?1+(1-as)*.75:1,eye=[tx,7.4*far,tz+5.2*far];camPos=eye;
+  VPm=M4.mul(M4.persp(.72,as,.5,90),M4.look(eye,[tx,0,tz-.5]));
+  return M4.mul(M4.ortho(13,1,50),M4.look([tx-8,15,tz+6],[tx,0,tz]));
+}
+function project(x,y,z){const m=VPm,w=m[3]*x+m[7]*y+m[11]*z+m[15];return[((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)/2*SW,(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)/2*SH,w]}
+/* 螢幕點 → 地面格子 */
+function pickTile(sx,sy){let best=null,bd=1e9;const G=run.grid;for(let y=0;y<G.length;y++)for(let x=0;x<G[0].length;x++){if(G[y][x]==='#')continue;const[a,b]=project(x,G[y][x]==='.'?0:.45,y);const d=Math.hypot(a-sx,b-sy);if(d<bd){bd=d;best=[x,y]}}return bd<60?best:null}
+function bindStage(){
+  const c=hudCv,pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{if(!run||modalOpen)return;const[x,y]=pos(e);joy={id:e.pointerId,x,y,dx:0,dy:0,drag:false};c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;const[x,y]=pos(e);joy.dx=x-joy.x;joy.dy=y-joy.y;if(Math.hypot(joy.dx,joy.dy)>14){joy.drag=true;path=[]}});
+  const up=e=>{if(!joy||e.pointerId!==joy.id)return;if(!joy.drag&&run&&!modalOpen&&e.type==='pointerup'){const t=pickTile(joy.x,joy.y);if(t){path=route(...t);marker={x:t[0],y:t[1],t:1}}}joy=null};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+}
+let marker=null;
+function solid(x,y){const c=run.grid[y]?.[x];return c===undefined||c==='#'||'cDriSE'.includes(c)}
+function route(tx,ty,thru){
+  const G=run.grid;if(!G[ty]||G[ty][tx]===undefined||G[ty][tx]==='#')return[];
+  const sx=Math.round(P.px),sy=Math.round(P.py),seen=new Map([[sx+','+sy,null]]),q=[[sx,sy]];
+  while(q.length){const[x,y]=q.shift();if(x===tx&&y===ty){const r=[];let k=x+','+y;while(k){r.unshift(k.split(',').map(Number));k=seen.get(k)}if(thru){const i=r.findIndex(([a,b])=>G[b][a]==='D');if(i>=0)r.length=i+1}return r}
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b;if(seen.has(k)||G[b][a]==='#')continue;if(solid(a,b)&&!(a===tx&&b===ty)&&!(thru&&G[b][a]==='D'))continue;seen.set(k,x+','+y);q.push([a,b])}}
+  return thru?[]:route(tx,ty,true);
+}
+/* 圓形角色對格子的碰撞；回傳撞到的格子 */
+function move(dx,dy){
+  const r=.28;let hit=null;
+  for(const axis of[0,1]){const d=axis?dy:dx;if(!d)continue;let nx=P.px+(axis?0:d),ny=P.py+(axis?d:0);
+    const lead=Math.round((axis?ny:nx)+Math.sign(d)*r),side=axis?nx:ny;
+    for(const s of[Math.round(side-r),Math.round(side+r)]){const cx_=axis?s:lead,cy_=axis?lead:s;if(solid(cx_,cy_)){
+      if(axis)ny=lead-Math.sign(d)*(.5+r+.001);else nx=lead-Math.sign(d)*(.5+r+.001);
+      if(run.grid[cy_]?.[cx_]!=='#'&&Math.abs(side-s)<.6)hit=[cx_,cy_];
+      /* 轉角滑行 */ else{const off=side-Math.round(side);if(Math.abs(off)>.15&&!solid(axis?Math.round(side):lead,axis?lead:Math.round(side))){const k=-Math.sign(off)*Math.abs(d)*.7;if(axis)P.px+=k;else P.py+=k}}}}
+    P.px=nx;P.py=ny}
+  P.x=Math.round(P.px);P.y=Math.round(P.py);return hit;
+}
+function burst(x,y,z,col,n=26){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*2.5;fx.push({x,y,z,vx:Math.cos(a)*s,vy:1+Math.random()*3,vz:Math.sin(a)*s,col,t:.5+Math.random()*.5,s:.05+Math.random()*.09})}}
+function tracer(a,b,col){for(let i=1;i<14;i++){const k=i/14;fx.push({x:a[0]+(b[0]-a[0])*k,y:a[1]+(b[1]-a[1])*k,z:a[2]+(b[2]-a[2])*k,vx:0,vy:0,vz:0,col,t:.12+k*.25,s:.07,still:1})}}
+/* 射程內且沒有牆擋住的最近敵人 */
+function target(){const max=gearOf('w').range;let best=null,bd=max;for(const f of run.foes){const d=Math.hypot(f.px-P.px,f.py-P.py);if(d>bd||f.stun>0)continue;let ok=true;for(let i=1;i<20;i++){const k=i/20,x=Math.round(P.px+(f.px-P.px)*k),y=Math.round(P.py+(f.py-P.py)*k);if(run.grid[y][x]==='#'||run.grid[y][x]==='D'){ok=false;break}}if(ok){best=f;bd=d}}return best}
+let cool=0;
+function fire(){
+  if(!run||modalOpen||performance.now()<cool)return;document.activeElement?.blur();cool=performance.now()+600;path=[];
+  const f=target();if(f){yaw=Math.atan2(f.px-P.px,f.py-P.py);gunfire();joy=null;fight(f,true);return}
+  const dx=Math.sin(yaw),dz=Math.cos(yaw);tracer([P.px+dx*.7,.55,P.py+dz*.7],[P.px+dx*3.5,.55,P.py+dz*3.5],[1,.85,.35]);gunfire();
+}
+addEventListener('keydown',e=>{if(e.code==='Space'&&run&&!modalOpen){e.preventDefault();if(!e.repeat)fire()}});
+function update(dt){
+  let vx=0,vy=0;
+  for(const k in keys){const d=DIR[k];if(d){vx+=d[0];vy+=d[1]}}
+  if(joy&&joy.drag){const l=Math.max(45,Math.hypot(joy.dx,joy.dy));vx=joy.dx/l;vy=joy.dy/l}
+  if(!vx&&!vy&&path.length){const[tx,ty]=path[0],dx=tx-P.px,dy=ty-P.py,d=Math.hypot(dx,dy);if(d<.12)path.shift();else{vx=dx/d;vy=dy/d}}
+  const l=Math.hypot(vx,vy);bump-=dt;
+  if(l>.1){const s=Math.min(1,l)/l,sp=4.2*dt;const want=Math.atan2(vx,vy);yaw+=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw))*Math.min(1,dt*14);walk+=dt*Math.min(1,l);
+    const hit=move(vx*s*sp,vy*s*sp);if(hit&&bump<=0){bump=1.2;joy=null;path=[];interact(...hit)}}
+  const got=run.pickups.find(p=>Math.hypot(p.x-P.px,p.y-P.py)<.55);if(got)collect(got);
+  for(const f of run.foes){f.stun-=dt;const nx=f.px+f.dir*1.1*dt;if(solid(Math.round(nx+f.dir*.4),f.y)||Math.abs(nx-f.ox)>3)f.dir*=-1;else f.px=nx;f.x=Math.round(f.px)}
+  if(!modalOpen){const f=run.foes.find(f=>f.stun<=0&&Math.hypot(f.px-P.px,f.py-P.py)<1.55);if(f){joy=null;fight(f)}}
+}
+function scene(t){
+  solidQ=[];glowQ=[];const G=run.grid,ready=cleared();
+  G.forEach((r,z)=>r.forEach((c,x)=>{if(c!=='.'&&c!=='#')thing(c,x,z,t,G,ready)}));
+  for(const f of run.foes){const near=Math.hypot(f.px-P.px,f.py-P.py)<3.5;(f.boss?boss:drone)(f,t,near?Math.atan2(P.px-f.px,P.py-f.py):f.dir*1.5708)}
+  const tg=target();if(tg){for(let i=2;i<16;i++){const k=i/16;box(P.px+(tg.px-P.px)*k,.6+(.3)*k,P.py+(tg.py-P.py)*k,.03,.03,.03,[1,.15,.15],4)}cyl(tg.px,.05,tg.py,1.1,.012,1.1,[1,.9,.2],4,0,.35)}
+  operator(P.px,P.py,yaw,walk,t);
+  for(const p of run.pickups){const col=p.kind==='gear'?[.75,.45,1]:[1,.82,.25];box(p.x,.22+Math.sin(t*3+p.x)*.05,p.y,.2,.2,.2,col,4,t*2);cyl(p.x,.012,p.y,.6,.008,.6,col,4,0,.3)}
+  if(marker&&marker.t>0)cyl(marker.x,.03,marker.y,.3+marker.t*.6,.01,.3+marker.t*.6,[.78,.95,.35],4,0,marker.t*.6);
+  for(const p of fx)box(p.x,p.y,p.z,p.s,p.s,p.s,p.col,4,p.t*9);
+  if(run.g===3)for(let i=0;i<50;i++){const k=(rnd(i,4)*5+t*.6)%5;box(camX-9+rnd(i,5)*18,4.5-k,camZ-7+rnd(i,6)*12,.025,.09,.025,[.7,.85,1],4)}
+}
+const NAME={c:'彈藥箱',D:'密碼門',r:'無線電',i:'情報文件',S:'保險箱',E:'撤離點',F:'敵人'},HUE={c:'#ffc233',D:'#ff5a48',r:'#4bd8ff',i:'#eeeadd',S:'#ff6b63',E:'#58f07a',F:'#ff6b63'};
+function overlay(){
+  const G=run.grid,x=hx;x.clearRect(0,0,SW,SH);x.textAlign='center';x.textBaseline='middle';
+  G.forEach((r,gy)=>r.forEach((c,gx)=>{if(!NAME[c])return;const d=Math.hypot(gx-P.px,gy-P.py);if(d>4.5)return;const[a,b]=project(gx,c==='E'?1:1.9,gy);
+    const s=NAME[c]+' '+Math.round(d*3)+'m';x.font='700 13px "Noto Sans TC",sans-serif';const w=x.measureText(s).width+16;x.fillStyle='#08100ccc';x.fillRect(a-w/2,b-11,w,22);x.fillStyle=HUE[c];x.fillRect(a-w/2,b+11,w,2);x.fillText(s,a,b+1)}));
+  /* 羅盤列與目標方向 */
+  const b=run.foes.find(f=>f.boss);if(b){const[a,c]=project(b.px,2.1,b.py);x.font='700 14px "Noto Sans TC",sans-serif';x.fillStyle='#ff6b63';x.fillText('⚠ '+STORY[run.g].boss,a,c)}
+  const goals=[];G.forEach((r,gy)=>r.forEach((c,gx)=>{if(NAME[c])goals.push([c,gx,gy,Math.hypot(gx-P.px,gy-P.py)])}));
+  for(const f of run.foes)goals.push(['F',f.px,f.py,Math.hypot(f.px-P.px,f.py-P.py)]);
+  const want=goals.filter(g=>g[0]!=='E').sort((a,b)=>a[3]-b[3])[0]||goals.find(g=>g[0]==='E');
+  if(want){const[a,b,w]=project(want[1],.5,want[2]);if(w<0||a<30||a>SW-30||b<60||b>SH-30){const ang=Math.atan2(want[2]-P.py,want[1]-P.px),cxp=SW/2,cyp=SH/2,R=Math.min(SW,SH)*.36;
+    x.save();x.translate(cxp+Math.cos(ang)*R,cyp+Math.sin(ang)*R);x.rotate(ang);x.fillStyle=HUE[want[0]];x.beginPath();x.moveTo(16,0);x.lineTo(-8,-10);x.lineTo(-2,0);x.lineTo(-8,10);x.fill();x.restore();
+    const lx=cxp+Math.cos(ang)*(R-36),ly=cyp+Math.sin(ang)*(R-36);x.font='700 13px "Noto Sans TC",sans-serif';x.fillStyle='#08100cdd';x.fillRect(lx-34,ly-11,68,22);x.fillStyle=HUE[want[0]];x.fillText(NAME[want[0]],lx,ly+1)}}
+  /* 小地圖 */
+  const s=SW<500?4:6,mw=G[0].length,mh=G.length,mx=10,my=SH-mh*s-10;x.fillStyle='#06100bcc';x.fillRect(mx-4,my-4,mw*s+8,mh*s+8);x.strokeStyle='#c8f25a66';x.strokeRect(mx-4,my-4,mw*s+8,mh*s+8);
+  G.forEach((r,gy)=>r.forEach((c,gx)=>{if(c!=='.'){x.fillStyle=c==='#'?'#5a6e66':HUE[c];x.fillRect(mx+gx*s,my+gy*s,s,s)}}));
+  x.fillStyle='#ff4b40';for(const f of run.foes)x.fillRect(mx+f.px*s,my+f.py*s,s,s);
+  x.save();x.translate(mx+P.px*s+s/2,my+P.py*s+s/2);x.rotate(-yaw);x.fillStyle='#fff';x.beginPath();x.moveTo(0,s*1.3);x.lineTo(-s*.8,-s*.7);x.lineTo(s*.8,-s*.7);x.fill();x.restore();
+  if(joy&&joy.drag){const l=Math.max(45,Math.hypot(joy.dx,joy.dy));x.strokeStyle='#ffffff77';x.lineWidth=2;x.beginPath();x.arc(joy.x,joy.y,48,0,7);x.stroke();x.fillStyle='#c8f25acc';x.beginPath();x.arc(joy.x+joy.dx/l*45,joy.y+joy.dy/l*45,20,0,7);x.fill();x.lineWidth=1}
+}
+function loop(now){
+  preview(now/1000);
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(run&&G3&&!$('#game').hidden){
+    clockT+=dt;if(!modalOpen){update(dt)}
+    if(run){
+      for(const p of fx){p.t-=dt;if(!p.still){p.vy-=9*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y=Math.max(.03,p.y+p.vy*dt)}}fx=fx.filter(p=>p.t>0);if(marker)marker.t-=dt*1.6;
+      const k=Math.min(1,dt*7),mw=run.grid[0].length,mh=run.grid.length,as=SW/SH;
+      const limX=as>1?4:1.5,tx=Math.max(limX,Math.min(mw-1-limX,P.px)),tz=Math.max(2.5,Math.min(mh-2.5,P.py));camX+=(tx-camX)*k;camZ+=(tz-camZ)*k;
+      scene(clockT);render(VPmNow(as),lightM,camPos,THEMES[run.g],[P.px,1.6,P.py,run.g===3?.9:.3]);overlay();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+let lightM;function VPmNow(as){lightM=camera(camX,camZ,as);return VPm}
+/* 選關卡片的實景縮圖 */
+function thumbnails(){
+  if(!G3)return;const c=G3.canvas,w=c.width,h=c.height;c.width=720;c.height=420;
+  for(const g of[1,2,3]){const grid=MAPS[g].rows.map(r=>r.split(''));const foes=[];let p=[1,1];
+    grid.forEach((r,y)=>r.forEach((ch,x)=>{if(ch==='P'){p=[x,y];r[x]='.'}if(ch==='e'){foes.push({px:x,py:y,ox:x,dir:1});r[x]='.'}}));
+    buildStatic(g,grid);solidQ=[];glowQ=[];grid.forEach((r,z)=>r.forEach((ch,x)=>{if(ch!=='.'&&ch!=='#')thing(ch,x,z,1,grid,true)}));foes.forEach(f=>drone(f,1,1.57));
+    const hero=g===1?[3,3]:g===2?[21,3]:[21,11];operator(hero[0],hero[1]-.0,.6,0,0);
+    const eye=[[9,9,15],[19,8,11],[18,9,19]][g-1],at=[[8,0,6],[18,0,4],[18,0,9]][g-1];camPos=eye;
+    VPm=M4.mul(M4.persp(.72,720/420,.5,90),M4.look(eye,at));render(VPm,M4.mul(M4.ortho(17,1,60),M4.look([at[0]-9,18,at[2]+7],at)),eye,THEMES[g],[0,0,0,0]);
+    document.querySelector('.zone[data-g="'+g+'"] img').src=c.toDataURL('image/jpeg',.85)}
+  c.width=w;c.height=h;
+}
+$('#back').onclick=base;
+hudCv=$('#hud2');hx=hudCv.getContext('2d');bindStage();
+try{G3=initGL($('#cv'))}catch(e){console.error(e)}
+initGear();$('#mock').onclick=mockExam;$('#toArmory').onclick=armory;$('#back2').onclick=base;$('#fire').onclick=()=>{fire();$('#fire').blur()};
+base();thumbnails();requestAnimationFrame(loop);
+$('#switch').onclick=chooseProfile;$('#pause').onclick=pause;$('#resumeGo').onclick=()=>{settleStale();resume()};
+{const n=store.get('evac-current');if(n)useProfile(n);else chooseProfile()}
+/* 備份與還原（放在戰績頁） */
+(()=>{const box=el('div','voice'),out=el('button','btn','下載備份'),inp=el('input'),pick=el('button','btn','從備份還原');inp.type='file';inp.accept='.json,application/json';inp.hidden=true;
+const note=el('p','hint','紀錄只存在這台裝置的瀏覽器。建議每週下載一次備份；換裝置或清除瀏覽資料後可以還原。');
+out.onclick=()=>{if(!S.name)return;save();const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'evac',data:S})],{type:'application/json'}));a.download='evac-backup-'+today()+'.json';document.body.append(a);a.click();a.remove()};
+pick.onclick=()=>inp.click();
+inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.game!=='evac'||typeof d.data?.name!=='string'||!d.data.days)throw 0;
+  const n=d.data.name,names=store.get('evac-names')||[];const b=openModal();b.append(el('h2',null,'還原「'+n+'」的紀錄？'),el('p',null,'這台裝置上同名的紀錄會被備份內容取代。'));
+  const row=el('div','voice'),yes=el('button','btn main','還原'),no=el('button','btn','取消');row.append(yes,no);b.append(row);no.onclick=closeModal;
+  yes.onclick=()=>{closeModal();store.set(KEY+':'+n,d.data);if(!names.includes(n))store.set('evac-names',[...names,n]);useProfile(n);toast('已還原')}
+ }catch(e){notice('無法還原','這不是這個遊戲的備份檔。')}};
+box.append(out,pick,inp);$('#report').append(note,box)})();
+</script>
+</body>
+</html>
