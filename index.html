@@ -75,7 +75,7 @@ button.go:hover{background:#ff5230}
 .opts button.ok{background:#2f9e44}
 #modeRow{flex-direction:column}#modeRow button{text-align:left}#modeRow small{font-weight:400}
 .prac{border-top:2px dashed #999;padding:8px 0;margin-top:8px}.prac.done{opacity:.6}.pEn{font-size:18px;font-weight:700;-webkit-user-select:none;user-select:none}.pZh{color:#555}
-.pIn{width:100%;font:inherit;font-size:16px;padding:8px;border:3px solid #555;border-radius:8px}.pIn:disabled{background:#ddd}.pIn.bad{border-color:var(--bad);background:#fff0f0}
+.pIn{width:100%;font:inherit;font-size:16px;padding:8px;border:3px solid #555;border-radius:8px}.pIn:disabled{background:#ddd;color:#333;-webkit-text-fill-color:#333;opacity:1}.pIn.bad{border-color:var(--bad);background:#fff0f0;color:#222;-webkit-text-fill-color:#222;caret-color:#222}
 input.blk{width:36px;text-align:center;font-size:24px;padding:4px 0}
 .syl{background:#ffcb05;border:3px solid #222;border-radius:8px;padding:2px 12px;font-size:24px}
 .rootTitle{display:inline-block;background:#ffcb05;border:3px solid #222;border-radius:12px;padding:0 18px;font-size:32px}
@@ -106,7 +106,7 @@ body.story{background:linear-gradient(#ff8fb8 0 64px,#c94f7c 64px 72px,#ffd9e8 7
 <body>
 <div class="wrap">
  <h1><span class="ball" style="font-size:30px"></span> GEPT 初級單字訓練家</h1>
- <p class="sub">全民英檢初級字彙 <span id="total"></span> 筆　Lv1–Lv6、聽力、口說全部完成得 1 顆精靈球，集滿 100 顆換超級球，再換神奇寶貝！</p>
+ <p class="sub">全民英檢初級字彙 <span id="total"></span> 筆　Lv1–Lv6 每過一關得 1 顆精靈球；當天 8 項全部通過，直接收服 1 隻神奇寶貝進圖鑑！</p>
 
  <div class="panel" id="trainer" style="padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">🧢 訓練家：<b id="pName"></b>
   <button id="pSwitch">切換／新增訓練家</button><button id="pBak">備份碼</button><button id="pRes">還原備份</button>
@@ -128,8 +128,7 @@ body.story{background:linear-gradient(#ff8fb8 0 64px,#c94f7c 64px 72px,#ffd9e8 7
      <button data-m="S">🎙 口說配音（手機完成，說 5 句）</button>
      <button data-m="root">🌱 字根站（額外練習，一天一個字根）</button>
     </div>
-    <p class="muted">⏱ 單字題有時間限制（30～60 秒），超時算答錯。</p>
-    <p class="muted">每天約 30 分鐘：6 關單字（每關 5 題）＋聽力＋口說。答錯的題目會排到最後重做，全部答對才過關。8 項全完成得 1 顆精靈球。口說用手機完成（電腦可輸入手機完成碼）。</p>
+    <p class="muted">每天約 30 分鐘：6 關單字（每關 5 題）＋聽力＋口說。答錯的題目會排到最後重做，全部答對才過關。Lv1–Lv6 每過一關得 1 顆精靈球，當天 8 項全通過得 1 隻圖鑑；一週（週一到週日）有 5 天全通過得 1 金幣。口說用手機完成（電腦可輸入手機完成碼）。</p>
 <h2>② 選擇範圍</h2>
    <div class="row">
     <div><label>開頭字母</label>
@@ -152,7 +151,7 @@ body.story{background:linear-gradient(#ff8fb8 0 64px,#c94f7c 64px 72px,#ffd9e8 7
  </div>
 
  <div id="quiz" class="hidden">
-  <div class="hud"><span>第 <b id="qi">1</b> / <b id="qn">10</b> 題</span><span id="dtag" style="background:#ffcb05;color:#222;padding:0 10px;border:2px solid #222;border-radius:12px;text-shadow:none"></span><span id="clock"></span><span>答對 <b id="right">0</b>（過關 <b id="need">8</b>）</span></div>
+  <div class="hud"><span>第 <b id="qi">1</b> / <b id="qn">10</b> 題</span><span id="dtag" style="background:#ffcb05;color:#222;padding:0 10px;border:2px solid #222;border-radius:12px;text-shadow:none"></span><span>答對 <b id="right">0</b>（過關 <b id="need">8</b>）</span></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="panel">
    <div class="q" id="qText"></div>
@@ -227,7 +226,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // ---- storage (safe) ----
 const mem={};
 let PLAYER='';try{PLAYER=localStorage.getItem('gept_player')||''}catch(e){}
-const PKEYS=['gept_mist','gept_ball','gept_great','gept_dex','gept_run','gept_stat','gept_coin','gept_streak','gept_coinlog','gept_sess','gept_theme','gept_time','gept_scnt','gept_skill'];
+const PKEYS=['gept_mist','gept_ball','gept_great','gept_dex','gept_run','gept_stat','gept_coin','gept_streak','gept_coinlog','gept_sess','gept_theme','gept_time','gept_scnt','gept_skill','gept_week'];
 const pk=k=>PLAYER&&PKEYS.indexOf(k)>=0?k+'@'+PLAYER:k;
 const store={get(k,d){k=pk(k);try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},
  set(k,v){k=pk(k);mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -242,10 +241,17 @@ function renderWallet(){
  const c1=$('#exGreat2'),c2=$('#exPoke2');if(c1)c1.disabled=balls<100;if(c2)c2.disabled=great<1||dexList.length>=151;
 }
 function exchGreat(msgId){ if(balls<100)return;balls-=100;great++;saveWallet();renderWallet();$(msgId).textContent='兌換成功！精靈球 -100，超級球 +1。';if(!$('#dex').classList.contains('hidden'))renderDex()}
+// 隨機收服一隻還沒有的神奇寶貝；圖鑑集滿回傳 0
+function catchPoke(){
+ const left=[];for(let i=1;i<=151;i++)if(!dexList.includes(i))left.push(i);
+ if(!left.length)return 0;
+ const id=left[Math.random()*left.length|0];dexList.push(id);lastNew=id;saveWallet();renderWallet();return id;
+}
+const pokeImg=i=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+i+'.png';
 function exchPoke(msgId){
- if(great<1)return;const left=[];for(let i=1;i<=151;i++)if(!dexList.includes(i))left.push(i);
- if(!left.length){$(msgId).textContent='圖鑑已經集滿 151 隻了！';return}
- const id=left[Math.random()*left.length|0];great--;dexList.push(id);lastNew=id;saveWallet();renderWallet();
+ if(great<1)return;const id=catchPoke();
+ if(!id){$(msgId).textContent='圖鑑已經集滿 151 隻了！';return}
+ great--;saveWallet();renderWallet();
  $('#exMsg').textContent=$('#exMsg2').textContent='🎉 恭喜捕獲 #'+id+' '+POKE[id-1]+'！';renderDex();show('dex');
 }
 function renderDex(){
@@ -357,7 +363,7 @@ function syl(w){
 // ===== 規則設定（要調整改這裡）=====
 const QN=5;                        // 每關題數（配合每天約 30 分鐘）
 const COUNT=id=>QN;
-const RUN_LV=[1,2,3,4,5,6,'L','S']; // 全部完成才得 1 顆精靈球（L 聽力、S 口說）
+const RUN_LV=[1,2,3,4,5,6,'L','S']; // 當天全部通過才得 1 隻圖鑑（L 聽力、S 口說）
 const NAMES={1:'Lv1 音節拼字',2:'Lv2 字母挖空',3:'Lv3 片語默寫',4:'Lv4 整句中翻英',5:'Lv5 搭配詞填空',6:'Lv6 錯題強化',L:'🎧 聽力短劇',S:'🎙 口說配音',root:'字根站'};
 // ===== 字根站資料：[前面, 字根, 後面, 中文, 拆解] =====
 const ROOTS=[
@@ -384,7 +390,10 @@ const exList=w=>collX(w.w).filter(c=>c[2]);
 const phraseList=w=>exList(w).filter(c=>c[0].includes(' ')&&wholeRe(c[0]).test(c[2]));
 const can={1:w=>isAlpha(w.w)&&syl(w.w).length>=2,2:w=>isAlpha(w.w)&&w.w.length>=3,3:w=>phraseList(w).length>0,4:w=>exList(w).some(c=>c[3]),5:w=>collOf(w.w).length>0};
 // ===== RUN 進度 =====
-const getRun=()=>{const r=store.get('gept_run',null)||{};return{run:r.run||1,passed:r.passed||{},last:r.last||{},root:r.root||0,rootDay:r.rootDay||'',ep:r.ep||0}};
+// passed 只算今天（台灣時間）通過的關卡；got＝各關最近拿球日期；dexDay＝最近拿圖鑑日期
+const getRun=()=>{const r=store.get('gept_run',null)||{},last=r.last||{},passed={};
+ for(const k in r.passed||{})if(last[k]===today())passed[k]=true;
+ return{run:r.run||1,passed,last,got:r.got||{},dexDay:r.dexDay||'',root:r.root||0,rootDay:r.rootDay||'',ep:r.ep||0}};
 const setRun=r=>store.set('gept_run',r);
 // 未完成的關卡：當天（台灣時間）可以接著做
 const getSess=id=>{const x=(store.get('gept_sess',{}))[id];return x&&x.date===today()?x:null};
@@ -393,7 +402,7 @@ const idOf=b=>isNaN(b.dataset.m)?b.dataset.m:+b.dataset.m;
 function lockReason(id){
  const r=getRun();
  if(id==='root')return r.rootDay===today()?'✅ 今天的字根已完成':'';
- if(r.passed[id])return '✅ 本 RUN 已過關';
+ if(r.passed[id])return '✅ 今天已過關';
  if(r.last[id]===today())return '🔒 今天已挑戰，明天再來';
  if(id===6&&![1,2,3,4,5].every(n=>r.passed[n]))return '🔒 Lv1–Lv5 全過關後開放';
  return '';
@@ -407,7 +416,7 @@ function renderLevels(){
   else if(!note&&(id==='L'||id==='S'))note=lvNote(id);
   else if(!note&&id==='root')note='今天的字根：'+ROOTS[r.root%ROOTS.length][0]+'（'+ROOTS[r.root%ROOTS.length][1]+'）';
   b.innerHTML=(theme().names[id]||b.dataset.label)+(note?'<br><small>'+note+'</small>':'')});
- $('#runInfo').textContent='第 '+r.run+' RUN｜已過關 '+RUN_LV.filter(n=>r.passed[n]).length+' / '+RUN_LV.length;
+ $('#runInfo').textContent='第 '+r.run+' RUN｜今天已過關 '+RUN_LV.filter(n=>r.passed[n]).length+' / '+RUN_LV.length+(r.dexDay===today()?'　✅ 今天的圖鑑已拿到（再練習不重複給獎勵）':'');
 }
 function init(){
  $('#total').textContent=WORDS.length;
@@ -703,23 +712,7 @@ function expired(){
  stopSpeak();alert('已經過了台灣時間午夜，這一關要重新開始。');init();show('menu');return true;
 }
 $$('#modeRow button').forEach(b=>{b.dataset.label=b.textContent;b.onclick=()=>start(idOf(b))});
-// ===== 限時作答（秒）：只計答題，不計照打例句 =====
-const LIMIT={1:30,2:30,3:40,4:60,5:30};
-let tick=null;
-const stopClock=()=>{clearInterval(tick);tick=null;$('#clock').textContent=''};
-function startClock(f){
- if(typeof sess.left!=='number')sess.left=LIMIT[f];
- const s=sess,draw=()=>{$('#clock').textContent='⏱ '+s.left+' 秒';$('#clock').style.color=s.left<=10?'#ff6b5b':''};
- draw();
- tick=setInterval(()=>{
-  if(answered||sess!==s||$('#quiz').classList.contains('hidden')){clearInterval(tick);return}
-  s.left--;putSess(lv,s);draw();
-  if(s.left<=0){$('#ans').disabled=true;$('#submit').disabled=true;$$('#custom input,#blOk').forEach(e=>e.disabled=true);
-   judge(false);if(answered)$('#fb').insertAdjacentText('afterbegin','⏰ 時間到！')}
- },1000);
-}
 function resetQuizUI(){
- stopClock();
  $('#fb').textContent='';$('#fb').className='fb';
  for(const s of ['#next','#cam','#collBox','#typeBox'])$(s).classList.add('hidden');
  $('#collBox').innerHTML='';$('#custom').innerHTML='';
@@ -768,7 +761,7 @@ function ask(){
   answered=true;$('#ans').disabled=true;$('#submit').disabled=true;
   $$('#custom input,#blOk').forEach(e=>e.disabled=true);
   feedback(sess.ans.ok);
- }else startClock(f);
+ }
 }
 function sameZh(a){return WORDS.filter(x=>x.zh===a.zh).map(x=>x.w.toLowerCase())}
 function record(w,ok){
@@ -813,14 +806,22 @@ $('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.p
 $('#next').onclick=()=>{if(!cleared||expired())return;cleared=false;if(lv==='root'){finishRoot();return}if(lv==='L'||lv==='S'){finishStation();return}
  if(sess.ans&&!sess.ans.ok){Q.push(Q[qi]);$('#qn').textContent=Q.length}
  if(qi+1>=Q.length){finish();return}
- qi++;sess.qi=qi;sess.ans=null;sess.done=[];sess.left=null;putSess(lv,sess);ask()};
-// ===== 連續獎勵：每天都拿到精靈球（六關全過），每滿 7 天得 1 金幣 =====
-const STREAK_DAYS=7;
-function getStreak(){const k=store.get('gept_streak',null);return k&&(k.last===dayStr(0)||k.last===dayStr(-1))?k:{n:0,last:''}}
+ qi++;sess.qi=qi;sess.ans=null;sess.done=[];putSess(lv,sess);ask()};
+// ===== 週獎勵：週一到週日有 5 天「當天全部通過」得 1 金幣（台灣時間） =====
+const WEEK_DAYS=5;
+const weekStart=()=>dayStr(-((new Date(today()+'T00:00:00Z').getUTCDay()+6)%7));
+function getWeek(){
+ const w=weekStart(),x=store.get('gept_week',null);
+ if(x)return x.w===w?x:{w,days:[],paid:false};
+ // 第一次使用新規則：把舊的連續紀錄中屬於本週的日子算進來
+ const k=store.get('gept_streak',null),days=[];
+ if(k&&k.last)for(let i=0;i<Math.min(k.n,7);i++){const d=new Date(Date.parse(k.last)-i*864e5).toISOString().slice(0,10);if(d>=w)days.push(d)}
+ return{w,days,paid:false};
+}
 function renderStreak(){
- const k=getStreak(),done=k.n%STREAK_DAYS,full=k.n&&!done&&k.last===dayStr(0),n=full?STREAK_DAYS:done;
+ const x=getWeek(),n=Math.min(x.days.length,WEEK_DAYS);
  $('#coinN').textContent=store.get('gept_coin',0);renderCoinLog();
- $('#streakInfo').textContent='📅 連續拿到精靈球 '+k.n+' 天　'+'●'.repeat(n)+'○'.repeat(STREAK_DAYS-n)+'　'+(full?'今天拿到金幣了！':'再 '+(STREAK_DAYS-done)+' 天得 1 金幣')+(k.last===dayStr(0)?'（今天已達成）':'（今天還沒拿到）');
+ $('#streakInfo').textContent='📅 本週闖關成功 '+x.days.length+' 天　'+'●'.repeat(n)+'○'.repeat(WEEK_DAYS-n)+'　'+(x.paid?'本週金幣已拿到！':'再 '+(WEEK_DAYS-n)+' 天得 1 金幣')+(x.days.includes(today())?'（今天已達成）':'（今天還沒達成）');
 }
 function renderCoinLog(){
  const a=store.get('gept_coinlog',[]);
@@ -836,17 +837,23 @@ $('#useCoin').onclick=()=>{
  renderStreak();
 };
 function markDay(){
- const k=getStreak();if(k.last===dayStr(0))return '';
- k.n++;k.last=dayStr(0);store.set('gept_streak',k);
- if(k.n%STREAK_DAYS)return '<br>📅 連續拿到精靈球第 '+k.n+' 天';
- store.set('gept_coin',store.get('gept_coin',0)+1);pop('+1 金幣 🪙');return '<br>🪙 連續 '+k.n+' 天拿到精靈球，獲得 1 個金幣！';
+ const x=getWeek();if(!x.days.includes(today()))x.days.push(today());
+ const pay=!x.paid&&x.days.length>=WEEK_DAYS;if(pay)x.paid=true;
+ store.set('gept_week',x);
+ if(!pay)return '<br>📅 本週闖關成功第 '+x.days.length+' 天';
+ store.set('gept_coin',store.get('gept_coin',0)+1);pop('+1 金幣 🪙');return '<br>🪙 本週已成功 '+x.days.length+' 天，獲得 1 個金幣！';
 }
-// 回傳本次過關後的說明；六關全過才發 1 顆精靈球並開新 RUN
+// 回傳本次過關後的說明；Lv1–Lv6 每關每天 1 顆精靈球，當天全部通過得 1 隻圖鑑並開新 RUN
 function passLevel(id){
- const r=getRun();r.passed[id]=true;
- if(!RUN_LV.every(n=>r.passed[n])){setRun(r);return '本 RUN 進度 '+RUN_LV.filter(n=>r.passed[n]).length+' / '+RUN_LV.length}
- balls++;saveWallet();setRun({run:r.run+1,passed:{},last:{},root:r.root,rootDay:r.rootDay,ep:r.ep});
- pop('+1 精靈球');return '🏆 今日全部任務完成！獲得 1 顆精靈球 <span class="ball"></span>，第 '+(r.run+1)+' RUN 開始，所有關卡重新開放。'+markDay();
+ const r=getRun(),t=today();r.passed[id]=true;r.last[id]=t;
+ let msg='';
+ if(typeof id==='number'&&r.got[id]!==t){r.got[id]=t;balls++;saveWallet();pop('+1 精靈球');msg+='獲得 1 顆精靈球 <span class="ball"></span><br>'}
+ if(!RUN_LV.every(n=>r.passed[n])){setRun(r);return msg+'今天進度 '+RUN_LV.filter(n=>r.passed[n]).length+' / '+RUN_LV.length}
+ const first=r.dexDay!==t;r.dexDay=t;r.run++;r.passed={};r.last={};setRun(r);
+ if(!first)return msg+'🏆 又完成一輪！今天的圖鑑已經拿過了。';
+ const p=catchPoke();
+ msg+='🏆 今天全部任務完成！'+(p?'收服了 <b>#'+p+' '+esc(POKE[p-1])+'</b> 🎉<br><img alt="" width="120" height="120" style="image-rendering:pixelated" src="'+pokeImg(p)+'" onerror="this.style.display=\'none\'">':'圖鑑已經集滿 151 隻！');
+ return msg+markDay();
 }
 function finish(){
  putSess(lv,null);const r=getRun();r.last[lv]=today();setRun(r);sess=null;
@@ -878,15 +885,15 @@ function finishRoot(){
   if(n===null)return;n=n.trim().slice(0,20);if(n===PLAYER)return;
   try{if(n&&l.indexOf(n)<0){l.push(n);localStorage.setItem('gept_players',JSON.stringify(l))}localStorage.setItem('gept_player',n)}catch(e){alert('此瀏覽器不允許儲存');return}
   location.reload()};
- $('#pBak').onclick=()=>{const o={p:PLAYER,m:mist,b:balls,g:great,d:dexList,r:getRun(),s:store.get('gept_stat',{}),c:store.get('gept_coin',0),k:store.get('gept_streak',null),l:store.get('gept_coinlog',[]),h:themeId(),y:store.get('gept_skill',{})};
+ $('#pBak').onclick=()=>{const o={p:PLAYER,m:mist,b:balls,g:great,d:dexList,r:getRun(),s:store.get('gept_stat',{}),c:store.get('gept_coin',0),k:store.get('gept_streak',null),w:store.get('gept_week',null),l:store.get('gept_coinlog',[]),h:themeId(),y:store.get('gept_skill',{})};
   const c=btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   prompt('複製這串備份碼，貼到另一台裝置的「還原備份」：',c)};
  $('#pRes').onclick=()=>{const c=prompt('貼上備份碼：');if(!c)return;
   try{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));
    if(typeof o.b!=='number'||!Array.isArray(o.d))throw 0;
    if(!confirm('這會覆蓋目前訓練家「'+(PLAYER||'未命名')+'」的進度，確定？'))return;
-   mist=o.m||{};balls=o.b;great=o.g||0;dexList=o.d;store.set('gept_mist',mist);if(o.s)store.set('gept_stat',o.s);if(typeof o.c==='number')store.set('gept_coin',o.c);if(o.k)store.set('gept_streak',o.k);if(o.l)store.set('gept_coinlog',o.l);if(o.h)store.set('gept_theme',o.h);if(o.y)store.set('gept_skill',o.y);
-   if(o.r){const c=getRun(),n=o.r;if((n.run||1)>c.run)setRun(n);else if((n.run||1)===c.run){Object.assign(c.passed,n.passed);Object.assign(c.last,n.last);setRun(c)}}
+   mist=o.m||{};balls=o.b;great=o.g||0;dexList=o.d;store.set('gept_mist',mist);if(o.s)store.set('gept_stat',o.s);if(typeof o.c==='number')store.set('gept_coin',o.c);if(o.k)store.set('gept_streak',o.k);if(o.w)store.set('gept_week',o.w);if(o.l)store.set('gept_coinlog',o.l);if(o.h)store.set('gept_theme',o.h);if(o.y)store.set('gept_skill',o.y);
+   if(o.r){const c=getRun(),n=o.r;if((n.run||1)>c.run)setRun(n);else if((n.run||1)===c.run){Object.assign(c.passed,n.passed);Object.assign(c.last,n.last);Object.assign(c.got,n.got);if((n.dexDay||'')>c.dexDay)c.dexDay=n.dexDay;setRun(c)}}
    saveWallet();location.reload()}
   catch(e){alert('備份碼無法讀取')}};
 })();
