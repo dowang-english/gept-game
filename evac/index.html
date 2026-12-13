@@ -742,12 +742,12 @@ function ask(q,label,opt={}){
       inp.onpaste=inp.ondrop=e=>e.preventDefault();
       body.append(inp,ok);setTimeout(()=>inp.focus(),50);
     };
-    const hint=text=>{if(!opt.exam&&speakable(text))body.append(answerButtons(text))};
+    const hint=text=>{if(!opt.exam&&!opt.noHint&&speakable(text))body.append(answerButtons(text))};
     if(q.cat==='vocab'){
       if(opt.spell){
         const gap=!opt.exam&&!(S.items[q.id]?.s>0);
         body.append(el('p','q','拼出單字：「'+q.zh+'」'),el('p','hint',gap?'字母挖空：'+gapWord(q.en):'默寫：'+q.en[0]+' 開頭，共 '+q.en.length+' 個字母'));
-        body.append(voiceButtons(q.en));typing(q.en,q.en);setTimeout(()=>speak(q.en),350);
+        if(!opt.noHint){body.append(voiceButtons(q.en));setTimeout(()=>speak(q.en),350)}typing(q.en,q.en);
       }else{
         const others=shuffle(vocabList(q.g).filter(v=>v[0]!==q.en)).slice(0,3).map(v=>v[1]);
         body.append(el('p','q',q.en),voiceButtons(q.en));choices(q.zh,others,q.en+' = '+q.zh);setTimeout(()=>speak(q.en),350);
@@ -756,10 +756,10 @@ function ask(q,label,opt={}){
       const[zh,en]=q.d;body.append(el('p','q','片語默寫：「'+zh+'」'),el('p','hint',en.split(' ').map(w=>w[0]+' '+'_ '.repeat(w.length-1)).join('　')));hint(en);typing(en,en);
     }else if(q.cat==='co'){
       const[line,ans,zh]=q.d,ok=ans.split(',');body.append(el('p','q',line),el('p','hint','搭配詞填空（'+zh+'）：打出空格裡的字'));hint(ok[0]);typing(ok[0],ok[0],ok.slice(1));
-    }else if(q.cat==='gr'){const d=q.d;body.append(el('p','q',d[0]));hint(d[1]);choices(d[1],d.slice(2,5),d[5])}
+    }else if(q.cat==='gr'){const d=q.d;body.append(el('p','q',d[0]));choices(d[1],d.slice(2,5),d[5])}
     else if(q.cat==='tr'){
       const[zh,en]=q.d,[decoy]=TR[en];body.append(el('p','q',zh),el('p','hint','依序點選單字組成句子。裡面混了長得很像的錯字，不是每個都要用。'));
-      hint(en);tiles(en.split(' '),en,' ',en,ALT[en],decoy);
+      tiles(en.split(' '),en,' ',en,ALT[en],decoy);
     }
     else if(q.cat==='ls'){
       const d=q.d;const play=el('button','btn','▶ 播放無線電（可重聽）');play.onclick=()=>speak(d[0]);body.append(play);
@@ -876,7 +876,7 @@ async function askAt(key,make,label){const R=run,s=R.q[key]||(R.q[key]=make());
   /* 上次已答錯才關掉網頁：直接算錯，不能拿同一題重答 */
   if(s.failed){delete R.q[key];snapshot();return{ok:false,mastered:false}}
   R.cur=s;snapshot();
-  const a=await ask(s.q,typeof label==='function'?label(s):label,s.opt||{});delete R.q[key];if(run===R&&a.ok)heal();return a}
+  const a=await ask(s.q,typeof label==='function'?label(s):label,{...s.opt,noHint:key.startsWith('ex')});delete R.q[key];if(run===R&&a.ok)heal();return a}
 function heal(){if(run.hp>=100)return;run.hp=Math.min(100,run.hp+5);burst(P.px,.7,P.py,[.3,1,.5],14);hud()}
 const value=()=>run.loot.reduce((a,b)=>a+b.v,0);
 function gain(kind,base,mastered,rare){const r=mastered?RARE[0]:rare||rollRare(),i=RARE.indexOf(r),name=(ITEMS[kind]||[])[i]||kind,v=Math.round(base*run.M.mult*r[2]*(mastered?.15:1));run.loot.push({name,v});lootCard(name+(mastered?'（熟題）':''),v,r);beep(900+i*160,.14,'triangle');if(i>=4)setTimeout(()=>beep(1800,.35,'triangle'),140)}
