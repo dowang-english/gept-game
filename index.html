@@ -72,6 +72,19 @@ button.go:hover{background:#ff5230}
 .dexc.new{animation:pulse 1s ease-in-out 3;border-color:#e3350d}
 @keyframes pulse{50%{transform:scale(1.12)}}
 /* exam sheet */
+.opts button.ok{background:#2f9e44}
+#modeRow{flex-direction:column}#modeRow button{text-align:left}#modeRow small{font-weight:400}
+.prac{border-top:2px dashed #999;padding:8px 0;margin-top:8px}.prac.done{opacity:.6}.pEn{font-size:18px;font-weight:700;-webkit-user-select:none;user-select:none}.pZh{color:#555}
+.pIn{width:100%;font:inherit;font-size:16px;padding:8px;border:3px solid #555;border-radius:8px}.pIn:disabled{background:#ddd}.pIn.bad{border-color:var(--bad);background:#fff0f0}
+input.blk{width:36px;text-align:center;font-size:24px;padding:4px 0}
+.syl{background:#ffcb05;border:3px solid #222;border-radius:8px;padding:2px 12px;font-size:24px}
+.rootTitle{display:inline-block;background:#ffcb05;border:3px solid #222;border-radius:12px;padding:0 18px;font-size:32px}
+.rootGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.rootGrid>div{background:#fff;border:3px solid #222;border-radius:10px;padding:6px}.rw{font-size:26px;font-weight:800}.rw em{font-style:normal;background:#ffe45c}
+body.ops{background:linear-gradient(#3d4a2a 0 64px,#111 64px 72px,#1c2420 72px)}body.ops .panel h2{color:#3d4a2a}body.ops button:not(.go):not(.sel){background:#46573a}
+body.story{background:linear-gradient(#ff8fb8 0 64px,#c94f7c 64px 72px,#ffd9e8 72px)}body.story .panel{border-color:#c94f7c;box-shadow:0 5px 0 #c94f7c}body.story .panel h2{color:#c94f7c}body.story button:not(.go):not(.sel){background:#b85fa0;border-color:#7a2f66}
+.bub{display:flex;gap:8px;align-items:center;margin:6px 0}.bub.B{flex-direction:row-reverse}.bub>span{font-size:34px}.bub>i{font-style:normal;background:#eee;border:3px solid #222;border-radius:14px;padding:6px 14px;color:#888}
+.bub.on>i{background:#ffcb05;color:#222}.bub.on>span{animation:hop .5s infinite alternate}.bub>i.say{color:#222;font-size:20px;font-weight:800}@keyframes hop{to{transform:translateY(-6px)}}
 #sheet{background:#fff;color:#000;padding:18mm 15mm;width:210mm;max-width:100%;margin:0 auto 16px;font-family:"Microsoft JhengHei",sans-serif;font-size:11pt;line-height:1.55;border:1px solid #999}
 #sheet h3{margin:0 0 4px;text-align:center;font-size:18pt}
 #sheet .info{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
@@ -93,7 +106,7 @@ button.go:hover{background:#ff5230}
 <body>
 <div class="wrap">
  <h1><span class="ball" style="font-size:30px"></span> GEPT 初級單字訓練家</h1>
- <p class="sub">全民英檢初級字彙 <span id="total"></span> 筆　答對一題得 1 顆精靈球，集滿 100 顆換超級球，再換神奇寶貝！</p>
+ <p class="sub">全民英檢初級字彙 <span id="total"></span> 筆　Lv1–Lv6、聽力、口說全部完成得 1 顆精靈球，集滿 100 顆換超級球，再換神奇寶貝！</p>
 
  <div class="panel" id="trainer" style="padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">🧢 訓練家：<b id="pName"></b>
   <button id="pSwitch">切換／新增訓練家</button><button id="pBak">備份碼</button><button id="pRes">還原備份</button>
@@ -101,50 +114,57 @@ button.go:hover{background:#ff5230}
  <div id="menu">
   <div class="panel">
    <h2>① 選擇難度</h2>
-   <div class="row" id="modeRow">
-    <button data-m="syl" class="sel">⛏ Lv1 選音節拼音（把音節排成單字）</button>
-    <button data-m="blank">🪓 Lv2 字母挖空（補上缺的字母）</button>
-    <button data-m="spell">🗡 Lv3 看中文默寫</button>
-    <button data-m="sent">📜 Lv4 例句填空（句中填單字）</button>
-    <button data-m="coll">🔗 Lv5 搭配詞填空（補上搭配的單字）</button>
-    <button data-m="drill">🔥 Lv6 錯題強化（只練錯題本：看中文默寫 ➜ 例句填空，連過 2 關才畢業）</button>
-   </div>
-   <h2>② 選擇範圍</h2>
+       <p id="timeInfo" style="font-weight:700;margin:0 0 4px"></p>
+    <div class="row" style="align-items:center"><b>我的主題</b><select id="theme"><option value="classic">經典寶可夢</option><option value="ops">🎯 特戰任務</option><option value="story">🌸 可愛故事</option></select></div>
+    <p id="runInfo" style="font-weight:700;margin:0"></p>
+    <div class="row" id="modeRow">
+     <button data-m="1">⛏ Lv1 音節拼字（看音節，KEY IN 單字）</button>
+     <button data-m="2">🪓 Lv2 字母挖空（挖掉 80%）</button>
+     <button data-m="3">🗡 Lv3 片語默寫</button>
+     <button data-m="4">📜 Lv4 整句中翻英（附慢速語音）</button>
+     <button data-m="5">🔗 Lv5 搭配詞填空</button>
+     <button data-m="6">🔥 Lv6 錯題強化（混合題型）</button>
+     <button data-m="L">🎧 聽力短劇（看短劇、答 5 題）</button>
+     <button data-m="S">🎙 口說配音（手機完成，說 5 句）</button>
+     <button data-m="root">🌱 字根站（額外練習，一天一個字根）</button>
+    </div>
+    <p class="muted">⏱ 單字題有時間限制（30～60 秒），超時算答錯。</p>
+    <p class="muted">每天約 30 分鐘：6 關單字（每關 5 題）＋聽力＋口說。答錯的題目會排到最後重做，全部答對才過關。8 項全完成得 1 顆精靈球。口說用手機完成（電腦可輸入手機完成碼）。</p>
+<h2>② 選擇範圍</h2>
    <div class="row">
     <div><label>開頭字母</label>
      <select id="rngLetter"><option value="">全部 A–Z</option></select></div>
-    <div><label>題數</label>
-     <select id="qCount"><option>10</option><option selected>20</option><option>30</option><option>50</option><option>100</option></select></div>
-    <div><label>來源</label>
-     <select id="src"><option value="all">全部單字</option><option value="mist">只練錯題本</option></select></div>
     <div><label>發音</label>
      <select id="accent"><option value="en-US">美式 US</option><option value="en-GB">英式 UK</option></select></div>
    </div>
-   <div class="row"><button class="go" id="start">開始挑戰 ▶</button>
+   <div class="row">
     <button id="toMist">錯題本</button><button id="toExam">出題系統</button><button id="toImport">匯入單字表</button></div>
    <h2>③ 我的背包</h2>
-   <div class="wallet"><span class="chip"><span class="ball"></span> 精靈球 <b id="ballN">0</b></span><span class="chip"><span class="ball great"></span> 超級球 <b id="greatN">0</b></span><span class="chip">📖 圖鑑 <b id="dexN">0</b>/151</span></div>
+   <div class="wallet"><span class="chip"><span class="ball"></span> 精靈球 <b id="ballN">0</b></span><span class="chip"><span class="ball great"></span> 超級球 <b id="greatN">0</b></span><span class="chip">🪙 金幣 <b id="coinN">0</b></span><span class="chip">📖 圖鑑 <b id="dexN">0</b>/151</span></div>
    <div class="row"><button id="exGreat">100 精靈球 ➜ 超級球</button><button id="exPoke">1 超級球 ➜ 神奇寶貝</button><button id="toDex">看圖鑑</button></div>
-   <p class="muted" id="exMsg"></p>
+   <p id="streakInfo" style="font-weight:700;margin:6px 0"></p>
+    <div class="row"><button id="useCoin">🪙 使用金幣（和爸媽一起按）</button></div>
+    <div class="muted" id="coinLog"></div>
+    <details style="margin-top:8px"><summary>👨‍👩‍👧 家長看板（聽力／口說程度）</summary><div id="report" class="muted"></div></details>
+    <p class="muted" id="exMsg"></p>
    <p class="muted">錯題：<b id="mistN">0</b> 個（資料存在這個瀏覽器）</p>
   </div>
  </div>
 
  <div id="quiz" class="hidden">
-  <div class="hud"><span>第 <b id="qi">1</b> / <b id="qn">20</b> 題</span><span id="dtag" class="hidden" style="background:#ffcb05;color:#222;padding:0 10px;border:2px solid #222;border-radius:12px"></span><span>連對 <b id="streak">0</b>　本回 <span class="ball"></span> <b id="gain">0</b></span></div>
+  <div class="hud"><span>第 <b id="qi">1</b> / <b id="qn">10</b> 題</span><span id="dtag" style="background:#ffcb05;color:#222;padding:0 10px;border:2px solid #222;border-radius:12px;text-shadow:none"></span><span id="clock"></span><span>答對 <b id="right">0</b>（過關 <b id="need">8</b>）</span></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="panel">
    <div class="q" id="qText"></div>
-   <div id="choices" class="opts"></div>
    <div id="custom"></div>
    <div id="typeBox" class="hidden">
-    <div class="row" id="dictBtns"><button id="speak">🔊 再聽一次</button><button id="hint">💡 顯示中文</button></div>
+    
     <input type="text" class="big" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入英文單字後按 Enter">
     <div class="row"><button id="submit" class="go">確定</button></div>
    </div>
    <div class="fb" id="fb"></div>
    <div id="collBox" class="hidden" style="background:#fff;border:3px solid #555;padding:8px 10px;margin-bottom:10px;font-size:14px;line-height:1.6"></div>
-   <div class="row"><button id="next" class="hidden">下一題 ▶</button><button id="us">🔊 US</button><button id="uk">🔊 UK</button><a id="cam" class="btn hidden" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">📖 劍橋字典</a><button id="quit">放棄回主選單</button></div>
+   <div class="row"><button id="next" class="hidden">下一題 ▶</button><button id="us">🔊 US</button><button id="uk">🔊 UK</button><a id="cam" class="btn hidden" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">📖 劍橋字典</a><button id="quit">暫停回主選單</button></div>
   </div>
  </div>
 
@@ -152,13 +172,13 @@ button.go:hover{background:#ff5230}
   <h2>挑戰結束！</h2>
   <p id="resTxt" style="font-size:18px"></p>
   <div id="resWrong"></div>
-  <div class="row"><button class="go" id="again">再玩一次</button><button id="resMenu">回主選單</button></div>
+  <div class="row"><button class="go" id="resMenu">回主選單</button></div>
  </div>
 
  <div id="mist" class="hidden panel">
   <h2>錯題本</h2>
   <div id="mistList"></div>
-  <div class="row"><button id="mistClear">清空錯題本</button><button class="go" id="mistPlay">練習錯題</button><button class="mBack">回主選單</button></div>
+  <div class="row"><button id="mistClear">清空錯題本</button><button class="mBack">回主選單</button></div>
  </div>
 
  <div id="dex" class="hidden panel">
@@ -207,7 +227,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // ---- storage (safe) ----
 const mem={};
 let PLAYER='';try{PLAYER=localStorage.getItem('gept_player')||''}catch(e){}
-const PKEYS=['gept_mist','gept_ball','gept_great','gept_dex'];
+const PKEYS=['gept_mist','gept_ball','gept_great','gept_dex','gept_run','gept_stat','gept_coin','gept_streak','gept_coinlog','gept_sess','gept_theme','gept_time','gept_scnt','gept_skill'];
 const pk=k=>PLAYER&&PKEYS.indexOf(k)>=0?k+'@'+PLAYER:k;
 const store={get(k,d){k=pk(k);try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},
  set(k,v){k=pk(k);mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -239,18 +259,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const uniq=arr=>{const seen=new Set();return arr.filter(x=>{const k=x.w.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
 const show=id=>{['menu','quiz','result','mist','imp','exam','dex'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id))};
 const letters=()=>[...new Set(WORDS.map(x=>x.w[0].toUpperCase()))].filter(c=>/[A-Z]/.test(c)).sort();
-function init(){
- $('#total').textContent=WORDS.length;
- for(const sel of ['#rngLetter','#exL']){const s=$(sel);s.length=1;letters().forEach(c=>s.add(new Option(c,c)))}
- renderWallet();$('#mistN').textContent=Object.keys(mist).length;
-}
-init();
-// ---- menu ----
-let mode='syl',sel='syl';
-$$('#modeRow button').forEach(b=>b.onclick=()=>{mode=sel=b.dataset.m;$$('#modeRow button').forEach(x=>x.classList.toggle('sel',x===b))});
 $$('.mBack').forEach(b=>b.onclick=()=>{init();show('menu')});
 $('#resMenu').onclick=()=>{init();show('menu')};
-$('#quit').onclick=()=>{speechSynthesis&&speechSynthesis.cancel();init();show('menu')};
+$('#quit').onclick=()=>{stopSpeak();init();show('menu')};
 const isAlpha=w=>/^[A-Za-z]+$/.test(w);
 // 搭配詞：內建一批常用搭配（手寫，非字典匯出）＋使用者匯入
 const COLL0={};
@@ -343,111 +354,522 @@ function syl(w){
  parts.push(w.slice(p,stem.length));parts[parts.length-1]+=tail;
  return parts.filter(x=>x);
 }
-const SENT={noun:'Look at the ___ .',verb:'They like to ___ every day.',adj:'It is very ___ .',adv:'He did it ___ .',prep:'The cat is ___ the box.',conj:'I stayed at home, ___ it was raining.',pron:'I think ___ is here.'};
-function sentence(w){
- const k=Object.keys(SENT).find(x=>w.pos.toLowerCase().startsWith(x));
- return k?SENT[k]:'Please write the word: ___ .';
-}
-function pool(){
- let p=(sel==='drill'||$('#src').value==='mist')?Object.values(mist):WORDS;
- const L=$('#rngLetter').value; if(L)p=p.filter(x=>x.w[0].toUpperCase()===L);
- p=uniq(p);
- if(mode==='syl')p=p.filter(x=>isAlpha(x.w)&&syl(x.w).length>=2);
- if(mode==='blank')p=p.filter(x=>isAlpha(x.w)&&x.w.length>=3);
- if(mode==='coll')p=p.filter(x=>collOf(x.w).length);
- return p;
-}
-// ---- quiz ----
-let curSent=null;
-// 專屬例句：取自該字的搭配詞資料（collX），句中必須含有該單字原形；沒有才退回通用句型
-function sentFor(w){
- const re=new RegExp('\\b'+w.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');
- const c=shuffle(collX(w.w).filter(c=>c[2]&&new RegExp(re.source,'i').test(c[2])))[0];
- return c?{en:c[2],zh:c[3]||'',blank:c[2].replace(re,'_____')}:null;
-}
-let curBlank=null,Q=[],qi=0,gain=0,streak=0,right=0,wrong=[],answered=false;
-// ---- Lv6 錯題強化 ----
-let prog={},tries={},mastered=0;
+// ===== 規則設定（要調整改這裡）=====
+const QN=5;                        // 每關題數（配合每天約 30 分鐘）
+const COUNT=id=>QN;
+const RUN_LV=[1,2,3,4,5,6,'L','S']; // 全部完成才得 1 顆精靈球（L 聽力、S 口說）
+const NAMES={1:'Lv1 音節拼字',2:'Lv2 字母挖空',3:'Lv3 片語默寫',4:'Lv4 整句中翻英',5:'Lv5 搭配詞填空',6:'Lv6 錯題強化',L:'🎧 聽力短劇',S:'🎙 口說配音',root:'字根站'};
+// ===== 字根站資料：[前面, 字根, 後面, 中文, 拆解] =====
+const ROOTS=[
+ ['sist','站',[['in','sist','','v. 堅持、強調','in 在上＋站住不動'],['e','xist','','v. 存在','ex 出來＋站（s 省略）'],['re','sist','','v. 抵抗、抗拒','re 反＋站'],['sub','sist','','v. 生存','sub 下面＋站住'],['as','sist','','v. 協助、幫助','as 靠近＋站'],['de','sist','','v. 停止','de 離開＋站'],['per','sist','','v. 持續、堅持','per 始終＋站'],['con','sist','','v. 由…組成','con 一起＋站']]],
+ ['port','拿、運',[['im','port','','v. 進口','im 向內＋運'],['ex','port','','v. 出口','ex 向外＋運'],['re','port','','v. 報告','re 回來＋帶'],['sup','port','','v. 支持','sup 在下面＋扛'],['trans','port','','v. 運輸','trans 跨越＋運'],['','port','able','adj. 可攜帶的','拿＋able 能夠'],['pass','port','','n. 護照','pass 通過＋port 港口（同源字）']]],
+ ['spect','看',[['in','spect','','v. 檢查','in 往裡面＋看'],['re','spect','','v. 尊敬','re 再＋看'],['ex','pect','','v. 期待','ex 向外＋看（s 省略）'],['su','spect','','v. 懷疑','su 從下面＋看'],['pro','spect','','n. 前景、展望','pro 向前＋看'],['','spect','ator','n. 觀眾','看＋ator 人']]],
+ ['ject','丟、投',[['in','ject','','v. 注射','in 向內＋投'],['re','ject','','v. 拒絕','re 回＋丟'],['pro','ject','','n. 計畫　v. 投射','pro 向前＋投'],['ob','ject','','v. 反對','ob 對著＋丟'],['e','ject','','v. 彈出','e 向外＋丟'],['sub','ject','','n. 主題、科目','sub 下面＋投']]],
+ ['dict','說',[['','dict','ionary','n. 字典','說的話＋ionary 彙編'],['pre','dict','','v. 預測','pre 事先＋說'],['','dict','ate','v. 口述、聽寫','說＋ate 動詞字尾'],['contra','dict','','v. 反駁、矛盾','contra 相反＋說'],['ver','dict','','n. 裁決','ver 真實＋說'],['ad','dict','','n. 上癮者','ad 向＋說（引申為沉迷）']]],
+ ['scrib','寫',[['de','scrib','e','v. 描述','de 往下＋寫'],['sub','scrib','e','v. 訂閱','sub 在下面＋簽寫'],['pre','scrib','e','v. 開藥方','pre 事先＋寫'],['in','scrib','e','v. 題寫、銘刻','in 在上＋寫'],['','script','','n. 劇本、腳本','寫下來的東西'],['manu','script','','n. 手稿','manu 手＋寫']]],
+ ['tract','拉',[['at','tract','','v. 吸引','at 向＋拉'],['con','tract','','n. 合約','con 一起＋拉'],['sub','tract','','v. 減去','sub 下面＋拉走'],['ex','tract','','v. 抽取','ex 向外＋拉'],['dis','tract','','v. 使分心','dis 分開＋拉'],['','tract','or','n. 拖拉機','拉＋or 器具']]],
+ ['form','形狀',[['in','form','','v. 通知','in 進入＋使成形'],['re','form','','v. 改革','re 重新＋成形'],['per','form','','v. 表演、執行','per 完全＋完成'],['trans','form','','v. 使改變','trans 轉換＋形狀'],['uni','form','','n. 制服','uni 單一＋樣式'],['plat','form','','n. 月台、平台','plat 平的＋形狀']]],
+ ['press','壓',[['ex','press','','v. 表達','ex 向外＋壓出'],['im','press','','v. 使印象深刻','im 向內＋壓'],['de','press','','v. 使沮喪','de 向下＋壓'],['com','press','','v. 壓縮','com 一起＋壓'],['sup','press','','v. 鎮壓、抑制','sup 向下＋壓'],['','press','ure','n. 壓力','壓＋ure 名詞字尾']]],
+ ['vis','看',[['','vis','it','v. 拜訪、參觀','去看'],['','vis','ion','n. 視力','看＋ion 名詞字尾'],['','vis','ible','adj. 看得見的','看＋ible 能夠'],['in','vis','ible','adj. 看不見的','in 不＋visible'],['re','vis','e','v. 修訂、複習','re 再＋看'],['tele','vis','ion','n. 電視','tele 遠方＋看'],['super','vis','e','v. 監督','super 在上面＋看']]]
+];
+// ===== 小工具 =====
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const wholeRe=(p,f)=>new RegExp('(?<![A-Za-z])'+reEsc(p)+'(?![A-Za-z])',f||'i');
+const norm=s=>String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/\./g,'').replace(/[^a-z0-9']+/g,' ').trim();
+// 一律用台灣時間（UTC+8）換日
+const dayStr=off=>new Date(Date.now()+8*36e5+(off||0)*864e5).toISOString().slice(0,10);
+const today=()=>dayStr(0);
 const dkey=w=>w.w.toLowerCase();
-function drillFmt(w){
- return (prog[dkey(w)]||0)>=1?'sent':'spell';
+const exList=w=>collX(w.w).filter(c=>c[2]);
+const phraseList=w=>exList(w).filter(c=>c[0].includes(' ')&&wholeRe(c[0]).test(c[2]));
+const can={1:w=>isAlpha(w.w)&&syl(w.w).length>=2,2:w=>isAlpha(w.w)&&w.w.length>=3,3:w=>phraseList(w).length>0,4:w=>exList(w).some(c=>c[3]),5:w=>collOf(w.w).length>0};
+// ===== RUN 進度 =====
+const getRun=()=>{const r=store.get('gept_run',null)||{};return{run:r.run||1,passed:r.passed||{},last:r.last||{},root:r.root||0,rootDay:r.rootDay||'',ep:r.ep||0}};
+const setRun=r=>store.set('gept_run',r);
+// 未完成的關卡：當天（台灣時間）可以接著做
+const getSess=id=>{const x=(store.get('gept_sess',{}))[id];return x&&x.date===today()?x:null};
+const putSess=(id,x)=>{const a=store.get('gept_sess',{});if(x)a[id]=x;else delete a[id];store.set('gept_sess',a)};
+const idOf=b=>isNaN(b.dataset.m)?b.dataset.m:+b.dataset.m;
+function lockReason(id){
+ const r=getRun();
+ if(id==='root')return r.rootDay===today()?'✅ 今天的字根已完成':'';
+ if(r.passed[id])return '✅ 本 RUN 已過關';
+ if(r.last[id]===today())return '🔒 今天已挑戰，明天再來';
+ if(id===6&&![1,2,3,4,5].every(n=>r.passed[n]))return '🔒 Lv1–Lv5 全過關後開放';
+ return '';
 }
-function start(){
- mode=sel;
- const p=pool();
- if(sel==='drill'&&!p.length){alert('錯題本是空的（或這個開頭字母沒有錯題）。先玩其他等級，答錯的字會自動進錯題本。');return}
- if(p.length<4&&mode.startsWith('choice')){alert('這個範圍的單字太少（需至少 4 個）。');return}
- if(!p.length){alert('這個範圍沒有單字，請換一個範圍。');return}
- Q=shuffle(p).slice(0,+$('#qCount').value);qi=0;gain=0;streak=0;right=0;wrong=[];
- if(sel==='drill'){Q=Q.map(x=>({w:x.w,pos:x.pos,zh:x.zh}));prog={};tries={};mastered=0}
+function renderLevels(){
+ const r=getRun();
+ $$('#modeRow button').forEach(b=>{const id=idOf(b),why=lockReason(id),x=getSess(id);
+  b.disabled=!!why;b.classList.toggle('sel',!why&&!!x);
+  let note=why;
+  if(!note&&x)note='⏸ 進行中'+(typeof id==='number'?'（第 '+(x.qi+1)+' 題）':'')+'，點此繼續';
+  else if(!note&&(id==='L'||id==='S'))note=lvNote(id);
+  else if(!note&&id==='root')note='今天的字根：'+ROOTS[r.root%ROOTS.length][0]+'（'+ROOTS[r.root%ROOTS.length][1]+'）';
+  b.innerHTML=(theme().names[id]||b.dataset.label)+(note?'<br><small>'+note+'</small>':'')});
+ $('#runInfo').textContent='第 '+r.run+' RUN｜已過關 '+RUN_LV.filter(n=>r.passed[n]).length+' / '+RUN_LV.length;
+}
+function init(){
+ $('#total').textContent=WORDS.length;
+ for(const s of ['#rngLetter','#exL']){const e=$(s),v=e.value;e.length=1;letters().forEach(c=>e.add(new Option(c,c)));e.value=v}
+ applyTheme();renderWallet();renderLevels();renderStreak();renderTime();renderReport();$('#mistN').textContent=Object.keys(mist).length;
+}
+// ===== 語音 =====
+let speakToken=0,speakTimer=null;
+function speak(t,lang,rate,done,pitch){
+ const token=++speakToken;clearTimeout(speakTimer);
+ let finished=false;const end=()=>{if(finished||token!==speakToken)return;finished=true;clearTimeout(speakTimer);done&&done()};
+ try{
+  lang=lang||$('#accent').value;rate=rate||.7;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/^=\s*/,''));u.lang=lang;u.rate=rate;u.pitch=pitch||1;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')===lang);if(v)u.voice=v;
+  u.onend=end;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')end()};
+  speechSynthesis.speak(u);
+  speakTimer=setTimeout(end,3000+t.length*180/rate); // 部分瀏覽器不會回報播完
+ }catch(e){end()}
+}
+const stopSpeak=()=>{speakToken++;clearTimeout(speakTimer);try{speechSynthesis.cancel()}catch(e){}};
+// ===== 聽完語音 ➜ 跟著 KEY IN =====
+function practice(box,items,need,onAll,counts,onCount){
+ let left=items.length;
+ items.forEach((it,i)=>{
+  const d=document.createElement('div');d.className='prac';
+  d.innerHTML='<div><b>'+esc(it.head||'')+'</b></div><div class="pEn">'+esc(it.text)+'</div>'+(it.zh?'<div class="pZh">'+esc(it.zh)+'</div>':'')+
+   '<div class="row"><button type="button">🔊 聽語音</button><span class="pCnt">0 / '+need+'</span></div><input type="text" class="pIn" disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="先按「聽語音」聽完，才能輸入">';
+  box.appendChild(d);
+  const btn=d.querySelector('button'),inp=d.querySelector('input'),cnt=d.querySelector('.pCnt');let n=Math.min(need,(counts&&counts[i])||0),heard=false;
+  cnt.textContent=n+' / '+need;
+  if(n>=need){cnt.textContent+=' ✔ 完成';d.classList.add('done');left--}
+  btn.onclick=()=>{if(!heard)inp.placeholder='播放中…聽完才能輸入';
+   speak(it.text,null,it.rate,()=>{if(n>=need)return;heard=true;inp.disabled=false;inp.placeholder='輸入上面的英文，按 Enter';inp.focus()})};
+  ['paste','drop'].forEach(ev=>inp.addEventListener(ev,e=>e.preventDefault()));
+  inp.addEventListener('beforeinput',e=>{if(/^insertFrom/.test(e.inputType))e.preventDefault()});
+  inp.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();
+   if(!heard||n>=need)return;
+   if(norm(inp.value)!==norm(it.text)){inp.classList.add('bad');cnt.textContent=n+' / '+need+'　✘ 不一樣，再檢查一下';return}
+   inp.classList.remove('bad');n++;cnt.textContent=n+' / '+need;onCount&&onCount(i,n);
+   if(n<need){inp.value='';return}
+   inp.disabled=true;cnt.textContent+=' ✔ 完成';d.classList.add('done');
+   if(--left===0)onAll();
+  });
+  const ok=document.createElement('button');ok.type='button';ok.textContent='送出';
+  ok.onclick=()=>inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+  btn.after(ok);
+ });
+ if(left<=0)onAll();
+}
+// ===== 聽力短劇（初級）：原創內容。每集 [標題, 台詞, 題目[聽到的英文, 中文, 正解, 錯1, 錯2]] =====
+const EPS_BASIC={
+ops:[
+['夜間集合',[['A','Wake up, team. We have a new mission.'],['B','What time is it, Captain?'],['A','It is five in the morning.'],['B','Where are we going?'],['A','To the old school near the river.'],['B','OK. I will get my bag.']],
+ [['What time is it?','現在幾點？','Five in the morning.','Five in the afternoon.','Nine at night.'],['Where are they going?','他們要去哪裡？','To an old school.','To a new hospital.','To a train station.'],['What will B do next?','B 接下來要做什麼？','Get the bag.','Go back to bed.','Call the police.'],['Are you ready?','聽到這句，怎麼回？','Yes, I am ready.','Yes, it is a bag.','No, he does not.'],['Where is your map?','聽到這句，怎麼回？','It is in my pocket.','It is five o\'clock.','I am fine, thanks.']]],
+['找地圖',[['A','I cannot find the map.'],['B','Did you look in your backpack?'],['A','Yes, I did. It is not there.'],['B','Look under the table.'],['A','Here it is! Thank you.'],['B','Be careful next time.']],
+ [['What is A looking for?','A 在找什麼？','A map.','A key.','A phone.'],['Where was it?','東西在哪裡？','Under the table.','In the backpack.','On the chair.'],['What does B tell A to do next time?','B 要 A 下次怎樣？','Be careful.','Be quiet.','Be quick.'],['Thank you so much.','聽到這句，怎麼回？','You are welcome.','Yes, please.','I am thirteen.'],['Did you check the box?','聽到這句，怎麼回？','Yes, but it was empty.','Yes, I am a box.','At six thirty.']]],
+['救小狗',[['A','Listen! Do you hear that?'],['B','I think it is a dog.'],['A','It is behind the wall.'],['B','The poor dog is hurt.'],['A','Give him some water first.'],['B','Then we will take him to a doctor.']],
+ [['What animal do they find?','他們發現什麼動物？','A dog.','A cat.','A bird.'],['Where is it?','牠在哪裡？','Behind the wall.','In the river.','Under a car.'],['What do they give it first?','他們先給牠什麼？','Water.','Bread.','Milk.'],['Can you help me?','聽到這句，怎麼回？','Sure, what do you need?','Yes, you can swim.','It is very kind.'],['Is the dog OK?','聽到這句，怎麼回？','His leg is hurt.','It is a red dog house.','I like cats.']]],
+['下大雨',[['A','It is raining very hard.'],['B','We cannot cross the river now.'],['A','How long should we wait?'],['B','About thirty minutes.'],['A','Let us eat something.'],['B','Good idea. I am really hungry.']],
+ [['How is the weather?','天氣如何？','It is raining.','It is sunny.','It is snowing.'],['How long will they wait?','要等多久？','About thirty minutes.','About three hours.','About thirteen minutes.'],['What will they do while waiting?','等待時做什麼？','Eat something.','Play a game.','Take a nap.'],['I am really hungry.','聽到這句，怎麼回？','Here is some bread.','Here is your umbrella.','Good night.'],['How long should we wait?','聽到這句，怎麼回？','Maybe half an hour.','Maybe two dollars.','Maybe by bus.']]],
+['迷路的遊客',[['A','Excuse me. I am lost.'],['B','Where do you want to go?'],['A','I want to go to the train station.'],['B','Go straight and turn left.'],['A','Is it far from here?'],['B','No. It takes five minutes on foot.']],
+ [['What is the problem?','遇到什麼問題？','The man is lost.','The man is sick.','The man is late for school.'],['Where does he want to go?','他想去哪裡？','The train station.','The airport.','The library.'],['How long does it take?','要走多久？','Five minutes.','Fifteen minutes.','Fifty minutes.'],['Is it far from here?','聽到這句，怎麼回？','No, it is very close.','No, I am not a farmer.','Yes, I like it.'],['Excuse me, where is the park?','聽到這句，怎麼回？','Turn right at the corner.','I am eating lunch.','It was yesterday.']]],
+['分配裝備',[['A','We have three flashlights.'],['B','But there are four of us.'],['A','You and I can share one.'],['B','That is fine with me.'],['A','Who has the radio?'],['B','Amy has it. She is at the door.']],
+ [['How many flashlights are there?','有幾支手電筒？','Three.','Four.','Two.'],['How many people are there?','一共幾個人？','Four.','Three.','Five.'],['Who has the radio?','無線電在誰那裡？','Amy.','Tom.','The captain.'],['Can we share this one?','聽到這句，怎麼回？','Sure, no problem.','Sure, it is Monday.','No, she is tall.'],['Who is at the door?','聽到這句，怎麼回？','It is Amy.','It is a door.','It is open at nine.']]],
+['任務完成',[['A','Great job today, everyone.'],['B','I was a little scared.'],['A','But you did not give up.'],['B','Thanks for helping me.'],['A','That is what a team does.'],['B','Can we have pizza tonight?']],
+ [['How did B feel?','B 原本覺得如何？','A little scared.','Very angry.','Very bored.'],['What does A say about B?','A 稱讚 B 什麼？','B did not give up.','B ran very fast.','B cooked well.'],['What does B want tonight?','B 今晚想吃什麼？','Pizza.','Noodles.','Rice.'],['Great job today!','聽到這句，怎麼回？','Thank you. You too.','I have a job at a bank.','No, today is Friday.'],['Can we have pizza tonight?','聽到這句，怎麼回？','Sure, you earned it.','Yes, I can cook a car.','It was last night.']]]
+],
+story:[
+['貓咪咖啡館',[['A','Welcome to the Cat Cafe!'],['B','Wow, your cats are so cute.'],['A','What would you like to drink?'],['B','A cup of hot milk, please.'],['A','The white cat is Mochi.'],['B','Can I touch her?']],
+ [['Where are they?','他們在哪裡？','In a cat cafe.','In a pet hospital.','In a classroom.'],['What does the girl order?','女孩點了什麼？','Hot milk.','Iced tea.','Orange juice.'],['What color is Mochi?','Mochi 是什麼顏色？','White.','Black.','Brown.'],['What would you like to drink?','聽到這句，怎麼回？','Some juice, please.','I like to swim.','It is on the desk.'],['Can I touch her?','聽到這句，怎麼回？','Yes, but be gentle.','Yes, I am a cat.','She is twelve dollars.']]],
+['神祕的信',[['A','There is a letter in my desk.'],['B','Who is it from?'],['A','I do not know. There is no name.'],['B','What does it say?'],['A','Meet me at the library at four.'],['B','I will go with you.']],
+ [['Where was the letter?','信在哪裡？','In the desk.','In the bag.','On the door.'],['Where should she go?','她要去哪裡？','To the library.','To the gym.','To the park.'],['What time?','幾點？','At four.','At five.','At two.'],['Who is it from?','聽到這句，怎麼回？','I have no idea.','It is from nine to five.','I am from Taiwan.'],['I will go with you.','聽到這句，怎麼回？','Thank you. You are so nice.','Goodbye, I am a library.','No, it is a letter box.']]],
+['生日蛋糕',[['A','Today is Lily\'s birthday.'],['B','Let us make a cake for her.'],['A','Do we have any eggs?'],['B','No, we do not have any.'],['A','I will buy some at the store.'],['B','Please buy strawberries, too.']],
+ [['Whose birthday is it?','誰生日？','Lily\'s.','Amy\'s.','Mother\'s.'],['What do they not have?','他們缺什麼？','Eggs.','Sugar.','Milk.'],['What else should A buy?','還要買什麼？','Strawberries.','Candles.','Bananas.'],['Do we have any eggs?','聽到這句，怎麼回？','Yes, there are two.','Yes, it is Sunday.','No, I am not an egg.'],['Happy birthday!','聽到這句，怎麼回？','Thank you so much!','You are welcome to buy.','I am sorry to hear that.']]],
+['雨天的傘',[['A','Oh no, it is raining.'],['B','Did you bring an umbrella?'],['A','No, I left it at home.'],['B','We can share mine.'],['A','You are very kind.'],['B','Let us walk to the bus stop.']],
+ [['What is the problem?','遇到什麼問題？','It is raining.','The bus is gone.','She lost her money.'],['Where is her umbrella?','她的傘在哪？','At home.','At school.','On the bus.'],['Where will they go?','他們要走去哪？','To the bus stop.','To a bookstore.','To the beach.'],['Did you bring an umbrella?','聽到這句，怎麼回？','No, I forgot it.','No, it is sunny milk.','Yes, I am ten.'],['You are very kind.','聽到這句，怎麼回？','It is nothing.','It is a kind of fish.','Yes, you are welcome home at six.']]],
+['轉學生',[['A','Hi, are you new here?'],['B','Yes. My name is Emma.'],['A','Nice to meet you. Where are you from?'],['B','I am from Canada.'],['A','Do you want to have lunch with me?'],['B','I would love to!']],
+ [['Who is new?','誰是新來的？','Emma.','Lily.','A teacher.'],['Where is she from?','她來自哪裡？','Canada.','Japan.','England.'],['What does A invite her to do?','A 邀她做什麼？','Have lunch.','Play tennis.','Do homework.'],['Nice to meet you.','聽到這句，怎麼回？','Nice to meet you, too.','I am meeting a nice.','At the school gate.'],['Where are you from?','聽到這句，怎麼回？','I am from Taiwan.','I am going to bed.','From Monday.']]],
+['圖書館之夜',[['A','This book is so interesting.'],['B','What is it about?'],['A','A girl who can talk to birds.'],['B','May I borrow it after you?'],['A','Sure. I will finish it tomorrow.'],['B','Great. Do not tell me the ending!']],
+ [['What is the story about?','故事在說什麼？','A girl who talks to birds.','A boy who flies.','A cat that sings.'],['What does B want to do?','B 想做什麼？','Borrow the book.','Buy a bird.','Write a letter.'],['When will A finish it?','A 何時看完？','Tomorrow.','Next week.','Tonight.'],['What is it about?','聽到這句，怎麼回？','It is about a magic cat.','It is about nine thirty.','I am about to.'],['May I borrow your pen?','聽到這句，怎麼回？','Sure, here you are.','Sure, I am a pen.','No, thank you, I am full.']]],
+['星空約定',[['A','Look at the sky. So many stars!'],['B','It is really beautiful.'],['A','What is your dream?'],['B','I want to be a writer.'],['A','I want to read your first book.'],['B','I will give you the first one.']],
+ [['What are they looking at?','他們在看什麼？','The stars.','The sea.','A movie.'],['What does B want to be?','B 想當什麼？','A writer.','A singer.','A nurse.'],['What does B promise?','B 答應什麼？','To give A the first book.','To buy A a star.','To cook dinner.'],['What is your dream?','聽到這句，怎麼回？','I want to be a doctor.','I slept very well.','It is a dream car wash.'],['It is really beautiful.','聽到這句，怎麼回？','Yes, I love it.','Yes, I am beautiful at two.','No, I can\'t drive.']]]
+]};
+// ===== 聽力短劇（進階版）：原創內容。每集 [標題, 台詞, 題目[聽到的英文, 中文, 正解, 錯1, 錯2, 錯3]] =====
+const EPS_ADV={
+ops:[
+['臨時改變計畫',[['A','Listen up, everyone. We have to change our plan.'],['B','What happened? I thought we were leaving at six.'],['A','The bridge was damaged by the storm last night.'],['B','So we cannot drive to the village, can we?'],['A','No. We will have to walk through the forest instead.'],['B','That will take at least two more hours.'],['A','Right, so pack extra water and something to eat.'],['B','Got it. I will also bring the first aid kit, just in case.']],
+ [['Why do they have to change the plan?','為什麼要改計畫？','A storm damaged the bridge.','Their car ran out of gas.','The village was closed.','Someone got up late.'],['How will they get to the village?','他們怎麼去村子？','On foot.','By car.','By boat.','By train.'],['What does B decide to bring without being asked?','B 主動說要帶什麼？','A first aid kit.','Extra water.','Some food.','A map.'],['We cannot drive there, can we?','聽到這句，怎麼回？','No, the road is blocked.','Yes, I can cook.','It was last night.','I drive my friend crazy.'],['How much longer will it take?','聽到這句，怎麼回？','About two more hours.','About two meters long.','Twice a week.','Since two o\'clock.']]],
+['失聯的隊友',[['A','Have you heard from Jake? He has not answered the radio.'],['B','The last time I talked to him, he was near the lake.'],['A','How long ago was that?'],['B','Maybe forty minutes. He said his battery was getting low.'],['A','That explains why he is so quiet.'],['B','Should we go and look for him?'],['A','Not yet. Let us wait ten more minutes at the meeting point.'],['B','Fine, but if he does not show up, I am going.']],
+ [['What is the most likely reason Jake is not answering?','Jake 最可能為什麼沒回應？','His radio battery ran out.','He is angry with them.','He fell asleep at home.','He lost his way to school.'],['Where was Jake last time?','Jake 最後在哪裡？','Near the lake.','At the meeting point.','In the village.','On the bridge.'],['What will B do if Jake does not come?','如果 Jake 沒來，B 會怎麼做？','Go to look for him.','Go home.','Wait for one more hour.','Call his parents.'],['Have you heard from Jake?','聽到這句，怎麼回？','Not since this morning.','Yes, I hear very well.','He is from Canada.','I have two ears.'],['Should we go and look for him?','聽到這句，怎麼回？','Let us give him a few more minutes.','He looks very tall.','I looked at it yesterday.','Yes, he is looking good.']]],
+['密碼之謎',[['A','I found a note inside the old clock.'],['B','What does it say? Read it to me.'],['A','It says, the key is where the sun says good morning.'],['B','The sun rises in the east, so check the east window.'],['A','There is nothing here except a flower pot.'],['B','Did you look under the pot?'],['A','You are a genius! The key was hidden right under it.'],['B','I am not a genius. I just read a lot of mystery books.']],
+ [['Where was the note?','紙條在哪裡？','Inside an old clock.','Under a flower pot.','In a mystery book.','On the east window.'],['What does the note really mean?','紙條真正的意思是？','Look on the east side.','Wake up early.','Buy a new clock.','Water the flowers.'],['How did B know what to do?','B 說自己為何想得到？','B reads many mystery books.','B wrote the note.','B saw the key before.','B is a science teacher.'],['What does it say?','聽到這句，怎麼回？','It says to meet at noon.','It costs ten dollars.','I said nothing wrong.','It is made of paper.'],['You are a genius!','聽到這句，怎麼回？','Oh, it was just a lucky guess.','Yes, I am a key.','Good morning to you.','No, the sun is hot.']]],
+['分工合作',[['A','We only have thirty minutes before it gets dark.'],['B','Then we had better split the work.'],['A','Can you set up the tent while I make a fire?'],['B','I would rather make the fire. I am terrible with tents.'],['A','All right. Then the tent is mine.'],['B','Where can I find some dry wood?'],['A','Try under the big trees. The rain did not reach there.'],['B','Smart. I will be back in five minutes.']],
+ [['Why are they in a hurry?','他們為什麼趕時間？','It will be dark soon.','It is going to snow.','The bus is leaving.','Their food is gone.'],['Who will set up the tent?','誰要搭帳篷？','A.','B.','Both of them.','Nobody.'],['Why should B look under the big trees?','為什麼去大樹下找？','The wood there is still dry.','There are fruits there.','It is closer to the river.','The tent is there.'],['Can you set up the tent?','聽到這句，怎麼回？','I would rather do something else.','Yes, it is a big tent.','I set the table yesterday at sea.','No, it is not up there.'],['Where can I find some wood?','聽到這句，怎麼回？','Try behind the house.','It is made of wood.','I found it boring.','Three pieces, please.']]],
+['幫助迷路老人',[['A','Excuse me, sir. You look worried. Can we help you?'],['B','I am trying to find my daughter\'s house, but all these streets look the same.'],['A','Do you have her address or phone number?'],['B','I wrote it down, but I left the paper on the bus.'],['A','Do you remember anything near her house?'],['B','There is a bakery next to it, and a small park across the street.'],['A','I know that place! It is only two blocks from here.'],['B','Thank goodness. You young people are so helpful.']],
+ [['Why is the man worried?','老人為什麼擔心？','He cannot find his daughter\'s house.','He lost his wallet.','He missed the last bus.','His daughter is sick.'],['What happened to the address?','地址怎麼了？','He left it on the bus.','He never wrote it down.','It got wet.','He gave it to a baker.'],['What helps them find the house?','靠什麼找到房子？','The bakery and the park.','The phone number.','A map on the bus.','The daughter\'s car.'],['Can we help you?','聽到這句，怎麼回？','Yes, please. I am lost.','Yes, you may help yourself to leave.','I helped him last year.','No, we can not be you.'],['Do you remember anything near the house?','聽到這句，怎麼回？','There is a school next to it.','I remember to close my eyes.','It is near ten o\'clock.','Yes, the house remembers me.']]],
+['裝備檢查',[['A','Before we go, let us check our equipment one more time.'],['B','I have the rope, the flashlight, and the compass.'],['A','What about the extra batteries I asked you to buy?'],['B','Oh no. I completely forgot about them.'],['A','The store on the corner is still open. You have ten minutes.'],['B','Could you lend me some money? I spent mine on snacks.'],['A','You are unbelievable. Here is a hundred dollars.'],['B','I will pay you back tomorrow, I promise.']],
+ [['What did B forget?','B 忘了什麼？','To buy batteries.','To bring the rope.','To charge the radio.','To eat snacks.'],['Why does B need to borrow money?','B 為什麼要借錢？','B spent the money on snacks.','B lost the wallet.','The store raised its prices.','B never has a wallet.'],['How does A probably feel?','A 大概有什麼感覺？','A little annoyed.','Very proud.','Sleepy.','Frightened.'],['Could you lend me some money?','聽到這句，怎麼回？','Sure, but pay me back soon.','Sure, I will borrow you.','It is a lot of honey.','The bank is a building.'],['What about the batteries?','聽到這句，怎麼回？','Sorry, I forgot them.','They are about animals.','About nine o\'clock.','I am about your age.']]],
+['任務檢討',[['A','We made it, but it was closer than I expected.'],['B','If you had not noticed that broken step, I would have fallen.'],['A','That is why we always check before we move.'],['B','I guess I was too excited to be careful.'],['A','It happens to everyone. The important thing is to learn from it.'],['B','Next time I will slow down and watch where I am going.'],['A','Good. By the way, you did a great job reading the map.'],['B','Really? That means a lot coming from you.']],
+ [['What almost happened to B?','B 差點發生什麼事？','B almost fell.','B almost got lost.','B almost lost the map.','B almost missed the bus.'],['Why was B not careful?','B 為什麼不小心？','B was too excited.','B was too tired.','B was hungry.','B was angry.'],['What did B do well?','B 哪件事做得好？','Reading the map.','Fixing the step.','Cooking dinner.','Carrying the bags.'],['You did a great job.','聽到這句，怎麼回？','Thanks, that means a lot.','Yes, I need a job.','No, it is not great Britain.','I did my hair.'],['What did you learn today?','聽到這句，怎麼回？','To slow down and be careful.','I learn at eight o\'clock.','Yes, I did.','From my teacher\'s house.']]]
+],
+story:[
+['咖啡館的新菜單',[['A','Have you tried the new strawberry cake at the Cat Cafe?'],['B','Not yet. Is it as good as everyone says?'],['A','It is even better, but they only make twenty a day.'],['B','No wonder there is always a long line.'],['A','If we get there before three, we might get one.'],['B','I have piano class until half past three.'],['A','Then how about Saturday morning? I can wait in line for us.'],['B','You are the best. The drinks are on me.']],
+ [['Why is there always a long line?','為什麼總是大排長龍？','The cake is limited and popular.','The cafe is very small.','The drinks are free.','The cats are new.'],['Why can\'t B go before three today?','B 今天為何不能三點前去？','B has a piano class.','B has to feed a cat.','B is sick.','B does not like cake.'],['What does B mean by the drinks are on me?','B 說 drinks are on me 是什麼意思？','B will pay for the drinks.','B spilled the drinks.','B will make the drinks.','B wants no drinks.'],['Have you tried the new cake?','聽到這句，怎麼回？','Not yet, but I want to.','Yes, I am very tired.','I try to be a cake.','It is on the second floor.'],['How about Saturday morning?','聽到這句，怎麼回？','That sounds perfect.','It was about a cat.','I am fine, thank you.','Every morning is a Saturday cake.']]],
+['消失的日記',[['A','Have you seen my diary? I have looked everywhere.'],['B','The pink one with a little key? When did you last have it?'],['A','I was writing in it on the sofa before dinner.'],['B','Your little brother was sitting there after you left.'],['A','Oh no. If he reads it, I will never talk to him again.'],['B','Relax. He can hardly read your handwriting.'],['A','That is not funny! Help me check his room.'],['B','Wait, look. It was under the cushion the whole time.']],
+ [['What is the girl looking for?','女孩在找什麼？','Her diary.','Her key ring.','Her homework.','Her phone.'],['Where was it in the end?','最後在哪裡找到？','Under a cushion.','In her brother\'s room.','On the dinner table.','In her school bag.'],['What does B think about the girl\'s handwriting?','B 覺得她的字如何？','It is hard to read.','It is very pretty.','It is too big.','It looks like a teacher\'s.'],['When did you last have it?','聽到這句，怎麼回？','Just before dinner.','For two hours a day.','I will have it tomorrow.','It lasts a long time.'],['Have you seen my diary?','聽到這句，怎麼回？','No, but I can help you look.','Yes, I see you soon.','I have been to Japan.','It is a sunny day.']]],
+['驚喜派對',[['A','Remember, Lily must not find out about the party.'],['B','Don\'t worry. I told her we were going to study.'],['A','Good thinking. What time will you bring her here?'],['B','Around five, right after her dance practice.'],['A','That gives us an hour to hang up the decorations.'],['B','Who is picking up the cake?'],['A','Tom was going to, but he caught a cold.'],['B','Then I will ask my mom to get it on her way home.']],
+ [['What did B tell Lily?','B 跟 Lily 說要做什麼？','They were going to study.','They were going to dance.','They were going to a party.','They were going shopping.'],['Why can\'t Tom pick up the cake?','Tom 為何不能拿蛋糕？','He has a cold.','He is at dance practice.','He forgot the money.','He is studying.'],['Who will probably get the cake?','蛋糕大概誰去拿？','B\'s mother.','Lily.','Tom.','The dance teacher.'],['Who is picking up the cake?','聽到這句，怎麼回？','My dad will get it.','It is a chocolate one.','I picked a flower.','At the bakery shelf is who.'],['What time will you bring her here?','聽到這句，怎麼回？','At about five.','For five days.','Five dollars each.','I bring her a gift.']]],
+['雨中的約定',[['A','I am so sorry I am late. Have you been waiting long?'],['B','About half an hour. I was starting to worry.'],['A','The bus broke down, so I had to run all the way here.'],['B','You are soaking wet! Didn\'t you bring an umbrella?'],['A','I did, but I gave it to an old woman at the bus stop.'],['B','That is so like you. Here, take my jacket.'],['A','Thanks. Are we still going to make the movie?'],['B','The next show is at four, so we have time for hot soup.']],
+ [['Why was A late?','A 為什麼遲到？','The bus broke down.','A got up late.','A was helping at home.','A went the wrong way.'],['Why is A wet?','A 為什麼淋濕？','A gave the umbrella away.','A forgot the umbrella at home.','A fell into a river.','A was washing a car.'],['What will they do before the movie?','看電影前要做什麼？','Have some hot soup.','Buy an umbrella.','Wait for the old woman.','Go home.'],['Have you been waiting long?','聽到這句，怎麼回？','Only about ten minutes.','It is very long hair.','I wait tables.','Since I am tall.'],['Didn\'t you bring an umbrella?','聽到這句，怎麼回？','I left it on the bus.','Yes, it is raining cats.','No, I did bring yes.','The umbrella brought me.']]],
+['社團選擇',[['A','Have you decided which club to join this semester?'],['B','I can\'t choose between the art club and the writing club.'],['A','You are always drawing in your notebook. Why not art?'],['B','I love drawing, but I want to finish my novel this year.'],['A','You are writing a novel? You never told me that!'],['B','I was too shy. It is about a girl who travels back in time.'],['A','I would love to read it when you are ready.'],['B','Only if you promise to give me your honest opinion.']],
+ [['Which club will B probably join?','B 大概會加入哪個社團？','The writing club.','The art club.','The dance club.','The science club.'],['Why didn\'t B mention the novel before?','B 之前為何沒提小說？','B felt shy.','B forgot about it.','It was finished long ago.','A was not interested.'],['What does B ask A to promise?','B 要 A 答應什麼？','To give an honest opinion.','To draw the pictures.','To join the same club.','To keep it forever.'],['Which club will you join?','聽到這句，怎麼回？','I haven\'t decided yet.','I will join you at club sandwich.','It is on Friday afternoon.','Yes, I joined.'],['You never told me that!','聽到這句，怎麼回？','Sorry, I was too shy.','You told me too.','That is a tall tale tail.','I never eat that.']]],
+['照顧小貓',[['A','Look what I found behind the school. It is only a baby.'],['B','Poor thing, it is shaking. Where is its mother?'],['A','I waited for an hour, but she never came back.'],['B','We can\'t leave it there. It is going to be cold tonight.'],['A','My parents won\'t let me keep pets.'],['B','I will ask mine. In the meantime, we should take it to a vet.'],['A','I have only two hundred dollars. Is that enough?'],['B','I have some, too. Let us put our money together.']],
+ [['Where did A find the kitten?','小貓在哪裡發現的？','Behind the school.','In a pet shop.','At the vet\'s.','In B\'s house.'],['Why can\'t A keep the kitten?','A 為何不能養？','A\'s parents do not allow pets.','A is afraid of cats.','The mother cat came back.','A lives at school.'],['What will they do first?','他們會先做什麼？','Take it to a vet.','Put it back.','Buy a toy.','Call the teacher.'],['Where is its mother?','聽到這句，怎麼回？','I have no idea.','Mother\'s Day is in May.','It is a mother tongue.','She is a good cook book.'],['Is that enough money?','聽到這句，怎麼回？','I am not sure. Let us ask.','Yes, I have had enough sleep.','Money is green trees.','No, thank you, I am full.']]],
+['畢業的願望',[['A','Can you believe we will be in different schools someday?'],['B','Don\'t say that. It makes me want to cry.'],['A','Let us write letters to ourselves and open them in ten years.'],['B','What a lovely idea! Where should we keep them?'],['A','We could put them in a box and bury it under this tree.'],['B','What if the tree is gone by then?'],['A','Then you keep the box, since you never lose anything.'],['B','Deal. But you have to write neatly this time.']],
+ [['When will they open the letters?','信什麼時候打開？','In ten years.','Next week.','After class.','On Friday.'],['What worries B about the tree?','B 擔心樹怎麼樣？','It may not be there later.','It is too tall.','It belongs to the school.','It has no leaves.'],['Why should B keep the box?','為什麼盒子由 B 保管？','B never loses things.','B has a bigger house.','B made the box.','B writes neatly.'],['Where should we keep them?','聽到這句，怎麼回？','How about in this box?','We keep them for ten.','I keep running.','They are keeping well, thanks.'],['What a lovely idea!','聽到這句，怎麼回？','I am glad you like it.','Yes, I love you idea.','It is a lovely what.','No idea is a day.']]]
+]};
+// ===== 主題：每位訓練家各自選 =====
+const THEMES={
+ classic:{names:{},good:'✔ 答對！',who:['🧢','🎒']},
+ ops:{names:{1:'🔐 Lv1 密碼破譯',2:'🧩 Lv2 殘缺情報',3:'📡 Lv3 暗號片語',4:'📨 Lv4 回傳指令',5:'🎯 Lv5 戰術搭配',6:'🔥 Lv6 復盤特訓',L:'🎧 監聽任務（聽力短劇）',S:'🎙 無線電通話（口說）',root:'🧬 情報解碼（字根站）'},good:'🎖 任務成功！',who:['🧑‍✈️','🥷']},
+ story:{names:{1:'✨ Lv1 魔法拼字',2:'🧁 Lv2 缺角餅乾',3:'🎀 Lv3 片語手帳',4:'💌 Lv4 翻譯情書',5:'🌸 Lv5 花語配對',6:'🔮 Lv6 回憶修復',L:'🎧 故事劇場（聽力短劇）',S:'🎤 角色配音（口說）',root:'📖 字根魔法書'},good:'💖 好棒喔！',who:['🐰','🐱']}
+};
+const themeId=()=>store.get('gept_theme','classic');
+const theme=()=>THEMES[themeId()]||THEMES.classic;
+const nameOf=id=>theme().names[id]||NAMES[id];
+// ===== 聽力、口說分級（兩項分開算） =====
+// 先初級練滿 14 天再升進階；最近 3 次平均低於 6 成，就（回到／延長）初級 7 天
+const BASIC_DAYS=14,EXTRA_DAYS=7,LOW=.6;
+const LEVELS=[{tag:'初級',line:.7,ask:.7,demo:.65,pass:.7},{tag:'進階',line:.88,ask:.85,demo:.8,pass:.8}];
+const skill=k=>Object.assign({n:0,last:'',need:BASIC_DAYS,recent:[]},(store.get('gept_skill',{}))[k]);
+const pastDays=k=>{const x=skill(k);return x.n-(x.last===today()?1:0)}; // 今天以前練過幾天
+const isAdv=k=>pastDays(k)>=skill(k).need;
+const lvNote=k=>isAdv(k)?'進階版':'初級版（第 '+(pastDays(k)+1)+' / '+skill(k).need+' 天）';
+// 每天只記第一次的成績；score = 一次就答對（口說：兩次內過關）的比例
+function markPractice(k,score,adv){
+ const x=skill(k);if(x.last===today())return '';
+ x.n++;x.last=today();x.recent=x.recent.concat(score).slice(-3);
+ let msg='';const low=x.recent.length===3&&x.recent.reduce((a,b)=>a+b)/3<LOW;
+ if(low&&(adv||x.n>=x.need)){x.need=x.n+EXTRA_DAYS;x.recent=[];msg='<br>🌱 先'+(adv?'回到':'多練')+'初級 '+EXTRA_DAYS+' 天，打好基礎再挑戰！'}
+ else if(!adv&&x.n>=x.need){x.recent=[];msg='<br>🚀 明天起升級進階版！'}
+ const all=store.get('gept_skill',{});all[k]=x;store.set('gept_skill',all);return msg;
+}
+function renderReport(){
+ $('#report').innerHTML=[['L','聽力'],['S','口說']].map(([k,t])=>{const x=skill(k);
+  return '<div><b>'+t+'</b>：'+lvNote(k)+'｜已練 '+x.n+' 天｜最近成績 '+(x.recent.length?x.recent.map(v=>Math.round(v*100)+'%').join('、'):'（尚無）')+'</div>'}).join('');
+}
+const level=()=>LEVELS[sess.adv?1:0];
+const epList=(t,adv)=>(adv?EPS_ADV:EPS_BASIC)[t==='story'?'story':t==='ops'?'ops':(getRun().ep%2?'story':'ops')];
+function applyTheme(){
+ document.body.classList.remove('ops','story');if(themeId()!=='classic')document.body.classList.add(themeId());
+ $('#theme').value=themeId();
+}
+$('#theme').onchange=()=>{store.set('gept_theme',$('#theme').value);init()};
+// ===== 每天 30 分鐘 =====
+const GOAL_MIN=30;
+const getTime=()=>{const x=store.get('gept_time',null);return x&&x.date===today()?x:{date:today(),sec:0}};
+let lastAct=Date.now();['keydown','pointerdown'].forEach(e=>document.addEventListener(e,()=>lastAct=Date.now(),true));
+function renderTime(){const m=Math.floor(getTime().sec/60);$('#timeInfo').textContent='⏱ 今天練習 '+m+' / '+GOAL_MIN+' 分鐘'+(m>=GOAL_MIN?'　🎉 達標！':'')}
+setInterval(()=>{if(document.hidden||$('#quiz').classList.contains('hidden')||Date.now()-lastAct>90000)return;const x=getTime();x.sec+=5;store.set('gept_time',x)},5000);
+// ===== 聽力短劇 / 口說 =====
+function stationUI(id){
+ stopSpeak();resetQuizUI();cleared=false;answered=true;
+ show('quiz');$('#dtag').textContent=nameOf(id);$('#us').classList.add('hidden');$('#uk').classList.add('hidden');$('#bar').style.width='0';
+ const cb=$('#collBox');cb.classList.remove('hidden');return cb;
+}
+const hud=(i,n)=>{$('#qi').textContent=Math.min(i+1,n);$('#qn').textContent=n;$('#right').textContent=i;$('#need').textContent=n;$('#bar').style.width=(i/n*100)+'%'};
+const episode=()=>epList(sess.theme,sess.adv)[sess.ep%7];
+function stationDone(){const n=$('#next');cleared=true;n.classList.remove('hidden');n.textContent='看結果 ▶';n.focus()}
+// 兩個角色用不同音調輪流念
+function playLines(lines,bubbles,done,k){
+ k=k||0;if(k>=lines.length){done();return}
+ const [who,text]=lines[k];$$('#'+bubbles+' .bub').forEach((b,i)=>b.classList.toggle('on',i===k));
+ speak(text,null,level().line,()=>setTimeout(()=>{if(!$('#quiz').classList.contains('hidden')&&$('#'+bubbles))playLines(lines,bubbles,done,k+1)},250),who==='B'?1.4:.9);
+}
+function startListen(){
+ const cb=stationUI('L'),[title,lines,qs]=episode();
+ $('#qText').innerHTML='<span style="font-size:26px">📺 '+esc(title)+'</span><small>先看完短劇（只能用聽的），再回答 '+qs.length+' 題。答錯要重看一次。</small>';
+ $('#custom').innerHTML='<div id="stage">'+lines.map(l=>'<div class="bub '+l[0]+'"><span>'+theme().who[l[0]==='A'?0:1]+'</span><i>● ● ●</i></div>').join('')+'</div><div class="row"><button id="play" class="go">▶ 播放短劇</button></div>';
+ hud(sess.i,qs.length);
+ const ask1=()=>{
+  if(sess.i>=qs.length){cb.innerHTML='<b>✅ 全部答對！台詞公開：</b>'+lines.map(l=>'<div>'+theme().who[l[0]==='A'?0:1]+' '+esc(l[1])+'</div>').join('');stationDone();return}
+  const [en,zh,ok,...bad]=qs[sess.i],say=()=>speak(en,null,level().ask);
+  cb.innerHTML='<b>第 '+(sess.i+1)+' 題</b>　'+(zh.startsWith('聽到')?zh:'聽問題，選答案')+'<div class="row"><button id="qPlay">🔊 再聽一次（限 1 次）</button></div><div class="opts"></div><div class="fb"></div>';
+  cb.querySelector('#qPlay').onclick=e=>{e.target.disabled=true;say()};say();
+  shuffle([ok,...bad]).forEach(o=>{const b=document.createElement('button');b.textContent=o;cb.querySelector('.opts').appendChild(b);
+   b.onclick=()=>{if(o===ok){if(!sess.miss)sess.first++;sess.miss=0;sess.i++;putSess('L',sess);hud(sess.i,qs.length);pop(theme().good);ask1();return}
+    sess.seen=false;sess.miss=1;putSess('L',sess);stopSpeak();cb.innerHTML='<div class="fb no">✘ 再聽一次短劇，聽完才能重答。（題意：'+esc(zh.startsWith('聽到')?'聽到「'+en+'」要怎麼回':zh)+'）</div>'}});
+ };
+ $('#play').onclick=()=>{cb.innerHTML='<b>📺 播放中…</b>';$('#play').disabled=true;
+  playLines(lines,'stage',()=>{sess.seen=true;putSess('L',sess);$('#play').disabled=false;$('#play').textContent='↻ 再看一次';ask1()})};
+ if(sess.seen||sess.i>=qs.length)ask1();else cb.innerHTML='<b>按「播放短劇」開始</b>';
+}
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+function score(target,heard){
+ const a=norm(target).split(' '),b=norm(heard).split(' ');
+ return a.filter(w=>{const i=b.indexOf(w);if(i<0)return false;b.splice(i,1);return true}).length/a.length;
+}
+// 手機完成碼：同一位訓練家、同一天、第 n 次，電腦與手機算出的號碼相同
+const talkCount=()=>{const x=store.get('gept_scnt',null);return x&&x.date===today()?x.n:0};
+function talkCode(n){let h=2166136261;for(const c of 'gept|'+PLAYER+'|'+today()+'|'+n)h=Math.imul(h^c.codePointAt(0),16777619);return String((h>>>0)%1000000).padStart(6,'0')}
+function startTalk(){
+ const cb=stationUI('S'),all=episode()[1];
+ // 初級：前 5 句；進階：本集最長的 5 句（依劇情順序）
+ const lines=sess.adv?all.map((l,i)=>i).sort((a,b)=>all[b][1].length-all[a][1].length).slice(0,5).sort((a,b)=>a-b).map(i=>all[i]):all.slice(0,5);
+ $('#qText').innerHTML='<span style="font-size:24px">換你配音！</span><small>聽一次，再按 🎙 大聲說出來。像 '+level().pass*10+' 成就過關。</small>';
+ $('#custom').innerHTML='<details style="margin-bottom:8px"><summary>💻 電腦麥克風不能用？改用手機</summary><p class="muted">用手機打開這個網站，切換成同一個訓練家名字「'+esc(PLAYER||'（未命名）')+'」，完成「口說配音」後，把 6 位數完成碼填在這裡。</p><input type="text" id="codeIn" inputmode="numeric" maxlength="6" style="width:130px"> <button id="codeOk">確認完成碼</button></details>';
+ $('#codeOk').onclick=()=>{if(expired())return;const v=$('#codeIn').value.trim(),n=talkCount();
+  for(let k=n;k<n+5;k++)if(v===talkCode(k)){stopSpeak();finishStation(k);return}
+  alert('完成碼不對。請確認手機和電腦用同一個訓練家名字，而且是今天完成的。')};
+ if(!Rec){cb.innerHTML='<div class="fb no">這個瀏覽器不支援語音辨識。請用手機的 Chrome（Android）或 Safari（iPhone）開啟，不要用 LINE 或 FB 內建瀏覽器。</div>';hud(sess.i,lines.length);return}
+ const next=()=>{
+  hud(sess.i,lines.length);
+  if(sess.i>=lines.length){cb.innerHTML='<b>✅ 配音完成！</b>';stationDone();return}
+  const [who,text]=lines[sess.i];let tries=sess.miss||0;
+  cb.innerHTML='<div class="bub '+who+' on"><span>'+theme().who[who==='A'?0:1]+'</span><i class="say">'+esc(text)+'</i></div><div class="row"><button id="tHear">🔊 聽示範</button><button id="tRec" class="go">🎙 開始說</button><button id="tSkip" class="hidden">已經很努力，先過 ▶</button></div><div class="fb"></div>';
+  const fb=cb.querySelector('.fb'),btn=cb.querySelector('#tRec'),go=()=>{sess.i++;sess.miss=0;putSess('S',sess);next()};
+  cb.querySelector('#tHear').onclick=()=>speak(text,null,level().demo);
+  cb.querySelector('#tSkip').onclick=go;
+  btn.onclick=()=>{stopSpeak();const r=new Rec();r.lang=$('#accent').value;r.maxAlternatives=3;btn.disabled=true;fb.className='fb';fb.textContent='👂 聽你說…';
+   r.onresult=e=>{const alts=[...e.results[0]].map(x=>x.transcript),best=alts.sort((x,y)=>score(text,y)-score(text,x))[0],s=score(text,best);
+    if(s>=level().pass){if(tries<2)sess.first++;fb.className='fb ok';fb.textContent=theme().good+'（'+Math.round(s*100)+'分）';setTimeout(go,900);return}
+    tries++;sess.miss=tries;putSess('S',sess);fb.className='fb no';fb.textContent='我聽到「'+best+'」（'+Math.round(s*100)+'分），再試一次！';if(tries>=5)cb.querySelector('#tSkip').classList.remove('hidden')};
+   r.onerror=e=>{fb.className='fb no';fb.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'請允許使用麥克風（iPhone 另需開啟「聽寫」）。':'沒聽清楚，再按一次。'};
+   r.onend=()=>{btn.disabled=false};
+   try{r.start()}catch(e){btn.disabled=false}};
+ };
+ next();
+}
+function finishStation(fromCode){
+ const id=lv;let code='';
+ const msg=typeof fromCode==='number'?'':markPractice(id,(sess.first||0)/5,sess.adv); // 完成碼的成績記在手機上
+ if(id==='S'){const n=typeof fromCode==='number'?fromCode:talkCount();if(typeof fromCode!=='number')code=talkCode(n);store.set('gept_scnt',{date:today(),n:n+1})}putSess(id,null);sess=null;
+ if(id==='S'){const r=getRun();r.ep++;setRun(r)}
+ $('#resTxt').innerHTML='✅ '+esc(nameOf(id))+' 完成！'+passLevel(id)+msg+(code?'<br>📱 手機完成碼：<b style="font-size:28px">'+code+'</b><br><small>如果其他關卡是在電腦做，把這個號碼填到電腦的「口說配音」。</small>':'');$('#resWrong').innerHTML='';show('result');
+}
+// ===== 出題 =====
+let lv=1,fmt=1,sess=null,Q=[],qi=0,right=0,wrong=[],answered=false,cleared=false,cur=null;
+const basePool=()=>{const L=$('#rngLetter').value;return uniq(L?WORDS.filter(x=>x.w[0].toUpperCase()===L):WORDS)};
+// 題目內容在開始時就決定好，離開再回來不會換題
+function spec(w,f){
+ const q={w:{w:w.w,pos:w.pos,zh:w.zh},f};
+ if(f===1){const order=syl(w.w).map((p,i)=>i);let sh=shuffle(order),t=0;while(sh.join()===order.join()&&t++<10)sh=shuffle(order);q.sh=sh}
+ if(f===2){const L=w.w.length;q.idx=shuffle([...Array(L).keys()]).slice(0,Math.min(L-1,Math.max(1,Math.round(L*.8))))}
+ if(f===3)q.c=shuffle(phraseList(w))[0];
+ if(f===4)q.c=shuffle(exList(w).filter(c=>c[3]))[0];
+ if(f===5)q.ph=shuffle(collOf(w.w))[0];
+ return q;
+}
+function buildNormal(n){
+ const p=basePool().filter(w=>can[n](w)&&exList(w).length);
+ return p.length<QN?null:shuffle(p).slice(0,QN).map(w=>spec(w,n));
+}
+function buildDrill(){
+ const stat=store.get('gept_stat',{}),t=today(),cand=new Map();
+ Object.entries(stat).forEach(([k,s])=>{if(s.e&&(s.last===t||mist[k]))cand.set(k,{w:s.w,pos:s.pos,zh:s.zh,today:s.last===t,rate:s.e/s.t,e:s.e})});
+ Object.entries(mist).forEach(([k,m])=>{if(!cand.has(k))cand.set(k,{w:m.w,pos:m.pos,zh:m.zh,today:false,rate:1,e:m.n})});
+ const fits=w=>[1,2,3,4,5].filter(f=>can[f](w));
+ let words=[...cand.values()].filter(w=>fits(w).length).sort((a,b)=>(b.today-a.today)||(b.rate-a.rate)||(b.e-a.e)).slice(0,COUNT(6));
+ if(words.length<5){const have=new Set(words.map(dkey));words=words.concat(shuffle(uniq(WORDS).filter(w=>!have.has(dkey(w))&&fits(w).length&&exList(w).length)).slice(0,5-words.length))}
+ if(!words.length)return null;
+ let bag=[];const used={};const out=[];
+ for(let i=0;i<COUNT(6);i++){
+  const w=words[i%words.length],k=dkey(w);if(!bag.length)bag=shuffle([1,2,3,4,5]);
+  const ok=fits(w);let f=bag.find(x=>ok.includes(x)&&!(used[k]||[]).includes(x))||shuffle(ok)[0];
+  const at=bag.indexOf(f);if(at>=0)bag.splice(at,1);(used[k]=used[k]||[]).push(f);out.push(spec(w,f));
+ }
+ return out;
+}
+function start(id){
+ if(lockReason(id)){renderLevels();return}
+ let x=getSess(id);
+ if(!x){
+  x={date:today(),qi:0,right:0,wrong:[],ans:null,done:[]};
+  if(id==='root')x.root=getRun().root%ROOTS.length;
+  else if(id==='L'||id==='S'){x.i=0;x.ep=getRun().ep;x.theme=themeId();x.adv=isAdv(id);x.first=0;x.miss=0}
+  else{x.list=id===6?buildDrill():buildNormal(id);
+   if(!x.list){alert('這個範圍可用的單字不足 '+QN+' 個，請換一個開頭字母。');return}}
+  putSess(id,x);
+ }
+ lv=id;sess=x;
+ if(id==='root'){startRoot();return}
+ if(id==='L'){startListen();return}
+ if(id==='S'){startTalk();return}
+ Q=x.list;qi=x.qi;right=x.right;wrong=x.wrong;
  $('#qn').textContent=Q.length;show('quiz');ask();
 }
-$('#start').onclick=start;$('#again').onclick=start;
-function sameZh(a){return WORDS.filter(x=>x.zh===a.zh).map(x=>x.w.toLowerCase())}
-function ask(){
- answered=false;const w=Q[qi];
- const dt=$('#dtag');
- if(sel==='drill'){mode=drillFmt(w);dt.classList.remove('hidden');dt.textContent='🔥 第 '+((prog[dkey(w)]||0)+1)+'／2 關';$('#qn').textContent=Q.length}
- else dt.classList.add('hidden');
- $('#qi').textContent=qi+1;$('#streak').textContent=streak;$('#gain').textContent=gain;
- $('#bar').style.width=(qi/Q.length*100)+'%';
- $('#fb').textContent='';$('#fb').className='fb';$('#next').classList.add('hidden');$('#cam').classList.add('hidden');$('#collBox').classList.add('hidden');
- const ch=$('#choices'),tb=$('#typeBox'),cu=$('#custom');ch.innerHTML='';cu.innerHTML='';
- if(mode==='syl'){
-  tb.classList.add('hidden');ch.classList.add('hidden');
-  const parts=syl(w.w);const order=parts.map((p,i)=>i);let sh=shuffle(order),t=0;
-  while(sh.join()===order.join()&&t++<10)sh=shuffle(order);
-  $('#qText').innerHTML=esc(w.zh)+'<small>'+esc(w.pos)+'　共 '+parts.length+' 個音節，依序點選排出單字</small>';
-  cu.innerHTML='<div class="row" id="slot" style="min-height:56px;background:#222;padding:6px;border:3px solid #000"></div><div class="row" id="bank"></div><div class="row"><button id="sylSpeak">🔊 聽發音</button><button id="sylOk" class="go">確定</button></div>';
-  const slot=cu.querySelector('#slot'),bank=cu.querySelector('#bank');let picked=[];
-  const mk=(i,fn)=>{const b=document.createElement('button');b.textContent=parts[i];b.onclick=()=>{if(!answered)fn()};return b};
-  const draw=()=>{slot.innerHTML='';bank.innerHTML='';
-   picked.forEach(i=>slot.appendChild(mk(i,()=>{picked=picked.filter(x=>x!==i);draw()})));
-   sh.filter(i=>!picked.includes(i)).forEach(i=>bank.appendChild(mk(i,()=>{picked.push(i);draw()})))};
-  draw();
-  cu.querySelector('#sylSpeak').onclick=()=>speak(w.w);
-  cu.querySelector('#sylOk').onclick=()=>{if(answered||picked.length<parts.length)return;judge(picked.map(i=>parts[i]).join('').toLowerCase()===w.w.toLowerCase(),null)};
-  return;
- }
- if(mode==='blank'){
-  tb.classList.add('hidden');ch.classList.add('hidden');
-  const L=w.w.length,n=Math.max(1,Math.round(L*.4));
-  const idx=shuffle([...Array(L-1).keys()].map(i=>i+1)).slice(0,n);
-  $('#qText').innerHTML=esc(w.zh)+'<small>'+esc(w.pos)+'　填入缺少的字母</small>';
-  cu.innerHTML='<div class="row" id="bl" style="justify-content:center;font-size:26px;font-weight:800;align-items:center"></div><div class="row"><button id="blSpeak">🔊 聽發音</button><button id="blOk" class="go">確定</button></div>';
-  const bl=cu.querySelector('#bl');const ins=[];
-  [...w.w].forEach((c,i)=>{if(idx.includes(i)){const e=document.createElement('input');e.type='text';e.maxLength=1;e.dataset.c=c;e.style.cssText='width:40px;text-align:center;font-size:24px;padding:4px';
-    e.addEventListener('input',()=>{const k=ins.indexOf(e);if(e.value&&ins[k+1])ins[k+1].focus()});
-    e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();okB()}if(ev.key==='Backspace'&&!e.value){const k=ins.indexOf(e);if(ins[k-1])ins[k-1].focus()}});
-    ins.push(e);bl.appendChild(e)}else{const s=document.createElement('span');s.textContent=c;bl.appendChild(s)}});
-  const okB=()=>{if(answered||ins.some(e=>!e.value))return;ins.forEach(e=>e.disabled=true);judge(ins.every(e=>e.value.toLowerCase()===e.dataset.c.toLowerCase()),null)};
-  cu.querySelector('#blOk').onclick=okB;cu.querySelector('#blSpeak').onclick=()=>speak(w.w);
-  ins[0].focus();return;
- }
- if(mode==='choice'||mode==='choice2'){
-  tb.classList.add('hidden');ch.classList.remove('hidden');
-  const toZh=mode==='choice';
-  $('#qText').innerHTML=toZh?esc(w.w)+'<small>'+esc(w.pos)+'</small>':esc(w.zh)+'<small>'+esc(w.pos)+'　（選出對應的英文）</small>';
-  const all=WORDS.filter(x=>x.w.toLowerCase()!==w.w.toLowerCase()&&x.zh!==w.zh);
-  let same=shuffle(all.filter(x=>x.pos===w.pos)),rest=shuffle(all);
-  const d=[];for(const x of same.concat(rest)){const t=toZh?x.zh:x.w;if(!d.some(y=>(toZh?y.zh:y.w)===t)&&t!==(toZh?w.zh:w.w))d.push(x);if(d.length===3)break}
-  const opts=shuffle([w,...d]);
-  opts.forEach(o=>{const b=document.createElement('button');b.textContent=toZh?o.zh:o.w;b.onclick=()=>judge(o===w,b,toZh?w.zh:w.w);ch.appendChild(b)});
- }else{
-  ch.classList.add('hidden');tb.classList.remove('hidden');
-  $('#dictBtns').classList.toggle('hidden',mode!=='dict');
-  $('#hint').textContent='💡 顯示中文';
-  if(mode==='spell'){$('#qText').innerHTML=esc(w.zh)+'<small>'+esc(w.pos)+'　共 '+w.w.length+' 個字母</small>'}
-  else if(mode==='coll'){const ph=shuffle(collOf(w.w))[0];const re=new RegExp('\\b'+w.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');curBlank={ph,re};
-   $('#qText').innerHTML='<span style="font-size:26px">'+esc(ph.replace(re,'_____'))+'</span><small>搭配詞　提示：'+esc(w.zh)+'（'+esc(w.pos)+'，'+w.w.length+' 個字母）</small>'}
-  else if(mode==='sent'){curSent=sentFor(w);
-   $('#qText').innerHTML='<span style="font-size:24px">'+esc(curSent?curSent.blank:sentence(w))+'</span><small>'+(curSent&&curSent.zh?'句意：'+esc(curSent.zh)+'<br>':'')+'提示：'+esc(w.zh)+'（'+esc(w.pos)+'，'+w.w.length+' 個字母）</small>'}
-  else{$('#qText').innerHTML='🔊 請聽發音，拼出單字<small id="dh">'+w.w.length+' 個字母</small>';speak(w.w)}
-  const a=$('#ans');a.value='';a.disabled=false;a.focus();$('#submit').disabled=false;
- }
+// 過了台灣時間午夜，前一天沒完成的就作廢
+function expired(){
+ if(sess&&sess.date===today())return false;
+ stopSpeak();alert('已經過了台灣時間午夜，這一關要重新開始。');init();show('menu');return true;
 }
-function speak(t,lang){try{lang=lang||$('#accent').value;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/^=\s*/,''));u.lang=lang;
- const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')===lang);if(v)u.voice=v;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+$$('#modeRow button').forEach(b=>{b.dataset.label=b.textContent;b.onclick=()=>start(idOf(b))});
+// ===== 限時作答（秒）：只計答題，不計照打例句 =====
+const LIMIT={1:30,2:30,3:40,4:60,5:30};
+let tick=null;
+const stopClock=()=>{clearInterval(tick);tick=null;$('#clock').textContent=''};
+function startClock(f){
+ if(typeof sess.left!=='number')sess.left=LIMIT[f];
+ const s=sess,draw=()=>{$('#clock').textContent='⏱ '+s.left+' 秒';$('#clock').style.color=s.left<=10?'#ff6b5b':''};
+ draw();
+ tick=setInterval(()=>{
+  if(answered||sess!==s||$('#quiz').classList.contains('hidden')){clearInterval(tick);return}
+  s.left--;putSess(lv,s);draw();
+  if(s.left<=0){$('#ans').disabled=true;$('#submit').disabled=true;$$('#custom input,#blOk').forEach(e=>e.disabled=true);
+   judge(false);if(answered)$('#fb').insertAdjacentText('afterbegin','⏰ 時間到！')}
+ },1000);
+}
+function resetQuizUI(){
+ stopClock();
+ $('#fb').textContent='';$('#fb').className='fb';
+ for(const s of ['#next','#cam','#collBox','#typeBox'])$(s).classList.add('hidden');
+ $('#collBox').innerHTML='';$('#custom').innerHTML='';
+}
+function ask(){
+ answered=false;cleared=false;stopSpeak();resetQuizUI();
+ const q=Q[qi],{w,f}=q;fmt=f;cur={w};
+ $('#dtag').textContent=(lv===6?'🔥 Lv6 ➜ ':'')+nameOf(f);
+ $('#qi').textContent=qi+1;$('#qn').textContent=Q.length;$('#right').textContent=right;$('#need').textContent=COUNT(lv);
+ $('#bar').style.width=(qi/Q.length*100)+'%';
+ $('#us').classList.remove('hidden');$('#uk').classList.remove('hidden');
+ const cu=$('#custom'),qt=$('#qText');
+ const typed=ph=>{$('#typeBox').classList.remove('hidden');const a=$('#ans');a.value='';a.disabled=false;a.placeholder=ph;$('#submit').disabled=false;a.focus()};
+ const listen=(label,text,rate)=>{cu.innerHTML='<div class="row"><button id="qSpk">'+label+'</button></div>';cu.querySelector('#qSpk').onclick=()=>speak(text,null,rate)};
+ if(f===1){
+  const parts=syl(w.w),sh=q.sh;
+  qt.innerHTML=esc(w.zh)+'<small>'+esc(w.pos)+'　共 '+parts.length+' 個音節（順序已打亂）</small><div class="row" style="justify-content:center">'+sh.map(i=>'<span class="syl">'+esc(parts[i])+'</span>').join('')+'</div>';
+  listen('🔊 聽發音',w.w,.55);typed('把音節排好，輸入完整單字後按 Enter');
+ }else if(f===2){
+  const idx=q.idx,n=idx.length;
+  qt.innerHTML=esc(w.zh)+'<small>'+esc(w.pos)+'　填入缺少的 '+n+' 個字母</small>';
+  cu.innerHTML='<div class="row" id="bl" style="justify-content:center;font-size:26px;font-weight:800;align-items:center"></div><div class="row"><button id="blSpeak">🔊 聽發音</button><button id="blOk" class="go">確定</button></div>';
+  const bl=cu.querySelector('#bl'),ins=[];
+  [...w.w].forEach((c,i)=>{if(!idx.includes(i)){const s=document.createElement('span');s.textContent=c;bl.appendChild(s);return}
+   const e=document.createElement('input');e.type='text';e.maxLength=1;e.autocapitalize='off';e.dataset.i=i;e.className='blk';
+   e.addEventListener('input',()=>{const k=ins.indexOf(e);if(e.value&&ins[k+1])ins[k+1].focus()});
+   e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();ok()}if(ev.key==='Backspace'&&!e.value){const k=ins.indexOf(e);if(ins[k-1])ins[k-1].focus()}});
+   ins.push(e);bl.appendChild(e)});
+  const ok=()=>{if(answered||ins.some(e=>!e.value))return;const a=[...w.w];ins.forEach(e=>{a[+e.dataset.i]=e.value;e.disabled=true});const v=a.join('').toLowerCase();
+   judge(v===w.w.toLowerCase()||sameZh(w).includes(v))};
+  cu.querySelector('#blOk').onclick=ok;cu.querySelector('#blSpeak').onclick=()=>speak(w.w);ins[0].focus();
+ }else if(f===3){
+  const c=q.c;cur.answer=c[0];cur.say=c[0];
+  qt.innerHTML='<span style="font-size:22px">'+esc(c[2].replace(wholeRe(c[0],'gi'),'_____'))+'</span><small>'+(c[3]?'句意：'+esc(c[3])+'<br>':'')+'請輸入空格裡的片語（'+c[0].split(/\s+/).length+' 個字）　關鍵字：'+esc(w.zh)+'</small>';
+  listen('🔊 聽片語',c[0],.65);typed('輸入英文片語後按 Enter');
+ }else if(f===4){
+  const c=q.c;cur.answer=c[2];cur.say=c[2];
+  qt.innerHTML='<span style="font-size:24px">'+esc(c[3])+'</span><small>把整句翻成英文（'+c[2].trim().split(/\s+/).length+' 個字）　提示單字：'+esc(w.w)+'</small>';
+  listen('🔊 聽整句（慢速）',c[2],.6);typed('輸入整句英文後按 Enter');
+ }else{
+  const ph=q.ph,re=wholeRe(w.w);cur.ph=ph;cur.re=re;
+  qt.innerHTML='<span style="font-size:26px">'+esc(ph.replace(re,'_____'))+'</span><small>搭配詞　提示：'+esc(w.zh)+'（'+esc(w.pos)+'，'+w.w.length+' 個字母）</small>';
+  typed('輸入空格裡的單字後按 Enter');
+ }
+ if(sess.ans){ // 離開前已作答，只需補完例句
+  answered=true;$('#ans').disabled=true;$('#submit').disabled=true;
+  $$('#custom input,#blOk').forEach(e=>e.disabled=true);
+  feedback(sess.ans.ok);
+ }else startClock(f);
+}
+function sameZh(a){return WORDS.filter(x=>x.zh===a.zh).map(x=>x.w.toLowerCase())}
+function record(w,ok){
+ const k=dkey(w),stat=store.get('gept_stat',{}),s=stat[k]||{w:w.w,pos:w.pos,zh:w.zh,t:0,e:0};
+ s.t++;if(!ok){s.e++;s.last=today()}stat[k]=s;store.set('gept_stat',stat);
+ if(!ok)mist[k]={w:w.w,pos:w.pos,zh:w.zh,n:((mist[k]||{}).n||0)+1,s:0};
+ else if(lv===6&&mist[k]){mist[k].s=(mist[k].s||0)+1;if(mist[k].s>=2)delete mist[k]}
+ store.set('gept_mist',mist);
+}
+function judge(ok){
+ if(answered||expired())return;answered=true;const w=Q[qi].w;
+ record(w,ok);
+ if(ok)right++;else wrong.push(w);
+ sess.right=right;sess.wrong=wrong;sess.ans={ok};sess.done=[];putSess(lv,sess);
+ feedback(ok);
+}
+function feedback(ok){
+ const w=Q[qi].w,fb=$('#fb'),shown=cur.answer||w.w;
+ if(ok){fb.className='fb ok';fb.innerHTML=theme().good+'　<b>'+esc(shown)+'</b>'}
+ else{fb.className='fb no';fb.innerHTML='✘ 答案：<b>'+esc(shown)+'</b>　'+esc(w.zh)}
+ $('#right').textContent=right;
+ camLink(w);$('#cam').classList.remove('hidden');
+ const used=Q[qi].c,list=exList(w);if(used)list.sort((a,b)=>(b[2]===used[2])-(a[2]===used[2]));
+ const items=list.slice(0,ok?1:2).map(c=>({head:c[0],text:c[2],zh:c[3],rate:.65}));
+ const cb=$('#collBox');
+ cb.innerHTML=items.length?'<b>🔗 '+esc(w.w)+' 的例句：聽完再照著 KEY IN，才能結束本題'+(ok?'':'（答錯打 2 句，稍後重考）')+'</b>':'';
+ if(items.length)cb.classList.remove('hidden');
+ practice(cb,items,1,()=>{cleared=true;const n=$('#next');n.classList.remove('hidden');n.textContent=qi+1>=Q.length&&sess.ans.ok?'看結果 ▶':'下一題 ▶';n.focus()},
+  sess.done,(i,n)=>{sess.done[i]=n;putSess(lv,sess)});
+}
+function submit(){
+ if(answered)return;const w=Q[qi].w,v=$('#ans').value.trim();if(!v)return;
+ const x=v.toLowerCase();
+ let ok;
+ if(fmt===3||fmt===4)ok=norm(v)===norm(cur.answer);
+ else if(fmt===5)ok=x===w.w.toLowerCase()||collOf(x).some(p=>p.toLowerCase()===cur.ph.replace(cur.re,x).toLowerCase());
+ else ok=x===w.w.toLowerCase()||sameZh(w).includes(x);
+ $('#ans').disabled=true;$('#submit').disabled=true;judge(ok);
+}
+$('#submit').onclick=submit;
+$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();submit()}});
+$('#next').onclick=()=>{if(!cleared||expired())return;cleared=false;if(lv==='root'){finishRoot();return}if(lv==='L'||lv==='S'){finishStation();return}
+ if(sess.ans&&!sess.ans.ok){Q.push(Q[qi]);$('#qn').textContent=Q.length}
+ if(qi+1>=Q.length){finish();return}
+ qi++;sess.qi=qi;sess.ans=null;sess.done=[];sess.left=null;putSess(lv,sess);ask()};
+// ===== 連續獎勵：每天都拿到精靈球（六關全過），每滿 7 天得 1 金幣 =====
+const STREAK_DAYS=7;
+function getStreak(){const k=store.get('gept_streak',null);return k&&(k.last===dayStr(0)||k.last===dayStr(-1))?k:{n:0,last:''}}
+function renderStreak(){
+ const k=getStreak(),done=k.n%STREAK_DAYS,full=k.n&&!done&&k.last===dayStr(0),n=full?STREAK_DAYS:done;
+ $('#coinN').textContent=store.get('gept_coin',0);renderCoinLog();
+ $('#streakInfo').textContent='📅 連續拿到精靈球 '+k.n+' 天　'+'●'.repeat(n)+'○'.repeat(STREAK_DAYS-n)+'　'+(full?'今天拿到金幣了！':'再 '+(STREAK_DAYS-done)+' 天得 1 金幣')+(k.last===dayStr(0)?'（今天已達成）':'（今天還沒拿到）');
+}
+function renderCoinLog(){
+ const a=store.get('gept_coinlog',[]);
+ $('#coinLog').innerHTML=a.length?'兌換紀錄：<br>'+a.slice(-5).reverse().map(x=>esc(x.d+'　-'+x.n+' 金幣　'+x.t)).join('<br>'):'';
+ $('#useCoin').disabled=store.get('gept_coin',0)<1;
+}
+$('#useCoin').onclick=()=>{
+ const have=store.get('gept_coin',0),n=Number(prompt('目前有 '+have+' 個金幣，要用幾個？','1'));
+ if(!Number.isInteger(n)||n<1||n>have)return;
+ const t=(prompt('和爸媽約定換什麼？')||'').trim().slice(0,40);if(!t)return;
+ if(!confirm('使用 '+n+' 個金幣換「'+t+'」？'))return;
+ store.set('gept_coin',have-n);store.set('gept_coinlog',store.get('gept_coinlog',[]).concat({d:today(),n,t}));
+ renderStreak();
+};
+function markDay(){
+ const k=getStreak();if(k.last===dayStr(0))return '';
+ k.n++;k.last=dayStr(0);store.set('gept_streak',k);
+ if(k.n%STREAK_DAYS)return '<br>📅 連續拿到精靈球第 '+k.n+' 天';
+ store.set('gept_coin',store.get('gept_coin',0)+1);pop('+1 金幣 🪙');return '<br>🪙 連續 '+k.n+' 天拿到精靈球，獲得 1 個金幣！';
+}
+// 回傳本次過關後的說明；六關全過才發 1 顆精靈球並開新 RUN
+function passLevel(id){
+ const r=getRun();r.passed[id]=true;
+ if(!RUN_LV.every(n=>r.passed[n])){setRun(r);return '本 RUN 進度 '+RUN_LV.filter(n=>r.passed[n]).length+' / '+RUN_LV.length}
+ balls++;saveWallet();setRun({run:r.run+1,passed:{},last:{},root:r.root,rootDay:r.rootDay,ep:r.ep});
+ pop('+1 精靈球');return '🏆 今日全部任務完成！獲得 1 顆精靈球 <span class="ball"></span>，第 '+(r.run+1)+' RUN 開始，所有關卡重新開放。'+markDay();
+}
+function finish(){
+ putSess(lv,null);const r=getRun();r.last[lv]=today();setRun(r);sess=null;
+ $('#bar').style.width='100%';
+ const miss=uniq(wrong);
+ $('#resTxt').innerHTML='✅ '+esc(nameOf(lv))+' 過關！'+passLevel(lv)+'<br>目前精靈球：<b>'+balls+'</b>　超級球：<b>'+great+'</b>';
+ $('#resWrong').innerHTML=miss.length?'<h2>這回錯過、後來答對的字</h2><table>'+miss.map(w=>'<tr><td>'+esc(w.w)+'</td><td>'+esc(w.pos)+'</td><td>'+esc(w.zh)+'</td></tr>').join('')+'</table>':'<p>一次全對，超強！</p>';
+ show('result');
+}
+// ===== 字根站 =====
+function startRoot(){
+ stopSpeak();resetQuizUI();cleared=false;answered=true;
+ const [root,mean,list]=ROOTS[sess.root];
+ show('quiz');$('#qi').textContent=1;$('#qn').textContent=1;$('#right').textContent=0;$('#need').textContent=list.length;$('#bar').style.width='0';
+ $('#dtag').textContent=NAMES.root;$('#us').classList.add('hidden');$('#uk').classList.add('hidden');
+ $('#qText').innerHTML='<span class="rootTitle">'+root+' ＝ '+mean+'</span><div class="rootGrid">'+list.map(x=>'<div><span class="rw">'+x[0]+'<em>'+x[1]+'</em>'+x[2]+'</span><small>'+esc(x[3])+'<br>'+esc(x[4])+'</small></div>').join('')+'</div>';
+ const cb=$('#collBox');cb.classList.remove('hidden');cb.innerHTML='<b>每個字聽完語音後，KEY IN 3 次</b>';
+ practice(cb,list.map(x=>({text:x[0]+x[1]+x[2],zh:x[3],rate:.65})),3,()=>{cleared=true;$('#right').textContent=list.length;$('#bar').style.width='100%';const n=$('#next');n.classList.remove('hidden');n.textContent='完成字根站 ▶';n.focus()},sess.done,(i,n)=>{sess.done[i]=n;putSess('root',sess)});
+}
+function finishRoot(){
+ const r=getRun(),[root,mean]=ROOTS[sess.root];r.root=sess.root+1;r.rootDay=today();setRun(r);putSess('root',null);sess=null;
+ $('#resTxt').innerHTML='✅ 完成字根 <b>'+root+'（'+mean+'）</b>！明天會換新的字根。';$('#resWrong').innerHTML='';show('result');
+}
 (function(){
  $('#pName').textContent=PLAYER||'（未命名）';
  const plist=()=>{try{return JSON.parse(localStorage.getItem('gept_players')||'[]')}catch(e){return[]}};
@@ -456,65 +878,23 @@ function speak(t,lang){try{lang=lang||$('#accent').value;speechSynthesis.cancel(
   if(n===null)return;n=n.trim().slice(0,20);if(n===PLAYER)return;
   try{if(n&&l.indexOf(n)<0){l.push(n);localStorage.setItem('gept_players',JSON.stringify(l))}localStorage.setItem('gept_player',n)}catch(e){alert('此瀏覽器不允許儲存');return}
   location.reload()};
- $('#pBak').onclick=()=>{const o={p:PLAYER,m:mist,b:balls,g:great,d:dexList};
+ $('#pBak').onclick=()=>{const o={p:PLAYER,m:mist,b:balls,g:great,d:dexList,r:getRun(),s:store.get('gept_stat',{}),c:store.get('gept_coin',0),k:store.get('gept_streak',null),l:store.get('gept_coinlog',[]),h:themeId(),y:store.get('gept_skill',{})};
   const c=btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   prompt('複製這串備份碼，貼到另一台裝置的「還原備份」：',c)};
  $('#pRes').onclick=()=>{const c=prompt('貼上備份碼：');if(!c)return;
   try{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));
    if(typeof o.b!=='number'||!Array.isArray(o.d))throw 0;
    if(!confirm('這會覆蓋目前訓練家「'+(PLAYER||'未命名')+'」的進度，確定？'))return;
-   mist=o.m||{};balls=o.b;great=o.g||0;dexList=o.d;store.set('gept_mist',mist);saveWallet();location.reload()}
+   mist=o.m||{};balls=o.b;great=o.g||0;dexList=o.d;store.set('gept_mist',mist);if(o.s)store.set('gept_stat',o.s);if(typeof o.c==='number')store.set('gept_coin',o.c);if(o.k)store.set('gept_streak',o.k);if(o.l)store.set('gept_coinlog',o.l);if(o.h)store.set('gept_theme',o.h);if(o.y)store.set('gept_skill',o.y);
+   if(o.r){const c=getRun(),n=o.r;if((n.run||1)>c.run)setRun(n);else if((n.run||1)===c.run){Object.assign(c.passed,n.passed);Object.assign(c.last,n.last);setRun(c)}}
+   saveWallet();location.reload()}
   catch(e){alert('備份碼無法讀取')}};
 })();
 $('#accent').value=store.get('gept_accent','en-US');$('#accent').onchange=()=>store.set('gept_accent',$('#accent').value);
-$('#us').onclick=()=>speak(Q[qi].w,'en-US');$('#uk').onclick=()=>speak(Q[qi].w,'en-GB');
+$('#us').onclick=()=>speak(Q[qi].w.w,'en-US',fmt===1?.55:undefined);$('#uk').onclick=()=>speak(Q[qi].w.w,'en-GB',fmt===1?.55:undefined);
 function camLink(w){const a=$('#cam');a.href='https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(w.w.toLowerCase().replace(/^=\s*/,'').replace(/\s+/g,'-'));}
-$('#speak').onclick=()=>speak(Q[qi].w);
-$('#hint').onclick=()=>{$('#dh').innerHTML=esc(Q[qi].zh)+'（'+Q[qi].w.length+' 個字母）'};
-function judge(ok,btn,correctText){
- if(answered)return;answered=true;const w=Q[qi];
- if(btn){$$('#choices button').forEach(b=>{b.disabled=true;if(b.textContent===correctText)b.classList.add('ok')});if(!ok)btn.classList.add('no')}
- const fb=$('#fb');
- if(ok){right++;streak++;gain++;balls++;saveWallet();
-  fb.className='fb ok';fb.innerHTML='✔ 答對！獲得 1 顆精靈球 <span class="ball"></span>（共 '+balls+' 顆）';pop('+1 精靈球');
-  if(mist[w.w.toLowerCase()]&&mode!=='choice'&&mode!=='choice2'){}}
- else{streak=0;wrong.push(w);fb.className='fb no';fb.innerHTML='✘ 答案：<b>'+esc(w.w)+'</b>　'+esc(w.zh);
-  const k=w.w.toLowerCase();mist[k]={w:w.w,pos:w.pos,zh:w.zh,n:((mist[k]||{}).n||0)+1};store.set('gept_mist',mist);
-  if(mode==='dict'||mode==='spell')speak(w.w)}
- if(sel==='drill'){
-  const k=dkey(w);tries[k]=(tries[k]||0)+1;
-  if(ok){prog[k]=(prog[k]||0)+1;
-   if(prog[k]>=2){mastered++;delete mist[k];store.set('gept_mist',mist);fb.innerHTML+='<br>🎓 這個字連過 2 關，已從錯題本畢業！';}
-   else{Q.splice(Math.min(qi+4,Q.length),0,{w:w.w,pos:w.pos,zh:w.zh});fb.innerHTML+='<br>🔥 再來第 2 關（改成例句填空），稍後會再出現。'}}
-  else{prog[k]=0;if(tries[k]<6)Q.splice(Math.min(qi+3,Q.length),0,{w:w.w,pos:w.pos,zh:w.zh});fb.innerHTML+='<br>🔁 這個字稍後會重練。'}
-  $('#qn').textContent=Q.length;
- }
- if(mode==='sent'&&curSent){fb.innerHTML+='<br><span style="font-weight:400">例句：'+esc(curSent.en)+(curSent.zh?'<br>'+esc(curSent.zh):'')+'</span>';speak(curSent.en)}
- $('#streak').textContent=streak;$('#gain').textContent=gain;
- camLink(w);$('#cam').classList.remove('hidden');
- const cx=collX(w.w),cb=$('#collBox');
- if(cx.length){cb.innerHTML='<b>🔗 '+esc(w.w)+' 的常用搭配詞</b>'+cx.map(c=>'<div style="margin-top:6px">• <b>'+esc(c[0])+'</b> <span style="background:#ddd;padding:0 5px;font-size:12px">'+esc(c[1]||'')+'</span><br><span style="color:#222">　'+esc(c[2]||'')+'</span> <button class="sp" data-s="'+esc(c[2]||'')+'" style="min-height:28px;padding:0 8px;font-size:13px" title="播放例句">🔊</button>'+(c[3]?'<br><span style="color:#555">　'+esc(c[3])+'</span>':'')+'</div>').join('');cb.classList.remove('hidden');
-  cb.querySelectorAll('.sp').forEach(b=>b.onclick=()=>speak(b.dataset.s))}
- $('#next').classList.remove('hidden');$('#next').textContent=qi+1>=Q.length?'看結果 ▶':'下一題 ▶';$('#next').focus();
-}
 function pop(t){const d=document.createElement('div');d.className='pop';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
-function submit(){
- if(answered)return;const w=Q[qi],v=$('#ans').value.trim().toLowerCase();if(!v)return;
- const ok=sameZh(w).includes(v)||v===w.w.toLowerCase().replace(/^=\s*/,'')||(mode==='coll'&&curBlank&&collOf(v).some(p=>p.toLowerCase()===curBlank.ph.replace(curBlank.re,v).toLowerCase()));
- $('#ans').disabled=true;$('#submit').disabled=true;judge(ok,null);
-}
-$('#submit').onclick=submit;
-$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
-$('#next').onclick=()=>{qi++;if(qi>=Q.length)finish();else ask()};
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&answered&&!$('#quiz').classList.contains('hidden')&&document.activeElement!==$('#next')){$('#next').click()}});
-function finish(){
- $('#bar').style.width='100%';
- const pct=Math.round(right/Q.length*100);
- $('#resTxt').innerHTML='答對 <b>'+right+' / '+Q.length+'</b>（'+pct+'%），本回獲得 <b>'+gain+'</b> 顆精靈球 <span class="ball"></span><br>目前精靈球：<b>'+balls+'</b>　超級球：<b>'+great+'</b>（滿 100 顆精靈球可兌換超級球）<br>'+(pct>=90?'🏆 訓練家大師！':pct>=70?'👍 不錯喔！':'再挑戰一次會更好！');
- if(sel==='drill')$('#resTxt').innerHTML+='<br>🎓 本回從錯題本畢業：<b>'+mastered+'</b> 個字；錯題本剩 <b>'+Object.keys(mist).length+'</b> 個。';
- $('#resWrong').innerHTML=wrong.length?'<h2>這回的錯題</h2><table>'+wrong.map(w=>'<tr><td>'+esc(w.w)+'</td><td>'+esc(w.pos)+'</td><td>'+esc(w.zh)+'</td></tr>').join('')+'</table>':'<p>全對，沒有錯題！</p>';
- show('result');
-}
+init();
 // ---- mistakes ----
 function renderMist(){
  const a=Object.values(mist).sort((x,y)=>y.n-x.n);
@@ -523,7 +903,6 @@ function renderMist(){
 }
 $('#toMist').onclick=()=>{renderMist();show('mist')};
 $('#mistClear').onclick=()=>{if(confirm('確定清空錯題本？')){mist={};store.set('gept_mist',mist);renderMist()}};
-$('#mistPlay').onclick=()=>{$('#src').value='mist';$('#rngLetter').value='';start()};
 // ---- import ----
 $('#toImport').onclick=()=>{$('#impMsg').textContent='';show('imp')};
 $('#impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#impTxt').value=r.result};r.readAsText(f,'utf-8')};
