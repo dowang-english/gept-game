@@ -843,13 +843,13 @@ function enter(){
   fx=[];joy=null;marker=null;keys={};path=[];yaw=Math.PI;camX=P.px;camZ=P.py;buildStatic(run.g,run.grid);resize();hud();snapshot();
 }
 /* 進行中的行動存在名字底下，當天隨時可接著做 */
-function snapshot(){if(!run)return;const{g,foes,hp,loot,safe,missed,q,ex,owe,pickups}=run;
-  S.inRun={date:today(),g,grid:run.grid.map(r=>r.join('')),foes,hp,loot,safe,missed,q,ex,owe,pickups,p:[P.x,P.y],used:[...used]};save()}
+function snapshot(){if(!run)return;const{g,foes,hp,loot,safe,safeN,missed,q,ex,owe,pickups}=run;
+  S.inRun={date:today(),g,grid:run.grid.map(r=>r.join('')),foes,hp,loot,safe,safeN,missed,q,ex,owe,pickups,p:[P.x,P.y],used:[...used]};save()}
 function pause(){if(!run||modalOpen)return;snapshot();run=null;save(true);base();toast('已暫停。今天之內回來都可以接著做。')}
 function resume(){
   settleStale();const s=S.inRun;if(!s||!G3)return;
   used=new Set(s.used);P={x:s.p[0],y:s.p[1],px:s.p[0],py:s.p[1]};
-  run={g:s.g,M:MAPS[s.g],grid:s.grid.map(r=>r.split('')),foes:s.foes.map(f=>({...f,stun:2})),hp:s.hp,loot:s.loot,safe:s.safe,lock:0,missed:s.missed,q:s.q,ex:s.ex,owe:s.owe,pickups:s.pickups};
+  run={g:s.g,M:MAPS[s.g],grid:s.grid.map(r=>r.split('')),foes:s.foes.map(f=>({...f,stun:2})),hp:s.hp,loot:s.loot,safe:s.safe,safeN:s.safeN||0,lock:0,missed:s.missed,q:s.q,ex:s.ex,owe:s.owe,pickups:s.pickups};
   enter();
   if(run.owe){const R=run,b=openModal();b.append(el('div','tag','上次答錯的題目'),el('p','ans','正解：'+R.owe.target));correct(b,R.owe).then(()=>{R.owe=null;closeModal();snapshot()})}
 }
@@ -893,7 +893,9 @@ async function interact(x,y){
   else if(c==='D'){const a=await askAt(key,()=>({q:pick(R.g,'gr')}),'密碼門');if(run!==R)return;if(a.ok){clear();gain('門禁卡',250,a.mastered)}else{hurt(15);toast('密碼錯誤，再撞一次門會換新題')}}
   else if(c==='r'){const a=await askAt(key,()=>({q:pick(R.g,'ls')}),'截獲無線電');if(run!==R)return;if(a.ok)gain('加密晶片',400,a.mastered);else hurt(10);if(run===R)clear()}
   else if(c==='i'){const s=R.q[key]||(R.q[key]={q:pick(R.g,'rd'),res:[]});if(s.failed){s.res.push([false,false]);s.failed=false}while(s.res.length<2){const k=s.res.length;R.cur=s;snapshot();const a=await ask({...s.q,sub:k},'情報文件 '+(k+1)+'/2');if(run!==R)return;s.res.push([a.ok,a.mastered]);s.failed=false}const n=s.res.filter(r=>r[0]).length,m=s.res.every(r=>r[1]);delete R.q[key];if(n)gain('情報檔案',350*n,m);clear()}
-  else if(c==='S'){for(let k=0;k<2;k++){const a=await askAt(key+':'+k,()=>{const q=pick(R.g,'tr');return{q,opt:k===1?(S.items[q.id]?.s>0?{full:true}:{cloze:true}):{}}},'保險箱 第 '+(k+1)+' 道鎖');if(run!==R)return;if(!a.ok){hurt(10);toast('上鎖了，再靠近一次重新破解');return}}
+  else if(c==='S'){
+    /* 累積答對 3 題就開，不用連續；答錯換下一題，進度保留 */
+    while((R.safeN||0)<3){const a=await askAt(key+':s',()=>({q:pick(R.g,'tr')}),'保險箱　已答對 '+(R.safeN||0)+'/3');if(run!==R)return;if(a.ok){R.safeN=(R.safeN||0)+1;snapshot()}}
     clear();R.safe=true;gain('黃金核心',2000,false);spawnBoss();hud();snapshot();await say('Watch out! A big enemy is coming.','小心！大型敵人接近中。');if(run!==R)return}
   else if(c==='E'){
     if(!cleared()){toast('撤離前要清完地圖：剩餘目標 '+remaining()+'、敵人 '+R.foes.length);return}
