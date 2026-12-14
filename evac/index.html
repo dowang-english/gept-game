@@ -766,7 +766,7 @@ function ask(q,label,opt={}){
       if(!canSpeak)body.append(el('p','hint','此裝置無法播放語音，改看文字：'+d[0]));
       body.append(el('p','q',d[1]));if(!opt.exam){const slow=el('button','btn say','🐢 慢速重聽');slow.onclick=()=>speak(d[0],.55);body.append(slow)}hint(d[2]);choices(d[2],d.slice(3,5),'原文：'+d[0]);setTimeout(()=>speak(d[0]),300);
     }else if(q.cat==='rd'){
-      const s=q.d.q[q.sub];body.append(el('div','passage',q.d.t),el('p','q',s[0]));if(!opt.exam){const read=el('button','btn say','🔊 聽文章');read.onclick=()=>speak(q.d.t,.8);body.append(read)}hint(s[1]);choices(s[1],s.slice(2,5),s[5]);
+      const s=q.d.q[q.sub];body.append(el('div','passage',q.d.t),el('p','q',s[0]));if(!opt.exam){const read=el('button','btn say','🔊 聽文章');read.onclick=()=>speak(q.d.t,.8);body.append(read)}choices(s[1],s.slice(2,5),s[5]);
     }
   });
 }
