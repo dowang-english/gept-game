@@ -72,7 +72,7 @@ body:has(#game:not([hidden])) #toast{bottom:calc(120px + env(safe-area-inset-bot
 <main>
 <section id="base">
 <h1>撤離行動英語</h1>
-<div class="stats"><span>隊員 <b id="who"></b> <button class="btn" id="switch" style="padding:0 8px;font-size:13px">換人</button></span><span>軍資 <b id="money">0</b></span><span>金幣 <b id="coins">0</b></span><span>連續出勤 <b id="streak">0</b> 天</span><span>本週 <b id="week">0</b> / 5 天</span><span>待清除錯題 <b id="due">0</b></span><span>裝備 <b id="kit"></b></span><span>今日出勤 <b id="mins">0</b> / 60 分鐘</span></div>
+<div class="stats"><span>隊員 <b id="who"></b> <button class="btn" id="switch" style="padding:0 8px;font-size:13px">換人</button> <button class="btn" id="skin" style="padding:0 8px;font-size:13px">換介面</button></span><span>軍資 <b id="money">0</b></span><span>金幣 <b id="coins">0</b></span><span>連續出勤 <b id="streak">0</b> 天</span><span>本週 <b id="week">0</b> / 5 天</span><span>待清除錯題 <b id="due">0</b></span><span>裝備 <b id="kit"></b></span><span>今日出勤 <b id="mins">0</b> / 60 分鐘</span></div>
 <div class="meter" style="margin-top:6px"><i id="bar"></i></div>
 <div id="resume" hidden><b>有一場行動進行中</b><span id="resumeText"></span><button class="btn main" id="resumeGo">接著做</button></div>
 <div id="map">
@@ -633,6 +633,8 @@ const $=s=>document.querySelector(s);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const dayNo=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 const KEY='evac-english-v1';
+/* 兩種介面共用同一份紀錄；選擇記在名字底下（S.skin） */
+const SKIN='ops',SKIN_URL={ops:SKIN==='cat'?'../':'./',cat:SKIN==='cat'?'./':'cat/'};
 let S={name:'',money:0,items:{},stat:{},days:{},wins:{},inRun:null};
 const day=()=>S.days[today()]||(S.days[today()]={sec:0,runs:0,win:0,rest:false});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1082,12 +1084,17 @@ async function useProfile(name){
   let local=store.get(KEY+':'+name);
   if(!local&&!names.length)local=store.get(KEY); /* 第一位隊員接收改版前的紀錄 */
   synced=false;S=Object.assign(blank(name),local||{});S.name=name;
+  const isNew=!local&&!names.includes(name);
   if(!names.includes(name))store.set('evac-names',[...names,name]);store.set('evac-current',name);
-  initGear();base();
+  if(S.skin&&S.skin!==SKIN){location.replace(SKIN_URL[S.skin]);return}
+  initGear();base();if(isNew)chooseSkin();
   await cloudReady;
   try{const c=await cloudRead(cloudKey(name));if(S.name!==name)return;if(c&&c.updated>(local?.updated||0)&&!run){S=Object.assign(blank(name),JSON.parse(c.json));S.name=name;initGear();store.set(KEY+':'+name,S);base()}synced=!!CLOUD&&!(run&&c&&c.updated>(local?.updated||0));if(S.updated)push()}catch(e){}
   if(!run&&!modalOpen)settleStale();
 }
+function setSkin(k){S.skin=k;save(true);if(k!==SKIN)location.replace(SKIN_URL[k]);else closeModal()}
+function chooseSkin(){const b=openModal();b.append(el('div','tag','選擇介面'),el('h2',null,'想玩哪一種？'),el('p','hint','題目和規則一樣，之後可以在首頁按「換介面」改。'));
+  const row=el('div','voice');for(const[k,t]of[['ops','🎯 撤離行動（戰術風）'],['cat','🐱 肉球旅館（可愛風）']]){const x=el('button','btn'+(k===SKIN?' main':''),t);x.onclick=()=>setSkin(k);row.append(x)}b.append(row)}
 async function chooseProfile(){
   const b=openModal();b.append(el('div','tag','隊員登入'),el('h2',null,'你的代號是？'),el('p','hint','裝備、軍資、成績都存在這個名字下面，每天接著玩。'));
   const list=el('div','voice'),inp=el('input','type'),ok=el('button','btn main','進入基地');inp.id='pname';inp.maxLength=12;inp.placeholder='輸入名字';inp.setAttribute('aria-label','名字');
@@ -1269,14 +1276,17 @@ hudCv=$('#hud2');hx=hudCv.getContext('2d');bindStage();
 try{G3=initGL($('#cv'))}catch(e){console.error(e)}
 initGear();$('#mock').onclick=mockExam;$('#toArmory').onclick=armory;$('#back2').onclick=base;$('#fire').onclick=()=>{fire();$('#fire').blur()};
 base();thumbnails();requestAnimationFrame(loop);
-$('#switch').onclick=chooseProfile;$('#pause').onclick=pause;$('#resumeGo').onclick=()=>{settleStale();resume()};
+$('#switch').onclick=chooseProfile;$('#skin').onclick=chooseSkin;$('#pause').onclick=pause;$('#resumeGo').onclick=()=>{settleStale();resume()};
+/* 可愛版剛上線時曾分開存檔，搬進共用紀錄；同名以原紀錄為準 */
+for(const n of store.get('cathotel-names')||[]){const old=store.get('cathotel-english-v1:'+n),names=store.get('evac-names')||[];
+  if(old&&!store.get(KEY+':'+n)&&!names.includes(n)){store.set(KEY+':'+n,{...old,skin:'cat'});store.set('evac-names',[...names,n])}}
 {const n=store.get('evac-current');if(n)useProfile(n);else chooseProfile()}
 /* 備份與還原（放在戰績頁） */
 (()=>{const box=el('div','voice'),out=el('button','btn','下載備份'),inp=el('input'),pick=el('button','btn','從備份還原');inp.type='file';inp.accept='.json,application/json';inp.hidden=true;
 const note=el('p','hint','紀錄只存在這台裝置的瀏覽器。建議每週下載一次備份；換裝置或清除瀏覽資料後可以還原。');
 out.onclick=()=>{if(!S.name)return;save();const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'evac',data:S})],{type:'application/json'}));a.download='evac-backup-'+today()+'.json';document.body.append(a);a.click();a.remove()};
 pick.onclick=()=>inp.click();
-inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.game!=='evac'||typeof d.data?.name!=='string'||!d.data.days)throw 0;
+inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!['evac','cathotel'].includes(d.game)||typeof d.data?.name!=='string'||!d.data.days)throw 0;
   const n=d.data.name,names=store.get('evac-names')||[];const b=openModal();b.append(el('h2',null,'還原「'+n+'」的紀錄？'),el('p',null,'這台裝置上同名的紀錄會被備份內容取代。'));
   const row=el('div','voice'),yes=el('button','btn main','還原'),no=el('button','btn','取消');row.append(yes,no);b.append(row);no.onclick=closeModal;
   yes.onclick=()=>{closeModal();store.set(KEY+':'+n,d.data);if(!names.includes(n))store.set('evac-names',[...names,n]);useProfile(n);toast('已還原')}

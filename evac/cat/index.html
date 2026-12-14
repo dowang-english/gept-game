@@ -101,7 +101,7 @@ h1,h2{color:#a8355c}
 <main>
 <section id="base">
 <div class="hero"><svg viewBox="0 0 100 100" role="img" aria-label="旅館貓掌櫃"><path d="M18 44 L20 10 L44 28 Z M82 44 L80 10 L56 28 Z" fill="#f4a85c"/><path d="M24 34 L25 20 L36 29 Z M76 34 L75 20 L64 29 Z" fill="#f9c3cc"/><ellipse cx="50" cy="56" rx="38" ry="33" fill="#f8c184"/><ellipse cx="50" cy="68" rx="20" ry="15" fill="#fffaf2"/><circle cx="35" cy="53" r="5" fill="#4a3137"/><circle cx="65" cy="53" r="5" fill="#4a3137"/><circle cx="37" cy="51" r="1.8" fill="#fff"/><circle cx="67" cy="51" r="1.8" fill="#fff"/><path d="M46 62 h8 l-4 4 Z" fill="#e26d86"/><path d="M50 66 q-5 7 -10 2 M50 66 q5 7 10 2" fill="none" stroke="#4a3137" stroke-width="2" stroke-linecap="round"/><ellipse cx="24" cy="66" rx="7" ry="4" fill="#f59aa8" opacity=".7"/><ellipse cx="76" cy="66" rx="7" ry="4" fill="#f59aa8" opacity=".7"/></svg><h1>肉球旅館英語</h1></div>
-<div class="stats"><span>小店長 <b id="who"></b> <button class="btn" id="switch" style="padding:0 8px;font-size:13px">換人</button></span><span>魚餅乾 <b id="money">0</b></span><span>金幣 <b id="coins">0</b></span><span>連續值班 <b id="streak">0</b> 天</span><span>本週 <b id="week">0</b> / 5 天</span><span>待清除錯題 <b id="due">0</b></span><span>穿搭 <b id="kit"></b></span><span>今日值班 <b id="mins">0</b> / 60 分鐘</span></div>
+<div class="stats"><span>小店長 <b id="who"></b> <button class="btn" id="switch" style="padding:0 8px;font-size:13px">換人</button> <button class="btn" id="skin" style="padding:0 8px;font-size:13px">換介面</button></span><span>魚餅乾 <b id="money">0</b></span><span>金幣 <b id="coins">0</b></span><span>連續值班 <b id="streak">0</b> 天</span><span>本週 <b id="week">0</b> / 5 天</span><span>待清除錯題 <b id="due">0</b></span><span>穿搭 <b id="kit"></b></span><span>今日值班 <b id="mins">0</b> / 60 分鐘</span></div>
 <div class="meter" style="margin-top:6px"><i id="bar"></i></div>
 <div id="resume" hidden><b>有一次值班還沒結束</b><span id="resumeText"></span><button class="btn main" id="resumeGo">接著做</button></div>
 <div id="map">
@@ -693,7 +693,9 @@ function preview(t){
 const $=s=>document.querySelector(s);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const dayNo=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
-const KEY='cathotel-english-v1';
+const KEY='evac-english-v1';
+/* 兩種介面共用同一份紀錄；選擇記在名字底下（S.skin） */
+const SKIN='cat',SKIN_URL={ops:SKIN==='cat'?'../':'./',cat:SKIN==='cat'?'./':'cat/'};
 let S={name:'',money:0,items:{},stat:{},days:{},wins:{},inRun:null};
 const day=()=>S.days[today()]||(S.days[today()]={sec:0,runs:0,win:0,rest:false});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1126,7 +1128,7 @@ function retype(host,target,alt=[]){
 }
 /* ---------- 名字存檔：本機 + 帳號雲端備份 ---------- */
 let CLOUD=null,cloudTimer,writing=false,again=false;
-const cloudKey=n=>'cathotel-'+Array.from(n,c=>c.codePointAt(0).toString(36)).join('-');
+const cloudKey=n=>'evac-'+Array.from(n,c=>c.codePointAt(0).toString(36)).join('-');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const blank=n=>({name:n,money:0,coins:0,items:{},stat:{},days:{},wins:{},inRun:null,updated:0});
 const cloudReady=(async()=>{try{const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');const id=db&&user&&await user.id();if(!id)return;CLOUD={doc:k=>db.doc('data/users/'+id+'/'+k)}}catch(e){}})();
@@ -1134,28 +1136,33 @@ const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new E
 async function cloudRead(k){if(!CLOUD)return null;const s=await within(CLOUD.doc(k).get(),8000);return s.exists?s.data():null}
 let synced=false; /* 讀到雲端之前不寫入，避免空白紀錄蓋掉舊資料 */
 async function push(){if(!CLOUD||!synced||!S.name)return;if(writing){again=true;return}writing=true;
-  try{await CLOUD.doc(cloudKey(S.name)).set({json:JSON.stringify(S),updated:S.updated});await CLOUD.doc('cathotel-index').set({names:store.get('cathotel-names')||[]})}catch(e){}
+  try{await CLOUD.doc(cloudKey(S.name)).set({json:JSON.stringify(S),updated:S.updated});await CLOUD.doc('evac-index').set({names:store.get('evac-names')||[]})}catch(e){}
   writing=false;if(again){again=false;push()}}
 function save(now){if(!S.name)return;S.updated=Date.now();store.set(KEY+':'+S.name,S);if(now===true){clearTimeout(cloudTimer);cloudTimer=null;push()}else if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;push()},15000)}
 addEventListener('visibilitychange',()=>{if(document.hidden)push()});
 async function useProfile(name){
-  const names=store.get('cathotel-names')||[];
+  const names=store.get('evac-names')||[];
   let local=store.get(KEY+':'+name);
   if(!local&&!names.length)local=store.get(KEY); /* 第一位隊員接收改版前的紀錄 */
   synced=false;S=Object.assign(blank(name),local||{});S.name=name;
-  if(!names.includes(name))store.set('cathotel-names',[...names,name]);store.set('cathotel-current',name);
-  initGear();base();
+  const isNew=!local&&!names.includes(name);
+  if(!names.includes(name))store.set('evac-names',[...names,name]);store.set('evac-current',name);
+  if(S.skin&&S.skin!==SKIN){location.replace(SKIN_URL[S.skin]);return}
+  initGear();base();if(isNew)chooseSkin();
   await cloudReady;
   try{const c=await cloudRead(cloudKey(name));if(S.name!==name)return;if(c&&c.updated>(local?.updated||0)&&!run){S=Object.assign(blank(name),JSON.parse(c.json));S.name=name;initGear();store.set(KEY+':'+name,S);base()}synced=!!CLOUD&&!(run&&c&&c.updated>(local?.updated||0));if(S.updated)push()}catch(e){}
   if(!run&&!modalOpen)settleStale();
 }
+function setSkin(k){S.skin=k;save(true);if(k!==SKIN)location.replace(SKIN_URL[k]);else closeModal()}
+function chooseSkin(){const b=openModal();b.append(el('div','tag','選擇介面'),el('h2',null,'想玩哪一種？'),el('p','hint','題目和規則一樣，之後可以在首頁按「換介面」改。'));
+  const row=el('div','voice');for(const[k,t]of[['ops','🎯 撤離行動（戰術風）'],['cat','🐱 肉球旅館（可愛風）']]){const x=el('button','btn'+(k===SKIN?' main':''),t);x.onclick=()=>setSkin(k);row.append(x)}b.append(row)}
 async function chooseProfile(){
   const b=openModal();b.append(el('div','tag','小店長登記'),el('h2',null,'你的名字是？'),el('p','hint','衣服、魚餅乾、成績都存在這個名字下面，每天接著玩。'));
   const list=el('div','voice'),inp=el('input','type'),ok=el('button','btn main','走進旅館');inp.id='pname';inp.maxLength=12;inp.placeholder='輸入名字';inp.setAttribute('aria-label','名字');
   const go=n=>{n=n.trim().slice(0,12);if(!n)return;closeModal();useProfile(n)};ok.onclick=()=>go(inp.value);inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go(inp.value)};
   const show_=names=>{list.innerHTML='';names.forEach(n=>{const x=el('button','btn',n);x.onclick=()=>go(n);list.append(x)})};
-  show_(store.get('cathotel-names')||[]);b.append(list,inp,ok);
-  await cloudReady;try{const c=await cloudRead('cathotel-index');if(c){const all=[...new Set([...(store.get('cathotel-names')||[]),...c.names])];store.set('cathotel-names',all);show_(all)}}catch(e){}
+  show_(store.get('evac-names')||[]);b.append(list,inp,ok);
+  await cloudReady;try{const c=await cloudRead('evac-index');if(c){const all=[...new Set([...(store.get('evac-names')||[]),...c.names])];store.set('evac-names',all);show_(all)}}catch(e){}
 }
 /* 連續出勤：有成功撤離的天數；每滿 7 天得 1 金幣 */
 function streak(){let n=0;const d=new Date();for(let i=0;;i++){const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(S.days[k]?.win>0)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
@@ -1330,17 +1337,20 @@ hudCv=$('#hud2');hx=hudCv.getContext('2d');bindStage();
 try{G3=initGL($('#cv'))}catch(e){console.error(e)}
 initGear();$('#mock').onclick=mockExam;$('#toArmory').onclick=armory;$('#back2').onclick=base;$('#fire').onclick=()=>{fire();$('#fire').blur()};
 base();thumbnails();requestAnimationFrame(loop);
-$('#switch').onclick=chooseProfile;$('#pause').onclick=pause;$('#resumeGo').onclick=()=>{settleStale();resume()};
-{const n=store.get('cathotel-current');if(n)useProfile(n);else chooseProfile()}
+$('#switch').onclick=chooseProfile;$('#skin').onclick=chooseSkin;$('#pause').onclick=pause;$('#resumeGo').onclick=()=>{settleStale();resume()};
+/* 可愛版剛上線時曾分開存檔，搬進共用紀錄；同名以原紀錄為準 */
+for(const n of store.get('cathotel-names')||[]){const old=store.get('cathotel-english-v1:'+n),names=store.get('evac-names')||[];
+  if(old&&!store.get(KEY+':'+n)&&!names.includes(n)){store.set(KEY+':'+n,{...old,skin:'cat'});store.set('evac-names',[...names,n])}}
+{const n=store.get('evac-current');if(n)useProfile(n);else chooseProfile()}
 /* 備份與還原（放在戰績頁） */
 (()=>{const box=el('div','voice'),out=el('button','btn','下載備份'),inp=el('input'),pick=el('button','btn','從備份還原');inp.type='file';inp.accept='.json,application/json';inp.hidden=true;
 const note=el('p','hint','紀錄只存在這台裝置的瀏覽器。建議每週下載一次備份；換裝置或清除瀏覽資料後可以還原。');
-out.onclick=()=>{if(!S.name)return;save();const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'cathotel',data:S})],{type:'application/json'}));a.download='cathotel-backup-'+today()+'.json';document.body.append(a);a.click();a.remove()};
+out.onclick=()=>{if(!S.name)return;save();const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'evac',data:S})],{type:'application/json'}));a.download='evac-backup-'+today()+'.json';document.body.append(a);a.click();a.remove()};
 pick.onclick=()=>inp.click();
-inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.game!=='cathotel'||typeof d.data?.name!=='string'||!d.data.days)throw 0;
-  const n=d.data.name,names=store.get('cathotel-names')||[];const b=openModal();b.append(el('h2',null,'還原「'+n+'」的紀錄？'),el('p',null,'這台裝置上同名的紀錄會被備份內容取代。'));
+inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!['evac','cathotel'].includes(d.game)||typeof d.data?.name!=='string'||!d.data.days)throw 0;
+  const n=d.data.name,names=store.get('evac-names')||[];const b=openModal();b.append(el('h2',null,'還原「'+n+'」的紀錄？'),el('p',null,'這台裝置上同名的紀錄會被備份內容取代。'));
   const row=el('div','voice'),yes=el('button','btn main','還原'),no=el('button','btn','取消');row.append(yes,no);b.append(row);no.onclick=closeModal;
-  yes.onclick=()=>{closeModal();store.set(KEY+':'+n,d.data);if(!names.includes(n))store.set('cathotel-names',[...names,n]);useProfile(n);toast('已還原')}
+  yes.onclick=()=>{closeModal();store.set(KEY+':'+n,d.data);if(!names.includes(n))store.set('evac-names',[...names,n]);useProfile(n);toast('已還原')}
  }catch(e){notice('無法還原','這不是這個遊戲的備份檔。')}};
 box.append(out,pick,inp);$('#report').append(note,box)})();
 </script>
