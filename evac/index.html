@@ -602,12 +602,12 @@ function radio(en,zh){const r=$('#radio');r.innerHTML='';r.append(el('b',null,'�
 function briefing(g){
   const s=STORY[g],b=openModal();b.append(el('div','tag','任務簡報'),el('h2',null,s.ch));
   s.lines.forEach(t=>b.append(el('p',null,t)));
-  const hear=el('button','btn say','🔊 聽指揮官（聽完要跟著念）');b.append(hear);
+  const hear=el('button','btn say','🔊 聽指揮官');b.append(hear);
   b.append(el('p','hint','目前戰備：'+['w','a','b','o'].map(k=>gearOf(k).n).join('、')));
   const row=el('div','voice'),go=el('button','btn main','出擊'),arm=el('button','btn','更換裝備'),no=el('button','btn','返回');
   go.onclick=()=>{closeModal();startRun(g)};arm.onclick=()=>{closeModal();armory()};no.onclick=closeModal;row.append(go,arm,no);b.append(row);
-  go.disabled=true;go.textContent='先完成指揮官跟讀';
-  hear.onclick=()=>{hear.remove();const host=el('div');host.append(el('p','hint',s.radio[1]));b.insertBefore(host,row);shadow(host,s.radio[0]).then(()=>{go.disabled=false;go.textContent='出擊'})};
+  go.disabled=true;go.textContent='先聽指揮官';
+  let heard=false;hear.onclick=()=>{if(!heard){heard=true;const host=el('div');host.append(el('p','q',s.radio[0]),el('p','hint',s.radio[1]));b.insertBefore(host,row);hear.textContent='🔊 再聽一次';playThen(s.radio[0],()=>{go.disabled=false;go.textContent='出擊'})}else speak(s.radio[0],.8)};
 }
 function armory(){
   show('armory');$('#money2').textContent=S.money;$('#wins').textContent=totalWins();
@@ -1042,8 +1042,9 @@ function rebuild(host,target,alt=[]){
     box.scrollIntoView({block:'nearest'});
   });
 }
-/* 指揮官無線電：跟讀完才能繼續行動 */
-function say(en,zh){return new Promise(res=>{const b=openModal();b.append(el('div','tag','📻 指揮官'),el('p','hint',zh));shadow(b,en).then(()=>{closeModal();res()})})}
+/* 指揮官無線電：聽完按按鈕繼續，不用跟讀 */
+function say(en,zh){return new Promise(res=>{const b=openModal();const row=el('div','voice'),again=el('button','btn say','🔊 再聽一次'),go=el('button','btn main','收到');
+  again.onclick=()=>speak(en,.8);go.onclick=()=>{closeModal();res()};row.append(go,again);b.append(el('div','tag','📻 指揮官'),el('p','q',en),el('p','hint',zh),row);speak(en,.8)})}
 /* 答錯後重打：正解收起來，打錯會再亮 4 秒 */
 function retype(host,target,alt=[]){
   return new Promise(res=>{
