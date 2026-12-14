@@ -894,8 +894,8 @@ async function interact(x,y){
   else if(c==='r'){const a=await askAt(key,()=>({q:pick(R.g,'ls')}),'截獲無線電');if(run!==R)return;if(a.ok)gain('加密晶片',400,a.mastered);else hurt(10);if(run===R)clear()}
   else if(c==='i'){const s=R.q[key]||(R.q[key]={q:pick(R.g,'rd'),res:[]});if(s.failed){s.res.push([false,false]);s.failed=false}while(s.res.length<2){const k=s.res.length;R.cur=s;snapshot();const a=await ask({...s.q,sub:k},'情報文件 '+(k+1)+'/2');if(run!==R)return;s.res.push([a.ok,a.mastered]);s.failed=false}const n=s.res.filter(r=>r[0]).length,m=s.res.every(r=>r[1]);delete R.q[key];if(n)gain('情報檔案',350*n,m);clear()}
   else if(c==='S'){
-    /* 累積答對 3 題就開，不用連續；答錯換下一題，進度保留 */
-    while((R.safeN||0)<3){const a=await askAt(key+':s',()=>({q:pick(R.g,'tr')}),'保險箱　已答對 '+(R.safeN||0)+'/3');if(run!==R)return;if(a.ok){R.safeN=(R.safeN||0)+1;snapshot()}}
+    /* 完成 3 題就開：第一次答對，或答錯後排對，都算數 */
+    while((R.safeN||0)<3){const a=await askAt(key+':s',()=>({q:pick(R.g,'tr')}),'保險箱　已完成 '+(R.safeN||0)+'/3');if(run!==R)return;R.safeN=(R.safeN||0)+1;snapshot()}
     clear();R.safe=true;gain('黃金核心',2000,false);spawnBoss();hud();snapshot();await say('Watch out! A big enemy is coming.','小心！大型敵人接近中。');if(run!==R)return}
   else if(c==='E'){
     if(!cleared()){toast('撤離前要清完地圖：剩餘目標 '+remaining()+'、敵人 '+R.foes.length);return}
