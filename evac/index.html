@@ -80,13 +80,13 @@ body:has(#game:not([hidden])) #toast{bottom:calc(120px + env(safe-area-inset-bot
 <button class="zone" data-g="2"><img alt="紅岩水壩實景"><span>紅岩水壩</span><small></small></button>
 <button class="zone" data-g="3"><img alt="極光發射站實景"><span>極光發射站</span><small></small></button>
 </div>
-<p><b>任務：</b>清完地圖上全部目標、無人機與首領，再到撤離點通過 5 題驗收（至少對 4 題），才算當天成功。每答對一題回復 5 點生命。一週 5 天成功可得金幣與隱藏裝備。<br><span class="hint">電腦用 WASD 或方向鍵移動，也可用滑鼠點目的地；平板用手指按住拖曳就是搖桿，輕點可自動前往。靠上物件就會互動。紅圈是無人機偵測範圍。</span></p>
+<p><b>任務：</b>清完地圖上全部目標、無人機與首領，再到撤離點通過 5 題驗收（至少對 4 題），才算當天成功。答錯不扣血、不會陣亡。一週 5 天成功可得金幣與隱藏裝備。<br><span class="hint">電腦用 WASD 或方向鍵移動，也可用滑鼠點目的地；平板用手指按住拖曳就是搖桿，輕點可自動前往。靠上物件就會互動。紅圈是無人機偵測範圍。</span></p>
 <button class="btn main" id="toArmory">軍械庫：武器與服裝</button> <button class="btn" id="mock">模擬考 20 題</button> <button class="btn" id="toReport">段考範圍與戰績（家長）</button>
 </section>
 <section id="game" hidden>
 <div id="stage"><canvas id="cv"></canvas><canvas id="hud2"></canvas>
 <div id="radio" role="status"></div><div id="lootcard"></div><button id="fire" aria-label="開火">開火<small>空白鍵</small></button>
-<div class="hud"><div>生命 <b id="hpn">100</b><div class="meter"><i id="hp"></i></div></div><span>物資 <b id="loot">0</b></span><span id="goal"></span><button class="btn" id="pause">暫停離開</button><button class="btn" id="quit" style="margin-left:0">撤退</button></div></div>
+<div class="hud"><div hidden>生命 <b id="hpn">100</b><div class="meter"><i id="hp"></i></div></div><span>物資 <b id="loot">0</b></span><span id="goal"></span><button class="btn" id="pause">暫停離開</button><button class="btn" id="quit" style="margin-left:0">撤退</button></div></div>
 </section>
 <section id="armory" hidden>
 <h1>軍械庫</h1><div class="stats"><span>軍資 <b id="money2">0</b></span><span>累積撤離 <b id="wins">0</b> 次</span></div>
@@ -560,9 +560,9 @@ w:{title:'武器',list:[
  {id:'thunder',n:'雷霆脈衝槍（隱藏）',p:0,hidden:true,d:'射程 6・擊毀獎勵 ×2.2',range:6,bonus:2.2}]},
 a:{title:'護甲頭盔',list:[
  {id:'none',n:'作戰帽',p:0,d:'沒有防護',cut:0},
- {id:'light',n:'三級防彈套裝',p:4000,d:'受到傷害 -20%',cut:.2},
- {id:'heavy',n:'六級重裝甲',p:12000,win:4,d:'受到傷害 -35%',cut:.35},
- {id:'exo',n:'外骨骼裝甲（隱藏）',p:0,hidden:true,d:'受到傷害 -40%',cut:.4}]},
+ {id:'light',n:'三級防彈套裝',p:4000,d:'外觀升級',cut:.2},
+ {id:'heavy',n:'六級重裝甲',p:12000,win:4,d:'外觀升級・重型護甲',cut:.35},
+ {id:'exo',n:'外骨骼裝甲（隱藏）',p:0,hidden:true,d:'外觀升級・發光支架',cut:.4}]},
 b:{title:'背包（安全箱）',list:[
  {id:'small',n:'輕便背包',p:0,d:'失敗時保住 2 件物資',slots:2},
  {id:'mid',n:'戰術背包',p:5000,d:'失敗時保住 3 件物資',slots:3},
@@ -876,13 +876,13 @@ async function askAt(key,make,label){const R=run,s=R.q[key]||(R.q[key]=make());
   /* 上次已答錯才關掉網頁：直接算錯，不能拿同一題重答 */
   if(s.failed){delete R.q[key];snapshot();return{ok:false,mastered:false}}
   R.cur=s;snapshot();
-  const a=await ask(s.q,typeof label==='function'?label(s):label,{...s.opt,noHint:key.startsWith('ex')});delete R.q[key];if(run===R&&a.ok)heal();return a}
-function heal(){if(run.hp>=100)return;run.hp=Math.min(100,run.hp+5);burst(P.px,.7,P.py,[.3,1,.5],14);hud()}
+  const a=await ask(s.q,typeof label==='function'?label(s):label,{...s.opt,noHint:key.startsWith('ex')});delete R.q[key];return a}
 const value=()=>run.loot.reduce((a,b)=>a+b.v,0);
 function gain(kind,base,mastered,rare){const r=mastered?RARE[0]:rare||rollRare(),i=RARE.indexOf(r),name=(ITEMS[kind]||[])[i]||kind,v=Math.round(base*run.M.mult*r[2]*(mastered?.15:1));run.loot.push({name,v});lootCard(name+(mastered?'（熟題）':''),v,r);beep(900+i*160,.14,'triangle');if(i>=4)setTimeout(()=>beep(1800,.35,'triangle'),140)}
 function penalty(){if(!run)return;run.loot.forEach(l=>l.v=Math.round(l.v*.8));hud()}
-function hurt(n){run.hp-=Math.round(n*(1-gearOf('a').cut));hud();const s=$('#stage');s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit');if(run.hp<=0)endRun(false,'生命值歸零')}
-function hud(){if(!run)return;$('#hp').style.width=Math.max(0,run.hp)+'%';$('#hpn').textContent=Math.max(0,run.hp);$('#loot').textContent=value();
+/* 答錯只閃紅提示，不扣生命、不會陣亡 */
+function hurt(){const s=$('#stage');s.classList.remove('hit');void s.offsetWidth;s.classList.add('hit')}
+function hud(){if(!run)return;$('#loot').textContent=value();
   $('#goal').textContent='剩餘目標 '+remaining()+'　敵人 '+run.foes.length}
 
 async function interact(x,y){
@@ -892,7 +892,7 @@ async function interact(x,y){
   if(c==='c'){const a=await askAt(key,()=>{const r=Math.random();return{q:pick(R.g,r<.6?'vocab':r<.8?'ph':'co'),opt:{spell:Math.random()<.7}}},'彈藥箱');if(run!==R)return;if(a.ok)gain('彈藥',300,a.mastered);else{toast('箱子自毀了');hurt(10)}if(run===R)clear()}
   else if(c==='D'){const a=await askAt(key,()=>({q:pick(R.g,'gr')}),'密碼門');if(run!==R)return;if(a.ok){clear();gain('門禁卡',250,a.mastered)}else{hurt(15);toast('密碼錯誤，再撞一次門會換新題')}}
   else if(c==='r'){const a=await askAt(key,()=>({q:pick(R.g,'ls')}),'截獲無線電');if(run!==R)return;if(a.ok)gain('加密晶片',400,a.mastered);else hurt(10);if(run===R)clear()}
-  else if(c==='i'){const s=R.q[key]||(R.q[key]={q:pick(R.g,'rd'),res:[]});if(s.failed){s.res.push([false,false]);s.failed=false}while(s.res.length<2){const k=s.res.length;R.cur=s;snapshot();const a=await ask({...s.q,sub:k},'情報文件 '+(k+1)+'/2');if(run!==R)return;if(a.ok)heal();s.res.push([a.ok,a.mastered]);s.failed=false}const n=s.res.filter(r=>r[0]).length,m=s.res.every(r=>r[1]);delete R.q[key];if(n)gain('情報檔案',350*n,m);clear()}
+  else if(c==='i'){const s=R.q[key]||(R.q[key]={q:pick(R.g,'rd'),res:[]});if(s.failed){s.res.push([false,false]);s.failed=false}while(s.res.length<2){const k=s.res.length;R.cur=s;snapshot();const a=await ask({...s.q,sub:k},'情報文件 '+(k+1)+'/2');if(run!==R)return;s.res.push([a.ok,a.mastered]);s.failed=false}const n=s.res.filter(r=>r[0]).length,m=s.res.every(r=>r[1]);delete R.q[key];if(n)gain('情報檔案',350*n,m);clear()}
   else if(c==='S'){for(let k=0;k<2;k++){const a=await askAt(key+':'+k,()=>{const q=pick(R.g,'tr');return{q,opt:k===1?(S.items[q.id]?.s>0?{full:true}:{cloze:true}):{}}},'保險箱 第 '+(k+1)+' 道鎖');if(run!==R)return;if(!a.ok){hurt(10);toast('上鎖了，再靠近一次重新破解');return}}
     clear();R.safe=true;gain('黃金核心',2000,false);spawnBoss();hud();snapshot();await say('Watch out! A big enemy is coming.','小心！大型敵人接近中。');if(run!==R)return}
   else if(c==='E'){
