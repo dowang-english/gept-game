@@ -171,7 +171,7 @@ body{background:radial-gradient(1200px 500px at 50% -120px,#16302a 0,transparent
 <h2>段考範圍</h2><p class="hint">勾選這次段考的課次，約七成題目會從勾選範圍出。考完請取消勾選，恢復七八年級 80%、九年級 20%。</p><div id="focus"></div>
 <h2>模擬考成績</h2><pre id="mocks"></pre>
 <h2>答題正確率</h2><div id="stats"></div>
-<h2>錯題類型雷達圖</h2><canvas id="radar" width="520" height="440" aria-label="各題型錯誤率雷達圖"></canvas><p class="hint" id="radarNote"></p><h2>點數商店</h2><p class="hint" id="shopNote"></p><div id="shop"></div>
+<h2>錯題類型雷達圖</h2><canvas id="radar" width="520" height="440" aria-label="各題型錯誤率雷達圖"></canvas><p class="hint" id="radarNote"></p>
 <h2>待清除錯題</h2><ul id="wrong"></ul>
 <h2>最近出勤</h2><pre id="days"></pre>
 <button class="btn main" id="back">回指揮中心</button>
@@ -1409,9 +1409,9 @@ box.append(out,pick,inp);$('#report').append(note,box)})();
    敵人只造成視覺干擾；沒有倒數失敗、不扣生命、不陣亡。 */
 
 /* 玩家能力（第五階段）：存在 S.pstats，舊存檔沒有時用預設值 */
-const PS=()=>S.pstats||(S.pstats={search:1,repair:1,radar:1,hint:0,pts:0});
+const PS=()=>S.pstats||(S.pstats={search:1,repair:1,radar:1,hint:0});
 function addStat(k,v){const s=PS();s[k]=Math.round((s[k]+v)*100)/100;save();const e=$('#pstat');e.classList.remove('up');void e.offsetWidth;e.classList.add('up');hudStat()}
-function hudStat(){const s=PS();$('#pstat').textContent='搜尋 '+s.search.toFixed(2)+'・修理 '+s.repair.toFixed(2)+'・雷達 '+Math.round(s.radar*100)+'%・提示 '+s.hint+'・點數 '+s.pts}
+function hudStat(){const s=PS();$('#pstat').textContent='搜尋 '+s.search.toFixed(2)+'・修理 '+s.repair.toFixed(2)+'・雷達 '+Math.round(s.radar*100)+'%・提示 '+s.hint}
 
 /* 巡邏區域（第四階段）：以敵人巡邏起點為圓心 */
 class Zone{constructor(f){this.cx=f.ox;this.cy=f.py;this.r=(run&&run.g===3)?4.6:3.6}contains(x,y){return Math.hypot(x-this.cx,y-this.cy)<=this.r}}
@@ -1446,7 +1446,7 @@ class Enemy{
     ls:{cat:'ls',name:'聽力巡邏機',fx:'static',fxName:'雷達失靈',sec:7}};
   static of(f){if(!f.kind)f.kind=['vocab','gr','ls'][(f.id||0)%3];return Enemy.TYPES[f.kind]}
   /* 遭遇：開始干擾（只有視覺與雷達，題目期間計時暫停） */
-  static engage(f){const T=Enemy.of(f);let sec=T.sec/Math.max(1,PS().repair)*(run.g===3?1.6:1)*(owned('goggles')?.75:1);if(run.jamHalf){sec/=2;run.jamHalf=false}
+  static engage(f){const T=Enemy.of(f);let sec=T.sec/Math.max(1,PS().repair)*(run.g===3?1.6:1);if(run.jamHalf){sec/=2;run.jamHalf=false}
     run.jam={type:T.fx,t:sec,f};beep(300,.15,'sawtooth')}
   static fail(f){const me=[P.px,.6,P.py],it=[f.px,.82,f.py];tracer(it,me,[1,.25,.2]);f.stun=4;hurt(30);gunfire()}
   /* 擊毀獎勵 */
@@ -1468,7 +1468,7 @@ function shootEnemy(f,a,first){
   tracer(me,it,[1,.9,.4]);burst(...it,[1,.55,.15],40);gunfire();
   R.foes=R.foes.filter(z=>z!==f);if(R.jam?.f===f)R.jam=null;
   gain('機器人零件',Math.round(200*W.bonus*(first?1.3:1)),a.mastered);radio('Nice shot!','打得好！');
-  Enemy.reward(f);const gp=awardPts({vocab:3,gr:5,ls:7}[f.kind]||3);setTimeout(()=>{if(run===R)toast(gp?'點數 +'+gp+'（今日 '+PS().earned+'/'+DAYCAP+'）':'今天的點數已達上限 '+DAYCAP)},1400);cool=performance.now()+3000;
+  Enemy.reward(f);cool=performance.now()+3000;
 }
 async function fight(f,first){
   if(f.boss)return bossFight(f);
@@ -1506,8 +1506,8 @@ addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&run&&!modalOpen)st
 /* 掉落物上場、存檔、續玩 */
 const _startRun=startRun;
 startRun=function(g){_startRun(g);if(run&&!run.drops){run.drops=Item.generate(run.grid);snapshot();
-  if(run.g===3)toast('極光發射站：敵情最強，點數 ×2');
-  if(owned('beacon')){let best=null,bd=1e9;run.grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='c'){const d=Math.hypot(x-P.px,y-P.py);if(d<bd){bd=d;best=[x,y]}}}));if(best)marker={x:best[0],y:best[1],t:3}}}};
+  if(run.g===3)toast('極光發射站：敵情最強，軍資倍率最高');
+}};
 const _snapshot=snapshot;
 snapshot=function(){_snapshot();if(run&&S.inRun&&run.drops){S.inRun.drops=run.drops;save()}};
 const _resume=resume;
@@ -1555,26 +1555,8 @@ function drawRadar(){
   const seen=rows.filter(r=>r.n>=5).sort((a,b)=>b.r-a.r)[0];
   $('#radarNote').textContent=seen&&seen.w?'目前最需要加強：'+CAT[seen.k]+'（錯誤率 '+Math.round(seen.r*100)+'%，共錯 '+seen.w+' 題）。圖越往外代表錯得越多；累積作答至少 5 題的題型才會列入判斷。':'作答題數還不夠，多玩幾場之後這裡會看出弱點。';
 }
-const _report=$('#toReport').onclick;$('#toReport').onclick=function(){_report.apply(this,arguments);drawRadar();renderShop()};
+const _report=$('#toReport').onclick;$('#toReport').onclick=function(){_report.apply(this,arguments);drawRadar()};
 
-
-/* 點數與商店：第三關點數最多（×2）、每日上限、三件解鎖道具（只影響遊戲內的干擾與提示，不碰答題規則） */
-const MAPPTS={1:1,2:1.5,3:2},DAYCAP=120,
- SHOP={
-  notebook:{n:'筆記本背帶',r:'Common 普通',cost:40,d:'每擊毀一台巡邏機，額外 +1 點。',lore:'好的筆記，是明天的答案。'},
-  goggles:{n:'清視偵察護目鏡',r:'Rare 稀有',cost:90,d:'敵人干擾時間縮短 25%。',lore:'停下來多看一眼，世界就清楚了。'},
-  beacon:{n:'信標背包',r:'Epic 史詩',cost:160,d:'每次出擊開始時，標出最近的彈藥箱位置 3 秒。',lore:'訊號再弱，隊友的聲音也聽得見。'}};
-const twDay=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10),owned=k=>(PS().owned||[]).includes(k);
-function awardPts(base){const s=PS(),d=twDay();if(s.day!==d){s.day=d;s.earned=0}
-  const n=Math.max(0,Math.min(Math.round(base*(MAPPTS[run.g]||1))+(owned('notebook')?1:0),DAYCAP-(s.earned||0)));
-  if(n){s.earned=(s.earned||0)+n;addStat('pts',n)}return n}
-function renderShop(){const s=PS(),box=$('#shop');box.textContent='';
-  $('#shopNote').textContent='目前點數 '+s.pts+'　今天已賺 '+(s.day===twDay()?s.earned||0:0)+' / '+DAYCAP+'。擊毀巡邏機可得點數：舊港訓練場 ×1、紅岩水壩 ×1.5、極光發射站 ×2（敵人也最強、題目最難）。';
-  for(const[k,it]of Object.entries(SHOP)){const own=owned(k),row=el('div','item'+(own?' on':''));
-    row.append(el('b','',it.n+'　['+it.r+']'),el('p','',it.d+'　「'+it.lore+'」'));
-    const b=el('button','btn',own?'已擁有':'兌換 '+it.cost+' 點');b.disabled=own||s.pts<it.cost;
-    b.onclick=()=>{const q=PS();if(owned(k)||q.pts<it.cost)return;q.pts=Math.round((q.pts-it.cost)*100)/100;(q.owned||(q.owned=[])).push(k);save();toast('已兌換：'+it.n);renderShop();hudStat()};
-    row.append(b);box.append(row)}}
 
 /* 題庫擴充模板（第六階段）
    怎麼擴充：在 QBANK_EXT 對應類型的陣列裡加一筆物件，格式照下面的範例。
