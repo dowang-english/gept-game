@@ -68,6 +68,80 @@ body:has(#game:not([hidden])) #toast{bottom:calc(120px + env(safe-area-inset-bot
 .shadow{border:1px solid var(--line);background:var(--bg);padding:12px;margin-block:10px}.shadow>b{color:var(--accent)}.shadow .type{flex-basis:100%}.shadow p{margin:8px 0}
 #card.dictating .qbody,#card.dictating .why,#card.dictating .ans{display:none}
 #resume{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--accent);background:var(--panel);padding:10px 14px;margin-top:10px}#resume .btn{margin-left:auto}
+/* ===== 美術第一階段：戰術 UI（只改外觀） ===== */
+:root{--bg:#0a0f0d;--panel:#141c19;--line:#2f4a40;--fg:#eef4ec;--good:#5fe38a;--bad:#ff5a52;--info:#4bc8ff;--warn:#ffb020;
+ --cut:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+body{background:radial-gradient(1200px 500px at 50% -120px,#16302a 0,transparent 70%),repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 32px),var(--bg)}
+#base>h1{border-left:5px solid var(--accent);padding-left:12px;line-height:1.25;text-shadow:0 0 18px #c8f25a40}
+#base>h1::after{content:"EVAC // TACTICAL ENGLISH";display:block;font:600 12px var(--disp);letter-spacing:.3em;color:var(--info)}
+#base>.stats{gap:8px}#base>.stats>span{background:#141c19cc;border:1px solid var(--line);padding:3px 10px}
+.meter{height:6px;background:#1d2b26}.meter i{background:linear-gradient(90deg,#7fbf3a,var(--accent));box-shadow:0 0 8px #c8f25a88}
+.btn{min-height:48px;clip-path:var(--cut);box-shadow:inset 3px 0 0 var(--accent);background:linear-gradient(180deg,#1c2823,#121a17);transition:transform .14s cubic-bezier(.2,.8,.2,1),border-color .12s ease-out,filter .12s ease-out}
+.btn.main{background:linear-gradient(180deg,#d8ff70,#b4e043);box-shadow:inset 3px 0 0 #4d6a12}
+.btn:not(:disabled):hover{transform:translateY(-2px);border-color:var(--accent);filter:brightness(1.12)}
+.btn:not(:disabled):active{transform:scale(.96);transition-duration:.08s}
+.btn:disabled{box-shadow:inset 3px 0 0 var(--line)}
+#switch,#skin{min-height:28px}
+.btn:focus-visible,.zone:focus-visible,.tile:focus-visible{outline:3px solid var(--info);outline-offset:-6px}
+/* 地圖卡 */
+.zone{position:relative;clip-path:var(--cut);transition:transform .12s ease-out,border-color .12s ease-out,filter .12s}
+.zone img{border-bottom:2px solid var(--line);filter:contrast(1.15) saturate(1.1)}
+.zone::after{content:"▶ 可出擊";position:absolute;left:0;top:10px;font:700 13px "Noto Sans TC",sans-serif;background:var(--accent);color:#14190f;padding:2px 12px 2px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.zone.locked::after{content:"🔒 未解鎖";background:#3a4742;color:var(--fg)}
+.zone:hover{transform:translateY(-2px);filter:brightness(1.12)}.zone:active{transform:scale(.98)}
+.item,#focus label{clip-path:var(--cut)}.item.on{box-shadow:inset 3px 0 0 var(--accent)}
+#resume{box-shadow:inset 3px 0 0 var(--accent)}
+/* 題目面板：四角 L 形角標 */
+#modal{background:#030706e0}
+#card{--c:linear-gradient(var(--accent),var(--accent));border-color:var(--line);box-shadow:0 18px 60px #000b;padding:22px;
+ background:var(--c) 0 0/20px 2px,var(--c) 0 0/2px 20px,var(--c) 100% 0/20px 2px,var(--c) 100% 0/2px 20px,var(--c) 0 100%/20px 2px,var(--c) 0 100%/2px 20px,var(--c) 100% 100%/20px 2px,var(--c) 100% 100%/2px 20px,var(--panel);background-repeat:no-repeat}
+#modal:not([hidden]) #card{animation:panel .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes panel{from{opacity:0;transform:translateY(12px)}}
+.tag{display:inline-block;background:#c8f25a1a;border-left:3px solid var(--accent);padding:2px 10px}
+.q{font:700 22px/1.55 "Noto Sans TC",system-ui,sans-serif;margin:14px 0}
+.hint{font-size:16px}
+.opts{gap:10px}.opt.good{background:#163a24;border-color:var(--good);box-shadow:inset 5px 0 0 var(--good)}.opt.bad{background:#3d1a18;border-color:var(--bad);box-shadow:inset 5px 0 0 var(--bad)}
+.opt.good::after{content:"  ✔"}.opt.bad::after{content:"  ✖"}.opt:disabled.good,.opt:disabled.bad{opacity:1}
+.tile{clip-path:var(--cut);min-height:46px;transition:transform .12s}.tile:not(:disabled):active{transform:scale(.94)}
+.type:focus{outline-color:var(--info)}
+.passage{border-left:3px solid var(--info)}
+/* 回饋：結果、正解、解析 */
+.fb>p.good,.fb>p.bad{font:700 19px "Noto Sans TC",sans-serif;padding:6px 12px;border-left:5px solid;background:#5fe38a14}
+.fb>p.bad{background:#ff5a5218}.fb>p.good::before{content:"✔ "}.fb>p.bad::before{content:"✖ "}
+.fb>p.ans{border-left:5px solid var(--good);padding:4px 12px}
+.fb>p.why{color:#cfe9f7;border-left:5px solid var(--info);background:#4bc8ff14;padding:8px 12px}
+#card:has(.fb>p.good){border-color:var(--good);animation:okflash .3s}
+#modal:not([hidden]) #card:has(.fb>p.bad){border-color:var(--bad);animation:shake .24s 2}
+#modal:not([hidden]) #card:has(.fb>p.good){animation:okflash .3s}
+@keyframes okflash{40%{box-shadow:0 0 0 4px #5fe38a88}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* 戰場 HUD */
+#stage{border-color:var(--line)}
+.hud>span,.hud>div{background:#07100be6;border:1px solid var(--line);border-left:3px solid var(--accent);padding:5px 12px;clip-path:var(--cut)}
+#loot{color:var(--accent);font-size:1.15em}
+#goal{border-left-color:var(--info)!important}#goal::before{content:"◎ 任務　";color:var(--info)}
+.hud .btn{min-height:40px;border:1px solid var(--line)}
+#radio{border-color:#4bc8ff99;border-left:4px solid var(--info);clip-path:var(--cut)}
+#toast,#lootcard{clip-path:var(--cut)}
+#fire{background:radial-gradient(circle,#e0492c 0 55%,#8e2414 70%,#07100b 72% 78%,#ff8a5c 80%);box-shadow:0 0 18px #ff5a3266}
+/* 進場：部署中（不擋操作） */
+#stage::before{content:"部署中…";position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:200px;padding:10px 0 16px;text-align:center;font:700 16px var(--disp);color:var(--accent);pointer-events:none;
+ background:linear-gradient(var(--accent),var(--accent)) left bottom/0 4px no-repeat,#07100bee;border:1px solid var(--line);animation:deploy .9s linear forwards}
+@keyframes deploy{80%{opacity:1;background-size:100% 4px}100%{opacity:0;visibility:hidden;background-size:100% 4px}}
+/* ===== 第二～六階段：敵人干擾、槍械 HUD、撿取、雷達圖 ===== */
+#jam{position:absolute;z-index:3;left:50%;top:92px;transform:translateX(-50%);padding:5px 16px;background:#2a0f0de6;border:1px solid var(--bad);border-left:4px solid var(--bad);clip-path:var(--cut);font:700 15px var(--disp);color:#ffd5d1;animation:warn .8s ease-in-out infinite;pointer-events:none;white-space:nowrap}
+@keyframes warn{50%{box-shadow:0 0 22px #ff5a5299;background:#4a1612e6}}
+#stage.jam-blur #hud2{filter:blur(2.5px)}#stage.jam-static #hud2{opacity:.55}
+#stage.jam-pursuit::after,#stage.jam-blur::after,#stage.jam-static::after{box-shadow:inset 0 0 70px 8px #ff2a1f66}
+#gun{position:absolute;z-index:3;right:14px;bottom:106px;width:112px;padding:4px 8px;background:#07100be6;border:1px solid var(--line);border-left:3px solid var(--accent);clip-path:var(--cut);font:700 12px var(--disp);text-align:right;pointer-events:none}
+#gun .meter{height:5px;margin-top:4px}#gunCd{width:0%;background:#ff8a5c;box-shadow:none}
+#fire.ready{border-color:var(--accent);animation:ready 1.1s ease-in-out infinite}@keyframes ready{50%{box-shadow:0 0 26px #c8f25acc}}
+#fire.cd{filter:grayscale(1) brightness(.6)}
+#pick{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);min-width:150px;overflow:hidden;animation:ready 1.1s ease-in-out infinite}
+#pick i{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--info)}
+#pstat{font-size:13px;color:var(--info)}#pstat.up{animation:up .8s}@keyframes up{30%{color:#fff;text-shadow:0 0 12px var(--accent)}}
+#radar{display:block;width:100%;max-width:520px;height:auto;background:var(--panel);border:1px solid var(--line);margin-block:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}#lootcard.on{animation-duration:2.8s!important}}
 </style>
 <main>
 <section id="base">
@@ -85,8 +159,8 @@ body:has(#game:not([hidden])) #toast{bottom:calc(120px + env(safe-area-inset-bot
 </section>
 <section id="game" hidden>
 <div id="stage"><canvas id="cv"></canvas><canvas id="hud2"></canvas>
-<div id="radio" role="status"></div><div id="lootcard"></div><button id="fire" aria-label="開火">開火<small>空白鍵</small></button>
-<div class="hud"><div hidden>生命 <b id="hpn">100</b><div class="meter"><i id="hp"></i></div></div><span>物資 <b id="loot">0</b></span><span id="goal"></span><button class="btn" id="pause">暫停離開</button><button class="btn" id="quit" style="margin-left:0">撤退</button></div></div>
+<div id="radio" role="status"></div><div id="lootcard"></div><div id="jam" role="status" hidden></div><div id="gun"><b id="gunName"></b><div class="meter"><i id="gunCd"></i></div></div><button id="pick" hidden>撿取 [E]<i></i></button><button id="fire" aria-label="開火">開火<small>空白鍵</small></button>
+<div class="hud"><div hidden>生命 <b id="hpn">100</b><div class="meter"><i id="hp"></i></div></div><span>物資 <b id="loot">0</b></span><span id="goal"></span><span id="pstat"></span><button class="btn" id="pause">暫停離開</button><button class="btn" id="quit" style="margin-left:0">撤退</button></div></div>
 </section>
 <section id="armory" hidden>
 <h1>軍械庫</h1><div class="stats"><span>軍資 <b id="money2">0</b></span><span>累積撤離 <b id="wins">0</b> 次</span></div>
@@ -97,6 +171,7 @@ body:has(#game:not([hidden])) #toast{bottom:calc(120px + env(safe-area-inset-bot
 <h2>段考範圍</h2><p class="hint">勾選這次段考的課次，約七成題目會從勾選範圍出。考完請取消勾選，恢復七八年級 80%、九年級 20%。</p><div id="focus"></div>
 <h2>模擬考成績</h2><pre id="mocks"></pre>
 <h2>答題正確率</h2><div id="stats"></div>
+<h2>錯題類型雷達圖</h2><canvas id="radar" width="520" height="440" aria-label="各題型錯誤率雷達圖"></canvas><p class="hint" id="radarNote"></p><h2>點數商店</h2><p class="hint" id="shopNote"></p><div id="shop"></div>
 <h2>待清除錯題</h2><ul id="wrong"></ul>
 <h2>最近出勤</h2><pre id="days"></pre>
 <button class="btn main" id="back">回指揮中心</button>
@@ -104,6 +179,40 @@ body:has(#game:not([hidden])) #toast{bottom:calc(120px + env(safe-area-inset-bot
 </main>
 <div id="modal" hidden><div id="card"></div></div>
 <div id="toast" role="status"></div>
+<script>
+/* ===== 視覺階段 2–5：角色動畫、特效、場景氛圍（只影響畫面，不動題目與規則）===== */
+let shotT=-1e4,hurtT=-1e4;
+const _Tm=(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]),
+ _Ry=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1])},
+ _Rx=b=>{const c=Math.cos(b),s=Math.sin(b);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])},
+ _Sc=(x,y,z)=>new Float32Array([x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1]);
+/* 骨架：大腿→小腿→腳，每節一個角度；循環 571 ms（跑步 560 ms 規格） */
+const OP={w:0,amp:0,
+  step(w){const mv=Math.abs(w-OP.w)>1e-4;OP.amp+=((mv?1:0)-OP.amp)*.25;OP.w=w},
+  bob(w,t){const hit=Math.max(0,1-(performance.now()-hurtT)/420);return Math.abs(Math.sin(w*11))*.03*OP.amp+Math.sin(t*2)*.008*(1-OP.amp)-.07*hit},
+  recoil(){const d=performance.now()-shotT;return d<260?.08*Math.max(0,1-d/150):0},
+  dip(){const d=performance.now()-shotT;return d>400&&d<1400?-.1*Math.sin(Math.PI*(d-400)/1000):0},
+  limb(wx,wy,wz,yaw,pitch,len,wd,col){solidQ.push([G3.cube,M4.mul(M4.mul(M4.mul(_Tm(wx,wy,wz),_Ry(yaw)),M4.mul(_Rx(pitch),_Tm(0,-len/2,0))),_Sc(wd,len,wd*1.1)),col,0,1])},
+  legs(x,z,a,w,U,K){const c=Math.cos(a),s=Math.sin(a);
+    for(const side of[-1,1]){const ph=w*11+(side>0?0:Math.PI),th=Math.sin(ph)*.75*OP.amp,knee=Math.max(0,Math.sin(ph+1.1))*.9*OP.amp,lx=side*.11;
+      const hx=x+lx*c,hz=z-lx*s,hy=.36;
+      OP.limb(hx,hy,hz,a,th,.19,.14,U);
+      const ky=hy-.19*Math.cos(th),kz=.19*Math.sin(th)*-1,kx=hx+kz*s,kzz=hz+kz*c;
+      OP.limb(kx,ky,kzz,a,th-knee,.17,.12,U);
+      const fy=ky-.17*Math.cos(th-knee),fz=.17*Math.sin(th-knee)*-1;
+      solidQ.push([G3.cube,M4.mul(M4.mul(_Tm(kx+fz*s,fy+.03,kzz+fz*c+.0),_Ry(a)),M4.mul(_Tm(0,0,.04),_Sc(.15,.08,.26))),K,0,1])}}
+};
+/* 出擊鏡頭 */
+const Intro={k(){if(!run||run.t0==null)return 1;const u=Math.min(1,(clockT-run.t0)/1.2);return 1+(1-(1-Math.pow(1-u,3)))*0+Math.pow(1-u,3)*.9}};
+/* 特效：槍口火光、爆炸（火球→衝擊環→黑煙→碎片）、環境粒子、撤離點煙 */
+const Fx={smoke:[],rings:[],fl:0,
+  flash(){return Math.max(0,Fx.fl)*2},
+  muzzle(){const mx=P.px+Math.sin(yaw)*.85,mz=P.py+Math.cos(yaw)*.85;burst(mx,.55,mz,[1,.85,.35],6);burst(mx,.55,mz,[1,.6,.2],4);Fx.fl=.08;shotT=performance.now();
+    Fx.smoke.push({x:mx,y:.55,z:mz,t:.7,life:.7,r:.12})},
+  explode(x,y,z){burst(x,y,z,[1,.95,.6],14);burst(x,y,z,[1,.5,.12],26);burst(x,y,z,[.3,.3,.32],14);Fx.fl=.18;Fx.rings.push({x,z,t:.45,life:.45});
+    for(let i=0;i<6;i++)Fx.smoke.push({x:x+(Math.random()-.5)*.5,y:y+Math.random()*.3,z:z+(Math.random()-.5)*.5,t:.9,life:.9,r:.3});}
+};
+</script>
 
 <script>
 /* 獨立網頁版：語音辨識改用瀏覽器內建功能；沒有雲端，紀錄存在這台裝置 */
@@ -372,9 +481,9 @@ for(const g in EXTRA){BANK[g].ph=EXTRA[g].ph.split(';').map(s=>s.split('|'));BAN
 function gapWord(w){const idx=shuffle([...w].map((_,i)=>i).slice(1)).slice(0,Math.max(1,Math.round((w.length-1)*.7)));return[...w].map((c,i)=>idx.includes(i)?'_':c).join(' ')}
 /* ---------- 3D 繪圖引擎 (WebGL2，無外部函式庫) ---------- */
 const THEMES={
-1:{sky:[.56,.72,.86],ground:[.34,.38,.36],floor:[.46,.49,.47],wall:[.62,.64,.62],cap:[.20,.36,.46],sun:[1.05,.98,.86],amb:[.46,.52,.62],prop:[[.72,.28,.22],[.18,.42,.62],[.86,.62,.18]]},
-2:{sky:[.86,.55,.36],ground:[.48,.27,.17],floor:[.55,.42,.32],wall:[.68,.45,.32],cap:[.36,.20,.15],sun:[1.25,.82,.54],amb:[.44,.36,.42],prop:[[.62,.36,.22],[.30,.38,.32],[.75,.66,.48]]},
-3:{sky:[.05,.08,.18],ground:[.08,.10,.18],floor:[.27,.32,.44],wall:[.38,.45,.62],cap:[.12,.16,.30],sun:[.62,.72,1.1],amb:[.34,.36,.56],prop:[[.22,.62,.72],[.46,.28,.72],[.70,.74,.82]]}};
+1:{sky:[.56,.72,.86],ground:[.34,.38,.36],floor:[.46,.49,.47],wall:[.62,.64,.62],cap:[.20,.36,.46],sun:[1.25,1.1,.88],amb:[.36,.43,.56],prop:[[.72,.28,.22],[.18,.42,.62],[.86,.62,.18]]},
+2:{sky:[.86,.55,.36],ground:[.48,.27,.17],floor:[.55,.42,.32],wall:[.68,.45,.32],cap:[.36,.20,.15],sun:[1.38,.82,.46],amb:[.34,.29,.4],prop:[[.62,.36,.22],[.30,.38,.32],[.75,.66,.48]]},
+3:{sky:[.05,.08,.18],ground:[.08,.10,.18],floor:[.27,.32,.44],wall:[.38,.45,.62],cap:[.12,.16,.30],sun:[.7,.82,1.25],amb:[.27,.3,.5],prop:[[.22,.62,.72],[.46,.28,.72],[.70,.74,.82]]}};
 const VS=`#version 300 es
 in vec3 p;in vec3 n;uniform mat4 M,VP,L;out vec3 w,N;out vec4 s;
 void main(){vec4 q=M*vec4(p,1.);w=q.xyz;N=mat3(M)*n;s=L*q;gl_Position=VP*q;}`;
@@ -402,7 +511,7 @@ void main(){
  float r=length(lamp.xyz-w);lit+=c*vec3(1.,.82,.55)*lamp.w*max(0.,1.-r/4.)*max(0.,dot(n,normalize(lamp.xyz-w))+.3);
  vec3 v=normalize(cam-w);lit+=sun*.12*pow(max(dot(reflect(-ld,n),v),0.),24.)*sh;
  float f=clamp((length(cam-w)-13.)/20.,0.,1.);
- lit=mix(lit,fog,f);o=vec4(pow(lit/(1.+lit*.16),vec3(.94)),alpha);
+ lit+=sun*.22*pow(1.-max(dot(n,v),0.),3.)*(.35+.65*sh);lit=mix(lit,fog,f);vec3 q=lit*.95;vec3 aces=clamp((q*(2.51*q+.03))/(q*(2.43*q+.59)+.14),0.,1.);o=vec4(pow(aces,vec3(.9)),alpha);
 }`;
 const M4={
  mul(a,b){const r=new Float32Array(16);for(let c=0;c<4;c++)for(let k=0;k<4;k++)r[c*4+k]=a[k]*b[c*4]+a[4+k]*b[c*4+1]+a[8+k]*b[c*4+2]+a[12+k]*b[c*4+3];return r},
@@ -487,7 +596,7 @@ function render(vp,lightVP,cam,T,lamp){
 }
 /* ---------- 角色與物件造型 ---------- */
 function operator(x,z,a,walk,t){
-  const R=rig(x,0,z,a),sw=Math.sin(walk*11)*.11,bob=Math.abs(Math.sin(walk*11))*.03,o=gearOf('o'),U=o.u,V=o.v,T=o.t,D=V.map(v=>v*.7),K=[.07,.08,.09];
+  OP.step(walk);const R=rig(x,0,z,a),sw=0,bob=OP.bob(walk,t),o=gearOf('o'),U=o.u,V=o.v,T=o.t,D=V.map(v=>v*.7),K=[.07,.08,.09];
   const armor=S.eq.a==='exo'?'heavy':S.eq.a,pack=S.eq.b==='void'?'big':S.eq.b,gun=S.eq.w,acc=S.eq.c;
   if(S.eq.a==='exo')for(const s of[-1,1]){R('cube',s*.34,.5+bob,-.04,.05,.5,.07,[.6,.65,.72]);R('cube',s*.34,.72+bob,-.04,.08,.08,.1,[.3,1,.9],4)}
   if(acc==='band')R('cube',-.27,.66+bob,0,.16,.08,.2,[.9,.15,.12]);
@@ -495,7 +604,7 @@ function operator(x,z,a,walk,t){
   if(acc==='antenna'){R('cyl',-.12,1.0+bob,-.25,.025,.55,.025,[.2,.2,.22]);R('ball',-.12,1.3+bob,-.25,.08,.08,.08,[1,.3,.2],4)}
   if(acc==='charm')R('ball',.25,.34+bob,.08,.11,.11,.11,[1,.85,.2],4);
   if(S.eq.b==='void')R('cube',0,.56+bob,-.36,.24,.24,.04,[.75,.45,1],4);
-  for(const s of[-1,1]){R('cube',s*.11,.2,s*sw,.15,.34,.17,U);R('cube',s*.11,.05,s*sw+.03,.17,.11,.25,K);R('cube',s*.11,.26,s*sw+.09,.13,.09,.05,K)}
+  OP.legs(x,z,a,walk,U,K);
   R('cube',0,.54+bob,0,.42,.38,.26,U);R('cube',0,.55+bob,.11,.34,.28,.12,V);
   for(const s of[-.1,0,.1])R('cube',s,.47+bob,.18,.08,.1,.05,D);
   if(armor!=='none')for(const s of[-1,1])R('cube',s*.26,.72+bob,0,armor==='heavy'?.2:.15,.1,.26,V);
@@ -507,7 +616,7 @@ function operator(x,z,a,walk,t){
   R('ball',0,.86+bob,0,.25,.25,.25,[.78,.6,.46]);
   if(armor==='none'){R('ball',0,.95+bob,-.02,.28,.17,.28,V);R('cube',0,.95+bob,.12,.2,.04,.13,V)}
   else{R('ball',0,.92+bob,-.01,.33,.27,.34,V);R('cube',0,.87+bob,.13,.23,.075,.08,T,4);if(armor==='heavy'){R('cube',0,.81+bob,.12,.22,.08,.1,D);R('cube',0,1.06+bob,0,.06,.05,.22,D)}}
-  const G=(z0,y,len,wd,ht,c,m=0)=>R('cube',.09,y+bob,z0+len/2,wd,ht,len,c,m);
+  const G=(z0,y,len,wd,ht,c,m=0)=>R('cube',.09,y+bob+OP.dip(),z0+len/2-OP.recoil(),wd,ht,len,c,m);
   if(gun==='pistol'){G(.24,.53,.17,.06,.09,K);G(.24,.46,.06,.05,.1,D)}
   else if(gun==='smg'){G(.14,.52,.34,.1,.14,K);G(.48,.54,.14,.05,.05,K);G(.26,.36,.08,.06,.2,D);G(.3,.62,.08,.05,.05,T,4)}
   else if(gun==='sniper'){G(.04,.5,.5,.09,.12,[.24,.27,.2]);G(.54,.54,.48,.04,.04,K);G(.18,.64,.3,.07,.07,K);G(.48,.64,.02,.05,.05,[.4,.9,1],4);G(1.0,.54,.07,.07,.07,K)}
@@ -921,7 +1030,7 @@ async function bossFight(f){
   while(f.hp>0){
     const a=await askAt('boss'+f.hp,()=>({q:pick(R.g,shuffle(['gr','vocab','gr'])[0])}),'首領戰：'+STORY[R.g].boss+'（裝甲剩 '+f.hp+'）');if(run!==R)return;
     const me=[P.px,.6,P.py],it=[f.px,1.05,f.py];
-    if(a.ok){f.hp--;tracer(me,it,[1,.9,.4]);burst(...it,[1,.55,.15],30);gunfire();snapshot()}else{f.stun=5;tracer(it,me,[1,.25,.2]);gunfire();hurt(25);return}
+    if(a.ok){f.hp--;Enemy.knock(f);tracer(me,it,[1,.9,.4]);burst(...it,[1,.55,.15],30);gunfire();snapshot()}else{f.stun=5;tracer(it,me,[1,.25,.2]);gunfire();hurt(25);return}
   }
   for(let i=0;i<3;i++)setTimeout(()=>burst(f.px,1,f.py,[1,.5,.1],50),i*220);R.foes=R.foes.filter(z=>z!==f);
   gain('機器人零件',900*W.bonus,false,RARE[Math.random()<.35?5:4]);hud();snapshot();await say('Go to the helicopter now!','立刻前往直升機！');
@@ -1115,7 +1224,7 @@ function checkWeek(){const w=dayKey(weekStart());if(weekDays()<5||S.weekDone===w
 /* ---------- 出題比例、段考範圍、模擬考 ---------- */
 for(const[en,d,k]of TR_ADD)TR[en]=[d,k];
 /* 每 5 題固定 1 題九年級；其餘 4 題依地圖分配七、八年級 */
-const MIX={1:[1,1,1,2],2:[2,2,2,1],3:[1,1,2,2]};
+const MIX={1:[1,1,1,2],2:[2,2,2,1],3:[2,2,2,3]};
 const decks={};
 function gradeFor(map,cat){const k=map+cat;if(!decks[k]?.length)decks[k]=shuffle([...MIX[map],3]);return decks[k].pop()}
 const focusPool=cat=>[1,2,3].flatMap(g=>pool(g,cat)).filter(q=>(S.focus||[]).includes(UNIT_OF[q.id]));
@@ -1155,7 +1264,7 @@ function resize(){const st=$('#stage'),r=Math.min(devicePixelRatio||1,1.6);SW=st
   for(const c of[$('#cv'),hudCv]){c.width=SW*r;c.height=SH*r}hx.setTransform(r,0,0,r,0,0)}
 addEventListener('resize',()=>{if(run)resize()});
 function camera(tx,tz,as){
-  const far=as<1?1+(1-as)*.75:1,eye=[tx,7.4*far,tz+5.2*far];camPos=eye;
+  const far=as<1?1+(1-as)*.75:1,ik=Intro.k(),eye=[tx,7.4*far*ik,tz+5.2*far*ik];camPos=eye;
   VPm=M4.mul(M4.persp(.72,as,.5,90),M4.look(eye,[tx,0,tz-.5]));
   return M4.mul(M4.ortho(13,1,50),M4.look([tx-8,15,tz+6],[tx,0,tz]));
 }
@@ -1240,7 +1349,7 @@ function overlay(){
   /* 小地圖 */
   const s=SW<500?4:6,mw=G[0].length,mh=G.length,mx=10,my=SH-mh*s-10;x.fillStyle='#06100bcc';x.fillRect(mx-4,my-4,mw*s+8,mh*s+8);x.strokeStyle='#c8f25a66';x.strokeRect(mx-4,my-4,mw*s+8,mh*s+8);
   G.forEach((r,gy)=>r.forEach((c,gx)=>{if(c!=='.'){x.fillStyle=c==='#'?'#5a6e66':HUE[c];x.fillRect(mx+gx*s,my+gy*s,s,s)}}));
-  x.fillStyle='#ff4b40';for(const f of run.foes)x.fillRect(mx+f.px*s,my+f.py*s,s,s);
+  x.fillStyle='#ff4b40';for(const f of Enemy.radar())x.fillRect(mx+f.px*s,my+f.py*s,s,s);
   x.save();x.translate(mx+P.px*s+s/2,my+P.py*s+s/2);x.rotate(-yaw);x.fillStyle='#fff';x.beginPath();x.moveTo(0,s*1.3);x.lineTo(-s*.8,-s*.7);x.lineTo(s*.8,-s*.7);x.fill();x.restore();
   if(joy&&joy.drag){const l=Math.max(45,Math.hypot(joy.dx,joy.dy));x.strokeStyle='#ffffff77';x.lineWidth=2;x.beginPath();x.arc(joy.x,joy.y,48,0,7);x.stroke();x.fillStyle='#c8f25acc';x.beginPath();x.arc(joy.x+joy.dx/l*45,joy.y+joy.dy/l*45,20,0,7);x.fill();x.lineWidth=1}
 }
@@ -1253,7 +1362,7 @@ function loop(now){
       for(const p of fx){p.t-=dt;if(!p.still){p.vy-=9*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y=Math.max(.03,p.y+p.vy*dt)}}fx=fx.filter(p=>p.t>0);if(marker)marker.t-=dt*1.6;
       const k=Math.min(1,dt*7),mw=run.grid[0].length,mh=run.grid.length,as=SW/SH;
       const limX=as>1?4:1.5,tx=Math.max(limX,Math.min(mw-1-limX,P.px)),tz=Math.max(2.5,Math.min(mh-2.5,P.py));camX+=(tx-camX)*k;camZ+=(tz-camZ)*k;
-      scene(clockT);render(VPmNow(as),lightM,camPos,THEMES[run.g],[P.px,1.6,P.py,run.g===3?.9:.3]);overlay();
+      scene(clockT);render(VPmNow(as),lightM,camPos,THEMES[run.g],[P.px,1.6,P.py,(run.g===3?.9:.3)+Fx.flash()]);overlay();
     }
   }
   requestAnimationFrame(loop);
@@ -1292,6 +1401,220 @@ inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const 
   yes.onclick=()=>{closeModal();store.set(KEY+':'+n,d.data);if(!names.includes(n))store.set('evac-names',[...names,n]);useProfile(n);toast('已還原')}
  }catch(e){notice('無法還原','這不是這個遊戲的備份檔。')}};
 box.append(out,pick,inp);$('#report').append(note,box)})();
+</script>
+
+<script>
+/* ===== 第二～六階段（新增，獨立區塊）=====
+   不改題目、規則、任務流程與存檔結構（只多一個可有可無的 S.pstats）。
+   敵人只造成視覺干擾；沒有倒數失敗、不扣生命、不陣亡。 */
+
+/* 玩家能力（第五階段）：存在 S.pstats，舊存檔沒有時用預設值 */
+const PS=()=>S.pstats||(S.pstats={search:1,repair:1,radar:1,hint:0,pts:0});
+function addStat(k,v){const s=PS();s[k]=Math.round((s[k]+v)*100)/100;save();const e=$('#pstat');e.classList.remove('up');void e.offsetWidth;e.classList.add('up');hudStat()}
+function hudStat(){const s=PS();$('#pstat').textContent='搜尋 '+s.search.toFixed(2)+'・修理 '+s.repair.toFixed(2)+'・雷達 '+Math.round(s.radar*100)+'%・提示 '+s.hint+'・點數 '+s.pts}
+
+/* 巡邏區域（第四階段）：以敵人巡邏起點為圓心 */
+class Zone{constructor(f){this.cx=f.ox;this.cy=f.py;this.r=(run&&run.g===3)?4.6:3.6}contains(x,y){return Math.hypot(x-this.cx,y-this.cy)<=this.r}}
+/* 互動點：距離判定 */
+class InteractionPoint{constructor(x,y,r=1.2){this.x=x;this.y=y;this.r=r}near(px,py){return Math.hypot(this.x-px,this.y-py)<=this.r}}
+/* 掉落物（第二階段） */
+class Item extends InteractionPoint{
+  static KINDS={
+    medkit:{n:'小型急救包',d:'干擾立刻解除，下次干擾時間減半',col:[.95,.25,.25]},
+    battery:{n:'小型電池',d:'雷達更新速度 +10%',col:[.4,1,.45]},
+    toolkit:{n:'小型工具包',d:'搜尋速度 +0.05（撿取更快）',col:[1,.62,.2]},
+    chip:{n:'小型資料晶片',d:'下一題幫你排除一個錯誤選項（一次性）',col:[.35,.9,1]}};
+  constructor(x,y,kind){super(x,y,1.2);this.kind=kind}
+  get info(){return Item.KINDS[this.kind]}
+  static generate(grid){
+    const floor=[];grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='.'&&Math.hypot(x-P.x,y-P.y)>4)floor.push([x,y])}));
+    const spots=shuffle(floor),n=2+(Math.random()<.5?1:0),kinds=shuffle(Object.keys(Item.KINDS));
+    return Array.from({length:n},(_,i)=>{const[x,y]=spots.pop();return{x,y,kind:kinds[i]}})}
+  apply(){
+    const k=this.kind;
+    if(k==='medkit'){run.jam=null;run.jamHalf=true}
+    else if(k==='battery')addStat('radar',.1);
+    else if(k==='toolkit')addStat('search',.05);
+    else addStat('hint',1);
+    toast('撿到「'+this.info.n+'」：'+this.info.d)}
+}
+/* 敵人（第二階段）：遊戲原本的巡邏機器人，加上類型、干擾與獎勵 */
+class Enemy{
+  static TYPES={
+    vocab:{cat:'vocab',name:'單字巡邏機',fx:'pursuit',fxName:'敵機逼近',sec:5},
+    gr:{cat:'gr',name:'文法巡邏機',fx:'blur',fxName:'地圖模糊',sec:6},
+    ls:{cat:'ls',name:'聽力巡邏機',fx:'static',fxName:'雷達失靈',sec:7}};
+  static of(f){if(!f.kind)f.kind=['vocab','gr','ls'][(f.id||0)%3];return Enemy.TYPES[f.kind]}
+  /* 遭遇：開始干擾（只有視覺與雷達，題目期間計時暫停） */
+  static engage(f){const T=Enemy.of(f);let sec=T.sec/Math.max(1,PS().repair)*(run.g===3?1.6:1)*(owned('goggles')?.75:1);if(run.jamHalf){sec/=2;run.jamHalf=false}
+    run.jam={type:T.fx,t:sec,f};beep(300,.15,'sawtooth')}
+  static fail(f){const me=[P.px,.6,P.py],it=[f.px,.82,f.py];tracer(it,me,[1,.25,.2]);f.stun=4;hurt(30);gunfire()}
+  /* 擊毀獎勵 */
+  static reward(f){
+    if(f.kind==='vocab'){toast('單字巡邏機擊毀')}
+    else if(f.kind==='gr'){addStat('repair',.05);toast('文法巡邏機擊毀：修理速度 +0.05')}
+    else{let best=null,bd=1e9;run.grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='c'){const d=Math.hypot(x-P.px,y-P.py);if(d<bd){bd=d;best=[x,y]}}}));
+      if(best){const dx=best[0]-P.px,dy=best[1]-P.py,w=Math.abs(dx)>Math.abs(dy)?(dx>0?'東':'西'):(dy>0?'南':'北');marker={x:best[0],y:best[1],t:2.2};toast('補給提示：最近的彈藥箱在'+w+'方約 '+Math.round(bd*3)+' 公尺')}
+      else toast('聽力巡邏機擊毀：彈藥箱都已清空')}}
+  /* 射擊後敵人後退，並暫停干擾 2 秒 */
+  static knock(f){const a=Math.atan2(f.px-P.px,f.py-P.py);for(const s of[1.4,1,.6]){const nx=f.px+Math.sin(a)*s,ny=f.py+Math.cos(a)*s;if(!solid(Math.round(nx),Math.round(ny))){f.px=nx;f.py=ny;f.x=Math.round(nx);break}}
+    f.stun=Math.max(f.stun,2);if(run.jam)run.jam.t+=2}
+  /* 雷達：更新速度由電池決定；雷達失靈時看不到敵人 */
+  static radar(){return run.jam?.type==='static'?[]:(run.radar?.pos||run.foes)}
+}
+/* 射擊事件（第三階段）：答對後才會呼叫 */
+function shootEnemy(f,a,first){
+  const R=run,W=gearOf('w'),me=[P.px,.6,P.py],it=[f.px,.82,f.py];
+  tracer(me,it,[1,.9,.4]);burst(...it,[1,.55,.15],40);gunfire();
+  R.foes=R.foes.filter(z=>z!==f);if(R.jam?.f===f)R.jam=null;
+  gain('機器人零件',Math.round(200*W.bonus*(first?1.3:1)),a.mastered);radio('Nice shot!','打得好！');
+  Enemy.reward(f);const gp=awardPts({vocab:3,gr:5,ls:7}[f.kind]||3);setTimeout(()=>{if(run===R)toast(gp?'點數 +'+gp+'（今日 '+PS().earned+'/'+DAYCAP+'）':'今天的點數已達上限 '+DAYCAP)},1400);cool=performance.now()+3000;
+}
+async function fight(f,first){
+  if(f.boss)return bossFight(f);
+  const R=run,T=Enemy.of(f);if(R.fighting)return;R.fighting=true;path=[];keys={};joy=null;beep(220,.3,'sawtooth');Enemy.engage(f);hud();
+  const a=await askAt('foe'+f.id,()=>({q:pick(R.g,T.cat)}),(first?'先制攻擊！':'遭遇'+T.name+'！干擾：'+T.fxName)+'　答對即可射擊');
+  R.fighting=false;if(run!==R)return;
+  if(a.ok)shootEnemy(f,a,first);else Enemy.fail(f);
+  hud();snapshot();
+}
+/* 每格畫面的附加邏輯 */
+const _update=update;
+update=function(dt){
+  _update(dt);if(!run)return;
+  const R=run;
+  /* 雷達更新 */
+  R.radar=R.radar||{t:0,pos:[]};R.radar.t-=dt;
+  if(R.radar.t<=0){R.radar.t=1.2/PS().radar;R.radar.pos=R.foes.map(f=>({px:f.px,py:f.py}))}
+  for(const f of R.foes)Enemy.of(f);
+  /* 干擾倒數（題目開著時 update 不執行，自然暫停） */
+  if(R.jam){R.jam.t-=dt;
+    if(R.jam.type==='pursuit'&&R.foes.includes(R.jam.f)){const f=R.jam.f,d=Math.hypot(P.px-f.px,P.py-f.py)||1,sp=(run.g===3?1.5:1.1)*dt,nx=f.px+(P.px-f.px)/d*sp,ny=f.py+(P.py-f.py)/d*sp;if(!solid(Math.round(nx),Math.round(ny))){f.px=nx;f.py=ny;f.x=Math.round(nx);f.y=Math.round(ny)}}
+    if(R.jam.t<=0)R.jam=null}
+  /* 巡邏區域：區內遇敵機率變高 */
+  if(!modalOpen&&!R.fighting)for(const f of R.foes){if(f.boss||f.stun>0)continue;const z=new Zone(f);
+    if(z.contains(P.px,P.py)&&Math.hypot(f.px-P.px,f.py-P.py)<(R.g===3?3.6:2.8)&&Math.random()<dt*(R.g===3?.9:.5)){joy=null;fight(f);break}}
+  /* 撿取（第二、四階段）：靠近補給點顯示按鈕，停留 0.8 / 搜尋速度 秒 */
+  const it=R.drops&&R.drops.map(d=>Object.assign(new Item(d.x,d.y,d.kind),{ref:d})).find(i=>i.near(P.px,P.py));
+  if(!it||modalOpen){R.picking=null}
+  else if(R.picking){if(R.picking.ref!==it.ref)R.picking=null;else{R.picking.t+=dt;if(R.picking.t>=.8/PS().search){R.drops=R.drops.filter(d=>d!==it.ref);R.picking=null;burst(it.x,.3,it.y,it.info.col,18);beep(1300,.15,'triangle');it.apply();snapshot()}}}
+  R.nearItem=it||null;
+};
+function startPick(){if(run&&run.nearItem&&!modalOpen&&!run.picking)run.picking={ref:run.nearItem.ref,t:0}}
+$('#pick').onclick=()=>{startPick();$('#pick').blur()};
+addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&run&&!modalOpen)startPick()});
+/* 掉落物上場、存檔、續玩 */
+const _startRun=startRun;
+startRun=function(g){_startRun(g);if(run&&!run.drops){run.drops=Item.generate(run.grid);snapshot();
+  if(run.g===3)toast('極光發射站：敵情最強，點數 ×2');
+  if(owned('beacon')){let best=null,bd=1e9;run.grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='c'){const d=Math.hypot(x-P.px,y-P.py);if(d<bd){bd=d;best=[x,y]}}}));if(best)marker={x:best[0],y:best[1],t:3}}}};
+const _snapshot=snapshot;
+snapshot=function(){_snapshot();if(run&&S.inRun&&run.drops){S.inRun.drops=run.drops;save()}};
+const _resume=resume;
+resume=function(){const s=S.inRun,saved=s&&s.drops;_resume();if(run){run.drops=saved||Item.generate(run.grid);snapshot()}};
+/* 掉落物畫面：閃爍 */
+const _scene=scene;
+scene=function(t){_scene(t);if(!run.drops)return;for(const d of run.drops){const c=Item.KINDS[d.kind].col,k=.6+.4*Math.sin(t*5+d.x);
+  box(d.x,.3+Math.sin(t*3+d.y)*.06,d.y,.26,.26,.26,c.map(v=>v*k),4,t*1.5);cyl(d.x,.012,d.y,.8,.008,.8,c,4,0,.3*k)}};
+/* HUD（槍械、干擾、撿取、能力） */
+const _hud=hud;
+hud=function(){_hud();hudStat();$('#gunName').textContent=gearOf('w').n}
+setInterval(()=>{
+  if(!run||$('#game').hidden)return;const now=performance.now(),st=$('#stage');
+  const left=Math.max(0,cool-now),ready=!modalOpen&&!left&&!!target();
+  $('#gunCd').style.width=Math.min(100,left/30)+'%';$('#fire').classList.toggle('ready',ready);$('#fire').classList.toggle('cd',left>700);
+  const j=run.jam,jb=$('#jam');jb.hidden=!j;
+  for(const k of['blur','static','pursuit'])st.classList.toggle('jam-'+k,!!j&&j.type===k);
+  if(j)jb.textContent='⚠ 干擾：'+({blur:'地圖模糊',static:'雷達失靈',pursuit:'敵機逼近'}[j.type])+' '+Math.ceil(j.t)+' 秒';
+  const pb=$('#pick');pb.hidden=!(run.nearItem&&!modalOpen);if(run.nearItem)pb.firstChild.textContent=run.picking?'撿取中…':'撿取 '+run.nearItem.info.n+' [E]';
+  pb.querySelector('i').style.width=run.picking?Math.min(100,run.picking.t/(.8/PS().search)*100)+'%':'0';
+},100);
+/* 資料晶片：下一題（單字選擇、文法、聽力）排除一個錯誤選項；模擬考與撤離驗收不適用 */
+const _ask=ask;
+ask=function(q,label,opt={}){
+  const p=_ask(q,label,opt);
+  if(PS().hint>0&&!opt.exam){const right=q.cat==='gr'?q.d[1]:q.cat==='ls'?q.d[2]:(q.cat==='vocab'&&!opt.spell)?q.zh:null;
+    const wrong=right&&[...document.querySelectorAll('#card .opt')].filter(b=>!b.textContent.endsWith('. '+right));
+    if(wrong&&wrong.length){const b=wrong[Math.random()*wrong.length|0];b.disabled=true;b.style.opacity=.35;b.append(' （晶片提示：排除）');PS().hint--;save();hudStat()}}
+  return p};
+
+/* 雷達圖（錯題在哪個題型）：各題型錯誤率，旁邊標錯題數 */
+function drawRadar(){
+  const cv=$('#radar'),x=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2+8,R=Math.min(W,H)*.34;
+  const keys=Object.keys(CAT),rows=keys.map(k=>{const[a,n]=S.stat[k]||[0,0];return{k,n,w:n-a,r:n?(n-a)/n:0}});
+  x.clearRect(0,0,W,H);x.font='700 15px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';
+  const top=Math.max(.25,Math.ceil(Math.max(...rows.map(r=>r.r))*10)/10),ang=i=>-Math.PI/2+i/keys.length*Math.PI*2;
+  x.strokeStyle='#2f4a40';x.fillStyle='#93a597';
+  for(let s=1;s<=4;s++){x.beginPath();keys.forEach((_,i)=>{const r=R*s/4;x[i?'lineTo':'moveTo'](cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r)});x.closePath();x.stroke();x.font='11px sans-serif';x.fillText(Math.round(top*s/4*100)+'%',cx+4,cy-R*s/4);}
+  keys.forEach((_,i)=>{x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(ang(i))*R,cy+Math.sin(ang(i))*R);x.stroke()});
+  x.beginPath();rows.forEach((r,i)=>{const d=R*r.r/top;x[i?'lineTo':'moveTo'](cx+Math.cos(ang(i))*d,cy+Math.sin(ang(i))*d)});x.closePath();
+  x.fillStyle='#ff5a5240';x.fill();x.strokeStyle='#ff5a52';x.lineWidth=2.5;x.stroke();x.lineWidth=1;
+  rows.forEach((r,i)=>{const d=R*r.r/top;x.fillStyle='#ffb020';x.beginPath();x.arc(cx+Math.cos(ang(i))*d,cy+Math.sin(ang(i))*d,4,0,7);x.fill();
+    x.fillStyle='#eef4ec';x.font='700 15px "Noto Sans TC",sans-serif';const lx=cx+Math.cos(ang(i))*(R+34),ly=cy+Math.sin(ang(i))*(R+30);
+    x.fillText(CAT[r.k],lx,ly-8);x.font='12px "Noto Sans TC",sans-serif';x.fillStyle='#93a597';x.fillText(r.n?'錯 '+r.w+' / '+r.n+'題':'尚無資料',lx,ly+9)});
+  const seen=rows.filter(r=>r.n>=5).sort((a,b)=>b.r-a.r)[0];
+  $('#radarNote').textContent=seen&&seen.w?'目前最需要加強：'+CAT[seen.k]+'（錯誤率 '+Math.round(seen.r*100)+'%，共錯 '+seen.w+' 題）。圖越往外代表錯得越多；累積作答至少 5 題的題型才會列入判斷。':'作答題數還不夠，多玩幾場之後這裡會看出弱點。';
+}
+const _report=$('#toReport').onclick;$('#toReport').onclick=function(){_report.apply(this,arguments);drawRadar();renderShop()};
+
+
+/* 點數與商店：第三關點數最多（×2）、每日上限、三件解鎖道具（只影響遊戲內的干擾與提示，不碰答題規則） */
+const MAPPTS={1:1,2:1.5,3:2},DAYCAP=120,
+ SHOP={
+  notebook:{n:'筆記本背帶',r:'Common 普通',cost:40,d:'每擊毀一台巡邏機，額外 +1 點。',lore:'好的筆記，是明天的答案。'},
+  goggles:{n:'清視偵察護目鏡',r:'Rare 稀有',cost:90,d:'敵人干擾時間縮短 25%。',lore:'停下來多看一眼，世界就清楚了。'},
+  beacon:{n:'信標背包',r:'Epic 史詩',cost:160,d:'每次出擊開始時，標出最近的彈藥箱位置 3 秒。',lore:'訊號再弱，隊友的聲音也聽得見。'}};
+const twDay=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10),owned=k=>(PS().owned||[]).includes(k);
+function awardPts(base){const s=PS(),d=twDay();if(s.day!==d){s.day=d;s.earned=0}
+  const n=Math.max(0,Math.min(Math.round(base*(MAPPTS[run.g]||1))+(owned('notebook')?1:0),DAYCAP-(s.earned||0)));
+  if(n){s.earned=(s.earned||0)+n;addStat('pts',n)}return n}
+function renderShop(){const s=PS(),box=$('#shop');box.textContent='';
+  $('#shopNote').textContent='目前點數 '+s.pts+'　今天已賺 '+(s.day===twDay()?s.earned||0:0)+' / '+DAYCAP+'。擊毀巡邏機可得點數：舊港訓練場 ×1、紅岩水壩 ×1.5、極光發射站 ×2（敵人也最強、題目最難）。';
+  for(const[k,it]of Object.entries(SHOP)){const own=owned(k),row=el('div','item'+(own?' on':''));
+    row.append(el('b','',it.n+'　['+it.r+']'),el('p','',it.d+'　「'+it.lore+'」'));
+    const b=el('button','btn',own?'已擁有':'兌換 '+it.cost+' 點');b.disabled=own||s.pts<it.cost;
+    b.onclick=()=>{const q=PS();if(owned(k)||q.pts<it.cost)return;q.pts=Math.round((q.pts-it.cost)*100)/100;(q.owned||(q.owned=[])).push(k);save();toast('已兌換：'+it.n);renderShop();hudStat()};
+    row.append(b);box.append(row)}}
+
+/* 題庫擴充模板（第六階段）
+   怎麼擴充：在 QBANK_EXT 對應類型的陣列裡加一筆物件，格式照下面的範例。
+   - vocabulary：{question:'英文', answer:'中文'}
+   - grammar：{question:'含 ___ 的句子', options:['選項','選項'], answer:'正解（要出現在 options 裡）'}
+   - listening：{audio:'audio/檔名.mp3', answer:'英文'}（沒有音檔時改用瀏覽器語音念 answer）
+   - speaking：{prompt:'請說出：英文句子'}
+   加完後用 loadQuestion('grammar') 隨機抽一題。
+   注意：這個模板目前「沒有接進遊戲的出題流程」，遊戲題目仍來自原本的題庫；要正式使用，請先確認正解唯一、干擾項不會也成立。
+   下面四筆只是格式範例。 */
+const QBANK_EXT={
+  vocabulary:[{question:'apple',answer:'蘋果'},{question:'run',answer:'跑步'}],
+  grammar:[{question:'He ___ a book.',options:['read','reads'],answer:'reads'}],
+  listening:[{audio:'audio/run.mp3',answer:'run'}],
+  speaking:[{prompt:'請說出：I like apples.'}]};
+function loadQuestion(type){const list=QBANK_EXT[type];if(!list||!list.length)return null;const q=list[Math.random()*list.length|0];
+  const out={type,...q};if(q.options)out.options=shuffle(q.options);return out}
+</script>
+
+<script>
+const _gf=hurt;hurt=function(){hurtT=performance.now();_gf.apply(this,arguments)};
+const _fire2=fire;fire=function(){const c=cool;_fire2.apply(this,arguments);if(cool!==c)Fx.muzzle()};
+const _shoot=shootEnemy;shootEnemy=function(f,a,first){Fx.explode(f.px,.82,f.py);_shoot(f,a,first)};
+const _u3=update;update=function(dt){_u3(dt);if(!run)return;Fx.fl-=dt;
+  for(const s of Fx.smoke)s.t-=dt;Fx.smoke=Fx.smoke.filter(s=>s.t>0).slice(-40);
+  for(const r of Fx.rings)r.t-=dt;Fx.rings=Fx.rings.filter(r=>r.t>0);
+  if(fx.length>300)fx.splice(0,fx.length-300)};
+const _sr=startRun,_rs=resume;
+startRun=function(g){_sr(g);if(run)run.t0=clockT};resume=function(){_rs();if(run)run.t0=clockT};
+const _sc3=scene;
+scene=function(t){_sc3(t);
+  for(const s of Fx.smoke){const k=1-s.t/s.life;ball(s.x,s.y+k*.9,s.z,s.r+k*.7,s.r+k*.7,s.r+k*.7,[.22,.22,.24],0,0,.5*(1-k))}
+  for(const r of Fx.rings){const k=1-r.t/r.life;cyl(r.x,.05,r.z,.5+k*3.5,.01,.5+k*3.5,[1,.75,.35],4,0,.5*(1-k))}
+  /* 環境粒子：港口薄霧塵、水壩沙塵 */
+  if(run.g!==3)for(let i=0;i<26;i++){const k=(rnd(i,7)*6+t*(run.g===2?1.6:.25))%6,y=.4+rnd(i,8)*2.4;
+    box(camX-9+k*3+(rnd(i,9)-.5)*3,y+Math.sin(t+i)*.1,camZ-7+rnd(i,10)*12,run.g===2?.22:.05,.03,.03,run.g===2?[.95,.75,.5]:[.9,.95,1],4,0,.45)}
+  /* 撤離點開放後：綠煙 */
+  if(cleared()){if(!run.exit)run.exit=(()=>{let e=null;run.grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='E')e=[x,y]}));return e})();
+    const e=run.exit;if(e)for(let i=0;i<5;i++){const k=(t*.45+i/5)%1;ball(e[0]+Math.sin(i*2+t)*.12,.15+k*2.2,e[1],.2+k*.5,.2+k*.5,.2+k*.5,[.3,1,.45],4,0,.4*(1-k))}}
+};
 </script>
 </body>
 </html>
