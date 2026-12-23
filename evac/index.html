@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>撤離行動英語</title>
 <meta name="robots" content="noindex">
-<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+.glist{display:grid;gap:8px;margin:10px 0}.btn.gl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}.btn.gl span{font-size:14px;color:var(--accent)}
+.gcard{border-left:4px solid var(--accent);background:#ffffff08;padding:8px 12px;margin:10px 0}.grule{font-weight:700;margin:0 0 6px}.gex{margin:4px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}.gex .btn{min-height:0;padding:4px 10px}.gex small{color:var(--muted,#93a597)}
+.gtip{border:1px dashed var(--accent);padding:6px 10px;margin-bottom:10px;font-size:15px}.gtip p{margin:3px 0}
+.shake{animation:shk .35s}@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.gnudge{display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--accent);background:#ffffff08;padding:8px 12px;margin:10px 0}.gnudge small{color:#93a597}
+</style>
 </head>
 <body>
 
@@ -1607,6 +1613,280 @@ scene=function(t){_sc3(t);
   if(cleared()){if(!run.exit)run.exit=(()=>{let e=null;run.grid.forEach((r,y)=>r.forEach((c,x)=>{if(c==='E')e=[x,y]}));return e})();
     const e=run.exit;if(e)for(let i=0;i<5;i++){const k=(t*.45+i/5)%1;ball(e[0]+Math.sin(i*2+t)*.12,.15+k*2.2,e[1],.2+k*.5,.2+k*.5,.2+k*.5,[.3,1,.45],4,0,.4*(1-k))}}
 };
+
+/* ===== 文法教室（國二・康軒）：先學規則 → 引導練習 → 闖關練習 → 補強。不影響軍資與金幣 ===== */
+const GRAM=[
+{id:'31',name:'八上 L1 過去式・天氣',rules:[
+ ['規則動詞加 -ed；不規則動詞要背',[['She finished her homework.','她寫完功課了。'],['We went to Tainan and ate a lot.','我們去台南吃了很多。']]],
+ ['did / didn’t / Did 後面一律接原形動詞',[['I didn’t go to school yesterday.','我昨天沒去上學。'],['Did you see him?','你有看到他嗎？']]],
+ ['問天氣：How was the weather? = What was the weather like?',[['It was rainy and windy.','天氣又雨又風。']]]],
+ mc:[['She ___ her homework last night.','finished','finish','finishes','finishing','last night 是過去時間，用過去式。',0],['___ the weather like in Kaohsiung yesterday?','What was','How was','What is','Which was','What was ... like？ 與 How was ...？ 二選一，不能混用。',2]],
+ fix:[['Did you went to the park yesterday?','went','go','goes','going','Did 後面接原形動詞。',1],['We buyed some fruit at the market.','buyed','bought','buys','buying','buy 是不規則動詞，過去式 bought。',0]],
+ ord:[['我昨天沒有去上學。','I didn\'t go to school yesterday','didn’t 後接原形 go。',1],['昨天台北的天氣怎麼樣？','How was the weather in Taipei yesterday','問天氣：How was the weather ...?',2]],
+ fill:[['Tom ___ (visit) his grandma last weekend.','visited','last weekend 用過去式，visit 加 -ed。',0],['It was ___ (rain) all day, so we stayed at home.','rainy','天氣形容詞：rain → rainy。',2]]},
+{id:'32',name:'八上 L2 授與動詞・because/so',rules:[
+ ['授與動詞：give / send / show / teach / tell / lend + 人 + 物 = 動詞 + 物 + to + 人',[['My sister sent me a postcard.','姊姊寄給我一張明信片。'],['Ben lent his pen to me.','Ben 把筆借給我。']]],
+ ['buy / make / cook 這類動詞改寫時用 for',[['Dad bought a bike for me.','爸爸買了一輛腳踏車給我。']]],
+ ['because 接原因；so 接結果。同一句不能 because 和 so 一起用',[['I was tired, so I went to bed early.','我累了，所以早睡。'],['I didn’t go because I was sick.','我沒去，因為我生病。']]]],
+ mc:[['My dad made a cake ___ me.','for','to','at','with','make 改寫時用 for。',1],['I was tired, ___ I went to bed early.','so','because','but','if','前面是原因、後面是結果，用 so。',2]],
+ fix:[['Mr. Lee teaches English for us.','for','to','at','of','teach 改寫時用 to。',0],['I was hungry because I ate two sandwiches.','because','so','but','if','「我餓了」是原因，「吃三明治」是結果，連接結果要用 so。',2]],
+ ord:[['我姊姊寄給我一張明信片。','My sister sent me a postcard','send + 人 + 物。',0],['我沒去，因為我生病了。','I didn\'t go because I was sick','because 後面接原因。',2,['Because I was sick I didn\'t go']]],
+ fill:[['Ben lent his pen ___ me.','to','lend 改寫時用 to。',0],['We didn\'t go out ___ it was raining hard.','because','後面是原因，用 because。',2]]},
+{id:'33',name:'八上 L3 過去進行式・when/while',rules:[
+ ['過去進行式：was / were + V-ing，表示過去某時刻「正在做」',[['I was taking a shower at nine.','九點時我正在洗澡。']]],
+ ['when 後面常接短暫動作（過去式）：I was cooking when she came.',[['My mom was cooking when I came home.','我回家時媽媽正在煮飯。']]],
+ ['while 後面接持續動作（過去進行式）：While he was sleeping, ...',[['While Amy was reading, her brother was playing games.','Amy 在讀書時，弟弟在玩遊戲。']]]],
+ mc:[['What ___ you doing at nine last night?','were','was','did','are','you 的過去進行式用 were。',0],['My mom was cooking ___ I came home.','when','while','because','so','came home 是短暫動作，用 when。',1]],
+ fix:[['I was watch TV when the phone rang.','watch','watching','watched','watches','過去進行式是 was + V-ing。',0],['While he was sleeping, a thief comes in.','comes','came','coming','come','主要動作發生在過去，用過去式 came。',1]],
+ ord:[['當我到家時，我媽媽正在睡覺。','My mother was sleeping when I got home','正在睡覺 = was sleeping；到家 = got home。',1,['When I got home my mother was sleeping']],['他們昨晚七點正在吃晚餐。','They were having dinner at seven last night','They 用 were + V-ing。',0]],
+ fill:[['We ___ (play) baseball when it began to rain.','were playing','過去進行式：were + V-ing。',0],['While Amy ___ (read), her brother was playing games.','was reading','主詞 Amy 用 was + V-ing。',2]]},
+{id:'34',name:'八上 L4 不定詞・動名詞・虛主詞',rules:[
+ ['want / need / decide / plan / hope + to V',[['I want to learn to play the guitar.','我想學彈吉他。']]],
+ ['enjoy / finish / mind / practice / keep + V-ing',[['She enjoys shopping with friends.','她喜歡和朋友逛街。']]],
+ ['虛主詞：It is + 形容詞 + to V（做某事很…）',[['It is important to eat breakfast every day.','每天吃早餐很重要。']]]],
+ mc:[['She enjoys ___ with her friends.','shopping','to shop','shop','shopped','enjoy 後面接 V-ing。',1],['It is important ___ breakfast every day.','to eat','eating','eat','ate','It is + 形容詞 + to V。',2]],
+ fix:[['She decided going to Japan next year.','going','to go','went','goes','decide 後面接 to V。',0],['Mina enjoys swim in summer.','swim','swimming','swims','swam','enjoy 後面接 V-ing。',1]],
+ ord:[['我想要學彈吉他。','I want to learn to play the guitar','want to V。',0],['打籃球是我最喜歡的嗜好。','Playing basketball is my favorite hobby','V-ing 可以當主詞。',1,['My favorite hobby is playing basketball']]],
+ fill:[['Would you mind ___ (open) the window?','opening','mind 後面接 V-ing。',1],['It is not easy ___ (learn) a new language.','to learn','It is + 形容詞 + to V。',2]]},
+{id:'35',name:'八上 L5 未來式・cost/spend/pay/take',rules:[
+ ['未來式：will + 原形 / be going to + 原形；if 條件句用現在式代替未來式',[['If it rains tomorrow, we will stay home.','如果明天下雨，我們就待在家。']]],
+ ['It takes + 人 + 時間 + to V；Sth costs + 人 + 金錢',[['It takes me thirty minutes to get to school.','我花三十分鐘到學校。'],['This book cost me 200 dollars.','這本書花了我兩百元。']]],
+ ['人 spend 時間/金錢 on 物 (or in V-ing)；人 pay 金錢 for 物',[['I spent 500 dollars on this watch.','我花了 500 元買這支錶。'],['I paid 100 dollars for the ticket.','我付了 100 元買票。']]]],
+ mc:[['It ___ me thirty minutes to get to school.','takes','costs','spends','pays','花時間用 It takes + 人 + 時間 + to V。',1],['If it ___ tomorrow, we will stay home.','rains','will rain','rained','is raining','if 條件句用現在式代替未來式。',0]],
+ fix:[['She will goes to the park tomorrow.','goes','go','going','went','will 後面接原形。',0],['I spent 500 dollars for this watch.','for','on','at','to','spend 金錢 + on 物。',2]],
+ ord:[['這本書花了我兩百元。','This book cost me two hundred dollars','Sth costs + 人 + 金錢。',1],['明天我們要去看電影。','We are going to see a movie tomorrow','be going to + 原形。',0,['Tomorrow we are going to see a movie']]],
+ fill:[['I ___ (pay) 100 dollars for the ticket yesterday.','paid','yesterday 用過去式，pay 的過去式是 paid。',2],['It takes Jack an hour ___ (do) his homework.','to do','It takes + 人 + 時間 + to V。',1]]},
+{id:'36',name:'八上 L6 問路・交通方式',rules:[
+ ['問路：How can I get to ...? / Where is ...? / Is there a ... near here?',[['Excuse me, how can I get to the train station?','請問怎麼去火車站？']]],
+ ['指路：Go straight / Turn left (right) at the corner / It’s next to, across from, between A and B',[['Turn right at the second corner.','在第二個路口右轉。'],['It’s between the bank and the post office.','它在銀行和郵局之間。']]],
+ ['交通方式：by + 交通工具（不加冠詞）；走路用 on foot',[['I go to school by bike.','我騎腳踏車上學。'],['It takes thirty minutes on foot.','走路要三十分鐘。']]]],
+ mc:[['A: How can I get to the library? B: ___ for two blocks, then turn right.','Go straight','Go street','Going straight','Goes straight','指路用祈使句 Go straight。',1],['I go to school ___ bike.','by','on','in','with','by + 交通工具，不加 a / my。',2]],
+ fix:[['I go to school on bus every day.','on','by','with','at','by bus 才是固定用法。',2],['The post office is across the bank.','across','across from','cross','across to','「在…對面」是 across from。',1]],
+ ord:[['請問我要怎麼去火車站？','Excuse me, how can I get to the train station','問路句型 how can I get to ...?',0],['在第二個路口右轉。','Turn right at the second corner','祈使句 Turn right at ...。',1]],
+ fill:[['The bookstore is ___ the bank and the post office.','between','between A and B：在 A 和 B 之間。',1],['It takes thirty minutes to get there ___ foot.','on','走路 = on foot。',2]]},
+{id:'41',name:'八下 L1 比較級・as…as',rules:[
+ ['比較級：短字加 -er（taller）、字尾 y 改 ier（heavier）、長字用 more（more beautiful）',[['My room is bigger than yours.','我的房間比你的大。'],['This question is more difficult than that one.','這題比那題難。']]],
+ ['不規則：good/well → better；bad → worse；many/much → more',[['English is easier than math for me.','對我來說英文比數學簡單。']]],
+ ['as + 原級 + as（一樣…）；加強比較級用 much / a lot / even，不用 very',[['She is as tall as her sister.','她和姊姊一樣高。'],['This movie is much more interesting.','這部電影有趣多了。']]]],
+ mc:[['Today is ___ than yesterday.','hotter','more hot','hot','the hottest','比較級：hot 要重複字母再加 er。',0],['This question is ___ than that one.','more difficult','difficulter','most difficult','difficult','多音節形容詞用 more。',0]],
+ fix:[['My bag is heavy than yours.','heavy','heavier','more heavy','heaviest','y 改 ier 再接 than。',0],['Tom is as taller as his father.','taller','tall','tallest','more tall','as ... as 中間用原級。',2]],
+ ord:[['我的房間比你的大。','My room is bigger than yours','bigger than 比較級。',0],['她跟她姊姊一樣高。','She is as tall as her sister','as + 原級 + as。',2]],
+ fill:[['English is ___ (easy) than math for me.','easier','y 改 ier。',0],['This movie is much ___ (interesting) than that one.','more interesting','長形容詞用 more。',0]]},
+{id:'42',name:'八下 L2 最高級・used to',rules:[
+ ['最高級：the + 形容詞-est / the most + 形容詞；範圍用 in（地方、團體）或 of（複數）',[['Mt. Jade is the highest mountain in Taiwan.','玉山是台灣最高的山。'],['Of all the students, Amy is the most careful.','全部學生中 Amy 最細心。']]],
+ ['one of the + 最高級 + 複數名詞：最…之一',[['He is one of the tallest boys in our class.','他是我們班最高的男生之一。']]],
+ ['used to + 原形：過去常常（現在不了）',[['I used to swim in the river.','我以前常在河裡游泳。']]]],
+ mc:[['Mt. Jade is the ___ mountain in Taiwan.','highest','higher','most high','high','短字最高級：the + 形容詞-est。',0],['He ___ play baseball, but now he plays tennis.','used to','is used to','use to','uses to','過去常常做某事：used to + 原形。',2]],
+ fix:[['She is the taller girl in my class.','taller','tallest','most tall','tall','最高級：the tallest。',0],['I used to going to school by bus.','going','go','goes','went','used to 後面接原形。',2]],
+ ord:[['他是我們班最高的男生。','He is the tallest boy in our class','the tallest + in + 團體。',0],['我以前常在河裡游泳。','I used to swim in the river','used to + 原形。',2]],
+ fill:[['Summer is the ___ (hot) season of the year.','hottest','hot 重複 t 加 est。',0],['Of all the students, Amy is the ___ (careful).','most careful','careful 是長形容詞，最高級用 most。',0]]},
+{id:'43',name:'八下 L3 連綴動詞・使役動詞',rules:[
+ ['連綴動詞 look / sound / smell / taste / feel / become + 形容詞（不是副詞）',[['The cake smells good.','蛋糕聞起來很香。'],['This song sounds great.','這首歌聽起來很棒。']]],
+ ['使役：make / let / have + 受詞 + 原形動詞',[['My mother lets me watch TV after dinner.','媽媽讓我晚餐後看電視。']]],
+ ['make + 受詞 + 形容詞：使…變得…',[['The news made her sad.','這消息讓她難過。']]]],
+ mc:[['The cake smells ___.','good','well','goodly','nicely','連綴動詞 smell 後面接形容詞。',0],['My mother lets me ___ TV after dinner.','watch','to watch','watching','watched','let + 受詞 + 原形動詞。',1]],
+ fix:[['You look happily today.','happily','happy','happiness','more happily','look 是連綴動詞，後面接形容詞。',0],['The teacher makes us cleaned the classroom.','cleaned','clean','to clean','cleaning','make + 受詞 + 原形動詞。',1]],
+ ord:[['這首歌聽起來很棒。','This song sounds great','sound + 形容詞。',0],['我爸爸不讓我晚睡。','My father doesn\'t let me stay up late','let + 受詞 + 原形。',1]],
+ fill:[['The soup tastes too ___ (salt).','salty','taste 後面接形容詞：salt → salty。',0],['Mom made me ___ (do) my homework first.','do','make + 受詞 + 原形動詞。',1]]},
+{id:'44',name:'八下 L4 副詞與比較',rules:[
+ ['形容詞加 -ly 變副詞：quick → quickly、careful → carefully、happy → happily',[['The boy answered the question quickly.','男孩很快回答了問題。']]],
+ ['特殊：good → well；fast / hard / late / early 形容詞和副詞同形',[['He speaks English very well.','他英文說得很好。']]],
+ ['副詞比較：Ann plays better than I do；as + 副詞 + as；長副詞用 more',[['He runs as fast as I do.','他跑得跟我一樣快。'],['Please speak more slowly.','請說慢一點。']]]],
+ mc:[['He speaks English very ___.','well','good','goodly','best','修飾動詞用副詞，good 的副詞是 well。',0],['Please drive ___. The road is wet.','carefully','careful','care','more care','修飾動詞 drive 用副詞。',1]],
+ fix:[['She sings beautiful.','beautiful','beautifully','beauty','beautifulness','sings 是動詞，要用副詞修飾。',1],['Tom studies hard than his brother.','hard','harder','more hard','hardest','後面有 than，要用比較級。',0]],
+ ord:[['請說慢一點。','Please speak more slowly','副詞比較：more slowly。',2],['他跑得跟我一樣快。','He runs as fast as I do','as + 副詞 + as。',2]],
+ fill:[['Ann plays the piano ___ (good) than I do.','better','good / well 的比較級是 better。',2],['The boy answered the question ___ (quick).','quickly','修飾動詞用副詞，加 -ly。',0]]},
+{id:'45',name:'八下 L5 感官動詞・反身代名詞',rules:[
+ ['感官動詞 see / hear / watch / notice + 受詞 + 原形 或 V-ing',[['I heard someone singing in the next room.','我聽見隔壁有人在唱歌。'],['I saw him walk into the classroom.','我看見他走進教室。']]],
+ ['反身代名詞：myself, yourself, himself, herself, itself, ourselves, yourselves, themselves',[['Sam cut himself while cooking.','Sam 煮飯時切到自己。']]],
+ ['常用：enjoy oneself 玩得開心、help oneself 自行取用、by oneself 獨自、teach oneself 自學',[['We enjoyed ourselves at the party.','我們在派對玩得很開心。']]]],
+ mc:[['I heard someone ___ in the next room.','singing','to sing','sings','sang','聽到「正在發生」：hear + 受詞 + V-ing。',0],['Sam cut ___ while he was cooking.','himself','him','his','herself','動作回到主詞自己，用反身代名詞 himself。',1]],
+ fix:[['We enjoyed us at the party.','us','ourselves','our','we','enjoy oneself，we 的反身代名詞是 ourselves。',2],['I saw Amy crossed the street.','crossed','cross','to cross','crosses','see + 受詞 + 原形 / V-ing。',0]],
+ ord:[['她自己做了這個蛋糕。','She made this cake herself','herself 強調「親自」。',1,['She herself made this cake']],['我看見他走進教室。','I saw him walk into the classroom','see + 受詞 + 原形。',0]],
+ fill:[['Please help ___ to some fruit, Tom.','yourself','help yourself：請自行取用。',2],['The kids can take care of ___ (they).','themselves','they 的反身代名詞是 themselves。',1]]},
+{id:'46',name:'八下 L6 不定代名詞・if・although',rules:[
+ ['someone / something 用在肯定句；anyone / anything 用在否定句、疑問句；no one / nothing 本身就是否定',[['There isn’t anything in the box.','盒子裡沒有東西。'],['I have nothing to say.','我沒什麼好說的。']]],
+ ['形容詞放在不定代名詞後面；不定代名詞當主詞視為單數',[['I want to eat something sweet.','我想吃點甜的。'],['Everyone is here now.','大家都到了。']]],
+ ['if 表示如果（現在式代替未來）；although 表示雖然，不和 but 同時用',[['Although he was tired, he kept working.','雖然他累了，他還是繼續工作。']]]],
+ mc:[['There isn\'t ___ in the box. It\'s empty.','anything','something','everything','nothing','否定句用 anything，nothing 已是否定。',0],['___ he was tired, he kept working.','Although','Because','If','So','「雖然…但是…」用 although。',2]],
+ fix:[['I want to eat something sweets.','sweets','sweet','sweetly','sweeter','形容詞放在 something 後面，用原級。',0],['Everyone are here now.','are','is','be','were','everyone 當主詞視為單數。',1]],
+ ord:[['我沒有什麼要說的。','I have nothing to say','nothing + to V。',0],['雖然他很累，他還是繼續工作。','Although he was tired he kept working','although 不和 but 同時用。',2]],
+ fill:[['Is there ___ in the room? I heard a noise. (any + 人)','anyone,anybody','疑問句用 anyone。',0],['___ you are free tomorrow, let\'s go hiking.','If','「如果」用 if。',2]]}
+];
+const TYPE_NAME={mc:'選擇',fix:'找錯',ord:'排句子',fill:'填空'};
+function gItems(L){const o=[];for(const t of['mc','fix','ord','fill'])(L[t]||[]).forEach((d,i)=>o.push({t,d,i,id:'2x'+L.id+t[0]+i,L}));return o}
+const gNorm=t=>t.toLowerCase().replace(/[’‘]/g,"'").replace(/[.?!,]/g,'').replace(/\s+/g,' ').trim();
+/* 一題：回傳 Promise<{ok}>。guided=true 時上方顯示規則提示、不計入戰績 */
+function gAsk(it,opt={}){
+  return new Promise(res=>{
+    const L=it.L,box=openModal(),d=it.d;let done=false;
+    box.append(el('div','tag',(opt.extra||'文法教室')+'・'+TYPE_NAME[it.t]+'・'+L.name));
+    if(opt.guided){const h=el('details','gtip');h.open=true;h.append(el('summary',null,'規則提示（引導練習可看）'));L.rules.forEach(r=>h.append(el('p',null,'・'+r[0])));box.append(h)}
+    const body=el('div','qbody'),fb=el('div','fb');box.append(body,fb);
+    const finish=(ok,answer,why,r)=>{
+      if(done)return;done=true;
+      if(!opt.guided)record({id:it.id,cat:'gr',g:2},ok);
+      beep(ok?880:150,ok?.15:.4);body.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+      fb.append(el('p',ok?'good':'bad',ok?'答對了！':'再想一下'));
+      if(!ok)fb.append(el('p','ans','正解：'+answer));
+      fb.append(el('p','why',why));
+      if(!ok&&L.rules[r])fb.append(el('p','why','回到規則：'+L.rules[r][0]));
+      const go=el('button','btn main','繼續');let w=ok?0:3;
+      const tick=()=>{go.disabled=w>0;go.textContent=w>0?'先看懂解析（'+w+'）':'繼續'};tick();
+      const iv=setInterval(()=>{if(w>0){w--;tick()}else clearInterval(iv)},1000);
+      go.onclick=()=>{clearInterval(iv);closeModal();res({ok})};fb.append(go);go.scrollIntoView({block:'nearest'});
+    };
+    const choices=(right,wrongs,why,r)=>{const g=el('div','opts');body.append(g);
+      shuffle([right,...wrongs]).forEach((o,i)=>{const b=el('button','btn opt',(i+1)+'. '+o);b.onclick=()=>{b.classList.add(o===right?'good':'bad');finish(o===right,right,why,r)};g.append(b)})};
+    if(it.t==='mc'){body.append(el('p','q',d[0]));choices(d[1],d.slice(2,5),d[5],d[6])}
+    else if(it.t==='fix'){
+      /* 第一步點出錯的字，第二步選正確的改法 */
+      const[s,wrong,right,d1,d2,why,r]=d;body.append(el('p','hint','這句有一個地方錯了。先點出錯的字。'));
+      const line=el('div','bank');body.append(line);const sub=el('div');body.append(sub);let step=1;
+      s.split(' ').forEach(w=>{const b=el('button','tile',w);b.onclick=()=>{if(step!==1||done)return;
+        const bare=w.replace(/[.?!,]/g,'');
+        if(bare!==wrong){step=0;b.classList.add('bad');finish(false,s.replace(wrong,right),'「'+bare+'」這個字沒有錯。錯的是「'+wrong+'」。'+why,r);return}
+        step=2;b.classList.add('good');line.querySelectorAll('button').forEach(x=>x.disabled=true);
+        sub.append(el('p','hint','對！那應該改成哪一個？'));
+        const g=el('div','opts');sub.append(g);
+        shuffle([right,d1,d2]).forEach((o,i)=>{const c=el('button','btn opt',(i+1)+'. '+o);c.onclick=()=>{c.classList.add(o===right?'good':'bad');finish(o===right,s.replace(wrong,right),why,r)};g.append(c)})};line.append(b)});
+    }else if(it.t==='ord'){
+      const[zh,en,why,r,alt=[]]=d;body.append(el('p','q',zh),el('p','hint','依序點選單字組成句子。'));
+      const slot=el('div','slot'),bank=el('div','bank'),chosen=[];body.append(slot,bank);
+      const words=en.split(' ');let mix=shuffle(words.map((p,i)=>({p,i})));if(mix.map(x=>x.p).join(' ')===en)mix.reverse();
+      const ok=el('button','btn main','送出');
+      const draw=()=>{slot.innerHTML='';chosen.forEach((c,k)=>{const b=el('button','tile',c.p);b.onclick=()=>{if(done)return;chosen.splice(k,1);c.b.disabled=false;draw()};slot.append(b)});ok.disabled=!chosen.length};
+      mix.forEach(c=>{const b=el('button','tile',c.p);c.b=b;b.onclick=()=>{b.disabled=true;chosen.push(c);draw();beep(500,.04)};bank.append(b)});
+      ok.onclick=()=>{const mine=chosen.map(c=>c.p).join(' '),right=[en,...alt].map(gNorm).includes(gNorm(mine));if(!right)fb.append(el('p','why','你的答案：'+mine));finish(right,en,why,r)};body.append(ok);draw();
+    }else{
+      const[s,ans,why,r]=d,acc=ans.split(',');body.append(el('p','q',s),el('p','hint','打出空格要填的字（括號是提示）'));
+      const inp=el('input','type');inp.id='answer';for(const[k,v]of Object.entries({autocomplete:'off',autocorrect:'off',autocapitalize:'none',spellcheck:'false','aria-label':'輸入答案'}))inp.setAttribute(k,v);
+      const ok=el('button','btn main','送出');
+      const send=()=>{const v=inp.value;if(!v.trim()||done)return;const right=acc.some(a=>gNorm(a)===gNorm(v));if(!right)fb.append(el('p','why','你打的是：'+v.trim()));finish(right,acc[0],why,r)};
+      ok.onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}};inp.onpaste=inp.ondrop=e=>e.preventDefault();
+      body.append(inp,ok);setTimeout(()=>inp.focus(),50);
+    }
+    box.scrollIntoView({block:'nearest'});
+  });
+}
+const gState=id=>(S.gram||(S.gram={}))[id]||{stars:0,tries:0,best:0};
+function gramHome(){
+  const b=openModal();b.append(el('h2',null,'文法教室・國二（康軒）'),el('p','hint','每一課：①讀規則 ②引導練習（可看提示）③闖關練習（不看提示）④答錯的補強。過關得星星，之後換天再滿分可升到三顆星。這裡不影響軍資與金幣，答題結果會進戰績與雷達圖。'));
+  const list=el('div','glist');b.append(list);
+  const need=GRAM.find(L=>gItems(L).some(it=>S.items[it.id]?.w));
+  for(const L of GRAM){
+    const st=gState(L.id),row=el('button','btn gl');
+    row.append(el('b',null,L.name),el('span',null,(st.stars?'★'.repeat(st.stars)+'☆'.repeat(3-st.stars):'☆☆☆')+(st.tries?'　最佳 '+st.best+'/6':'　尚未挑戰')+(need===L?'　‧建議複習':'')));
+    row.onclick=()=>gramLesson(L);list.append(row)}
+  const x=el('button','btn','回指揮中心');x.onclick=closeModal;b.append(x);
+}
+function gShowRules(L,next){
+  const b=openModal();b.append(el('div','tag','文法教室・先學規則'),el('h2',null,L.name));
+  L.rules.forEach((r,i)=>{const c=el('div','gcard');c.append(el('p','grule',(i+1)+'. '+r[0]));
+    r[1].forEach(([en,zh])=>{const p=el('p','gex');const s=el('button','btn say','🔊');s.onclick=()=>speak(en);p.append(s,el('span',null,' '+en),el('small',null,'　'+zh));c.append(p)});b.append(c)});
+  const go=el('button','btn main','我看懂了，開始引導練習');go.onclick=next;b.append(go);
+  const x=el('button','btn','返回課程列表');x.onclick=gramHome;b.append(x);
+}
+async function gramLesson(L){
+  gShowRules(L,async()=>{
+    const all=gItems(L),guided=[all.find(i=>i.t==='mc'),all.find(i=>i.t==='fill')];
+    for(const it of guided)await gAsk(it,{guided:true});
+    /* 闖關：其餘 6 題，各種題型交錯 */
+    const rest=shuffle(all.filter(i=>!guided.includes(i)));let right=0;const wrong=[];
+    for(let k=0;k<rest.length;k++){const r=await gAsk(rest[k]);if(r.ok)right++;else wrong.push(rest[k])}
+    /* 補強：答錯的再做一次（不計入分數） */
+    let fixed=0;for(const it of wrong){const r=await gAsk(it,{guided:true});if(r.ok)fixed++}
+    const st=gState(L.id),today=dayNo();let stars=st.stars||0;
+    if(right>=5)stars=Math.max(stars,1);if(right===6){if(st.perfectDay!=null&&st.perfectDay!==today)stars=3;else stars=Math.max(stars,2)}
+    if(right>=5)gMissionLesson();S.gram[L.id]={stars,tries:(st.tries||0)+1,best:Math.max(st.best||0,right),perfectDay:right===6?(st.perfectDay??today):st.perfectDay};save();
+    const b=openModal();b.append(el('h2',null,right>=5?'過關！':'再挑戰一次'),el('p','q',L.name+'：闖關 '+right+' / 6'+(wrong.length?'，補強救回 '+fixed+' / '+wrong.length:'')),
+      el('p','hint','目前星星：'+'★'.repeat(stars)+'☆'.repeat(3-stars)+(stars<3?'　（6 題全對，換一天再滿分可拿第三顆）':'　完美！')));
+    const again=el('button','btn main','再練一次這一課');again.onclick=()=>gramLesson(L);const back=el('button','btn','回課程列表');back.onclick=gramHome;b.append(again,back);
+  });
+}
+{const btn=document.createElement('button');btn.className='btn main';btn.id='toGram';btn.textContent='文法教室：國二規則＋練習';
+ $('#toArmory').after(' ',btn);btn.onclick=()=>{settleStale();gramHome()}}
+
+
+/* ===== 文法教室延伸：連擊手感、弱點敵人、每日任務、Boss、隨機事件、進步紀錄、出擊前熱身 ===== */
+let gCombo=0;
+{const _rec=record;record=function(q,ok){const r=_rec.apply(this,arguments);
+  if(ok){gCombo++;if([3,5,8,12].includes(gCombo))toast('🔥 連擊 ×'+gCombo+'！');if(q.cat==='gr')gMissionCorrect()}
+  else{gCombo=0;const c=document.querySelector('#card');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}}
+  return r}}
+/* 弱點敵人：文法敵人有機會變成你答錯過的題目 */
+{const _pick=pick;pick=function(map,cat){
+  if(cat==='gr'&&run&&Math.random()<.4){const c=[1,2,3].flatMap(g=>pool(g,'gr')).filter(q=>S.items[q.id]?.w&&S.items[q.id].due<=dayNo()&&!used.has(q.id));
+    if(c.length){const q={...c[Math.random()*c.length|0],weak:true};used.add(q.id);return q}}
+  return _pick.apply(this,arguments)}
+ const _ask=ask;ask=async function(q,label,opt){const w=q&&q.weak;const r=await _ask.call(this,q,w?'弱點敵人！'+label:label,opt);
+  if(w&&r.ok){const m=S.items[q.id];toast(m&&!m.w?'弱點已清除！':'弱點擊中！再答對一次就清除')}return r}}
+/* 每日任務與徽章（不給軍資、金幣） */
+const BADGES=[[3,'連續 3 天：文法新兵'],[7,'連續 7 天：文法老兵'],[14,'連續 14 天：文法教官'],[30,'連續 30 天：文法傳說']];
+function gMis(){const d=dayNo();let m=S.gmis;if(!m||m.d!==d)m=S.gmis={d,les:0,ok:0,done:false,streak:m?.streak||0,last:m?.last||0};return m}
+function gMissionCheck(){const m=gMis();if(m.done||!m.les||m.ok<8)return;m.done=true;
+  m.streak=(m.last===m.d-1)?m.streak+1:1;m.last=m.d;S.badges=S.badges||[];
+  for(const[n,name]of BADGES)if(m.streak>=n&&!S.badges.includes(name)){S.badges.push(name);setTimeout(()=>toast('獲得徽章：'+name),1800)}
+  save();toast('今日文法任務完成！連續 '+m.streak+' 天')}
+function gMissionLesson(){const m=gMis();m.les++;save();gMissionCheck()}
+function gMissionCorrect(){const m=gMis();m.ok++;save();gMissionCheck()}
+/* 首頁小面板 */
+{const box=document.createElement('div');box.id='gnudge';box.className='gnudge';$('#toArmory').before(box);
+ const _base=base;base=function(){_base.apply(this,arguments);gNudge()}}
+function gNudge(){const box=$('#gnudge');if(!box)return;box.innerHTML='';const m=gMis();
+  box.append(el('b',null,'今日文法任務'+(m.done?'　✔ 完成':'')),el('span',null,'過關 1 課（'+Math.min(m.les,1)+'/1）、答對 8 題文法（'+Math.min(m.ok,8)+'/8）　連續 '+(m.last===m.d||m.last===m.d-1?m.streak:0)+' 天'));
+  const weak=GRAM.find(L=>gItems(L).some(it=>S.items[it.id]?.w))||GRAM.find(L=>{const u=UNITS.find(u=>u.id===L.id);return u&&Object.keys(S.items).some(id=>S.items[id].w&&UNIT_OF[id]===L.id)});
+  if(weak){const b=el('button','btn','弱點：'+weak.name+'　去補強');b.onclick=()=>gramLesson(weak);box.append(b)}
+  if((S.badges||[]).length)box.append(el('small',null,'徽章：'+S.badges.join('、')))}
+/* 文法教室：Boss 關、快速複習 */
+const GBOSS=[['Boss① 過去式小隊',['31','32','33']],['Boss② 動詞型態指揮官',['34','35','36']],['Boss③ 比較級統領',['41','42','43']],['Boss④ 終極文法機甲',['44','45','46']]];
+{const _gh=gramHome;gramHome=function(){_gh.apply(this,arguments);const card=$('#card'),back=card.lastElementChild,list=card.querySelector('.glist');
+  const rv=el('button','btn main','快速複習 5 題（先考你的弱點）');rv.onclick=gReview;card.insertBefore(rv,list);
+  GBOSS.forEach(([n,ids],k)=>{const open=ids.every(i=>gState(i).stars>=1),won=(S.gram||{})['b'+k];
+    const r=el('button','btn gl');r.append(el('b',null,n+(won?'　★ 已擊敗':'')),el('span',null,open?'5 題・3 條命・答錯扣 1 命':'先讓前三課各過關一次才能挑戰'));
+    r.disabled=!open;r.onclick=()=>gBoss(k);list.append(r)})}}
+async function gReview(){const all=GRAM.flatMap(gItems);const rank=it=>{const m=S.items[it.id];return !m?1:m.w?0:m.due<=dayNo()?2:3};
+  const set=shuffle(all).sort((a,b)=>rank(a)-rank(b)).slice(0,5);let ok=0;
+  for(let i=0;i<set.length;i++){const r=await gAsk(set[i],{extra:'快速複習 '+(i+1)+'/5'});if(r.ok)ok++}
+  const b=openModal();b.append(el('h2',null,'複習完成'),el('p','q','答對 '+ok+' / 5'));const x=el('button','btn main','回課程列表');x.onclick=gramHome;b.append(x)}
+async function gBoss(k){const[n,ids]=GBOSS[k];let hp=3;
+  const set=shuffle(ids.flatMap(i=>gItems(GRAM.find(L=>L.id===i)).filter(it=>it.t==='fix'||it.t==='ord'||it.t==='fill'))).slice(0,5);
+  for(let i=0;i<set.length&&hp>0;i++){const r=await gAsk(set[i],{extra:n+'　命 '+'❤'.repeat(hp)+'♡'.repeat(3-hp)});if(!r.ok)hp--}
+  const win=hp>0;if(win){(S.gram=S.gram||{})['b'+k]=1;S.badges=S.badges||[];if(!S.badges.includes(n)){S.badges.push(n)}save();gMissionLesson()}
+  const b=openModal();b.append(el('h2',win?'good':'bad',win?'擊敗 Boss！':'被擊倒了'),el('p','q',n+'　剩餘命 '+hp+' / 3'),el('p','hint',win?'獲得徽章「'+n+'」。':'回去複習一下規則再挑戰，Boss 不會跑。'));
+  const x=el('button','btn main','回課程列表');x.onclick=gramHome;b.append(x)}
+/* 隨機事件：撿到物資後有機會觸發 */
+{const _ap=Item.prototype.apply;Item.prototype.apply=function(){_ap.apply(this,arguments);
+  if(Math.random()>.35||modalOpen)return;
+  setTimeout(async()=>{if(modalOpen||!run)return;const safe=Math.random()<.5,its=GRAM.flatMap(gItems).filter(i=>i.t===(safe?'fix':'ord')),it=its[Math.random()*its.length|0];
+    toast(safe?'發現保險箱！答對才打得開':'無線電求救！');const r=await gAsk(it,{extra:safe?'隨機事件・保險箱':'隨機事件・無線電求救'});
+    if(r.ok){if(safe){addStat('hint',1);toast('保險箱打開：晶片提示 +1')}else{addStat('repair',.05);toast('友軍支援：修理速度 +0.05')}}else toast('事件失敗，沒有獎勵')},500)}}
+/* 進步紀錄：每週快照 */
+function gSnap(){const wk=dayKey(weekStart());S.snap=S.snap||{};if(!S.snap[wk]){S.snap[wk]=JSON.parse(JSON.stringify(S.stat));const ks=Object.keys(S.snap).slice(0,-4);ks.forEach(k=>delete S.snap[k]);save()}return wk}
+{const _tr=$('#toReport').onclick;$('#toReport').onclick=function(){_tr.apply(this,arguments);gProgress()}}
+function gProgress(){let box=$('#gprog');if(!box){box=el('div');box.id='gprog';$('#stats').after(box)}box.innerHTML='';
+  const wk=gSnap(),keys=Object.keys(S.snap).sort((a,b)=>new Date(a.replace(/-/g,'/'))-new Date(b.replace(/-/g,'/'))),i=keys.indexOf(wk),prev=keys[i-1];
+  const rate=(a,b)=>{const n=[0,0];for(const c in CAT){const x=a[c]||[0,0],y=b?b[c]||[0,0]:[0,0];n[0]+=x[0]-y[0];n[1]+=x[1]-y[1]}return n};
+  box.append(el('h2',null,'本週進步'));
+  const rows=[];for(const c in CAT){const now=S.stat[c]||[0,0],s0=S.snap[wk][c]||[0,0],thisW=[now[0]-s0[0],now[1]-s0[1]],p=prev?S.snap[prev][c]||[0,0]:null,lastW=p?[s0[0]-p[0],s0[1]-p[1]]:null;
+    const f=a=>a&&a[1]>0?Math.round(a[0]/a[1]*100)+'%（'+a[1]+' 題）':'—';
+    let arrow='';if(lastW&&lastW[1]>0&&thisW[1]>0){const d=thisW[0]/thisW[1]-lastW[0]/lastW[1];arrow=d>.02?' ▲':d<-.02?' ▼':' ＝'}
+    rows.push(CAT[c]+'　上週 '+f(lastW)+' → 本週 '+f(thisW)+arrow)}
+  box.append(el('pre','hint',rows.join('\n')));
+  const done=GRAM.filter(L=>gState(L.id).stars>0).length,stars=GRAM.reduce((a,L)=>a+gState(L.id).stars,0);
+  box.append(el('p',null,'文法教室：已過關 '+done+' / 12 課，星星 '+stars+' / 36　徽章 '+((S.badges||[]).length||'無')))}
+/* 出擊前熱身：2 題弱點題，全對得一次晶片提示 */
+{const _sr=startRun;startRun=async function(g){
+  if(S.inRun||modalOpen&&false)return _sr.apply(this,arguments);
+  if(S.warm&&Date.now()-S.warm<20*60000)return _sr.apply(this,arguments);
+  const ids=Object.keys(S.items).filter(id=>S.items[id].w&&S.items[id].due<=dayNo()&&/^[123](vocab|gr|tr)?/.test(id));
+  const qs=shuffle(ids).map(id=>{const gg=+id[0];return['vocab','gr','tr'].flatMap(c=>BANK[gg]?pool(gg,c):[]).find(q=>q.id===id)}).filter(Boolean).slice(0,2);
+  if(qs.length<2)return _sr.apply(this,arguments);
+  S.warm=Date.now();save();used=new Set();let ok=0;
+  for(let i=0;i<qs.length;i++){const a=await ask(qs[i],'出擊前熱身 '+(i+1)+'/2',{exam:false,noHint:true});if(a.ok)ok++}
+  const go=()=>{if(ok===2){PS();S.pstats.hint=(S.pstats.hint||0)+1;save();toast('熱身滿分：第一場晶片提示 +1')}return _sr.call(this,g)};
+  return go()}}
+
 </script>
 </body>
 </html>
