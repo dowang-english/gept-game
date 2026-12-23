@@ -597,7 +597,7 @@ function render(vp,lightVP,cam,T,lamp){
 /* ---------- 角色與物件造型 ---------- */
 function operator(x,z,a,walk,t){
   OP.step(walk);const R=rig(x,0,z,a),sw=0,bob=OP.bob(walk,t),o=gearOf('o'),U=o.u,V=o.v,T=o.t,D=V.map(v=>v*.7),K=[.07,.08,.09];
-  const armor=S.eq.a==='exo'?'heavy':S.eq.a,pack=S.eq.b==='void'?'big':S.eq.b,gun=S.eq.w,acc=S.eq.c;
+  const armor=S.eq.a==='exo'?'heavy':S.eq.a,pack=S.eq.b==='void'?'big':S.eq.b,gun=({revolver:'pistol',carbine:'smg',lmg:'rifle',railgun:'aurora'})[S.eq.w]||S.eq.w,acc=S.eq.c;
   if(S.eq.a==='exo')for(const s of[-1,1]){R('cube',s*.34,.5+bob,-.04,.05,.5,.07,[.6,.65,.72]);R('cube',s*.34,.72+bob,-.04,.08,.08,.1,[.3,1,.9],4)}
   if(acc==='band')R('cube',-.27,.66+bob,0,.16,.08,.2,[.9,.15,.12]);
   if(acc==='goggle')R('cube',0,1.0+bob,.13,.26,.07,.08,[1,.55,.1],4);
@@ -662,10 +662,14 @@ function chopper(x,y,z,t,col){const R=rig(x,y,z,-1.35),B=[.24,.3,.26],K=[.1,.11,
 const GEAR={
 w:{title:'武器',list:[
  {id:'pistol',n:'P1 手槍',p:0,d:'射程 2.5',range:2.5,bonus:1},
+ {id:'revolver',n:'守衛左輪',p:2000,d:'射程 2.8・擊毀獎勵 ×1.1',range:2.8,bonus:1.1},
  {id:'smg',n:'蜂鳥衝鋒槍',p:3000,d:'射程 3・擊毀獎勵 ×1.2',range:3,bonus:1.2},
+ {id:'carbine',n:'獵鷹卡賓槍',p:6000,win:3,d:'射程 3.5・擊毀獎勵 ×1.35',range:3.5,bonus:1.35},
  {id:'rifle',n:'鐵砧突擊步槍',p:9000,win:2,d:'射程 4・擊毀獎勵 ×1.5',range:4,bonus:1.5},
  {id:'sniper',n:'長空狙擊槍',p:18000,win:5,d:'射程 6・擊毀獎勵 ×1.7',range:6,bonus:1.7},
+ {id:'lmg',n:'磐石輕機槍',p:24000,win:8,d:'射程 4.5・擊毀獎勵 ×1.85',range:4.5,bonus:1.85},
  {id:'aurora',n:'極光步槍（傳說）',p:30000,win:10,d:'射程 5・擊毀獎勵 ×2',range:5,bonus:2},
+ {id:'railgun',n:'星軌電磁砲（傳說）',p:45000,win:15,d:'射程 6・擊毀獎勵 ×2.1',range:6,bonus:2.1},
  {id:'thunder',n:'雷霆脈衝槍（隱藏）',p:0,hidden:true,d:'射程 6・擊毀獎勵 ×2.2',range:6,bonus:2.2}]},
 a:{title:'護甲頭盔',list:[
  {id:'none',n:'作戰帽',p:0,d:'沒有防護',cut:0},
@@ -680,9 +684,15 @@ b:{title:'背包（安全箱）',list:[
 o:{title:'服裝',list:[
  {id:'green',n:'新兵叢林服',p:0,d:'標準配發',u:[.27,.33,.24],v:[.16,.2,.17],t:[.78,.95,.35]},
  {id:'desert',n:'沙漠迷彩',p:2500,d:'黃沙色系',u:[.68,.54,.34],v:[.42,.32,.2],t:[1,.6,.2]},
+ {id:'urban',n:'都市灰藍迷彩',p:3500,d:'灰藍色系',u:[.36,.4,.46],v:[.2,.23,.28],t:[.4,.75,1]},
  {id:'snow',n:'雪地突擊服',p:5000,win:1,d:'白色系',u:[.82,.85,.9],v:[.5,.56,.66],t:[.3,.8,1]},
+ {id:'woodland',n:'森林數位迷彩',p:6500,win:2,d:'深綠數位紋',u:[.2,.3,.18],v:[.12,.17,.1],t:[.9,.85,.3]},
+ {id:'navy',n:'海軍藍特戰服',p:11000,win:4,d:'深藍色系',u:[.1,.18,.34],v:[.06,.09,.18],t:[.3,.85,1]},
  {id:'night',n:'暗夜特勤服',p:8000,win:3,d:'黑色系、紅色識別燈',u:[.1,.11,.14],v:[.04,.04,.06],t:[1,.2,.25]},
+ {id:'crimson',n:'赤焰突擊服',p:15000,win:6,d:'暗紅色系、橘色識別燈',u:[.45,.1,.1],v:[.2,.06,.06],t:[1,.55,.15]},
+ {id:'cyber',n:'霓虹電子服',p:21000,win:9,d:'深藍黑、青綠光',u:[.1,.1,.18],v:[.05,.05,.1],t:[.2,1,.9]},
  {id:'gold',n:'黃金指揮官',p:25000,win:8,d:'傳說外觀',u:[.16,.14,.12],v:[.86,.66,.2],t:[1,.82,.25]},
+ {id:'royal',n:'皇家白金（傳說）',p:38000,win:14,d:'傳說外觀',u:[.88,.86,.82],v:[.62,.52,.3],t:[1,.9,.5]},
  {id:'phantom',n:'幻影迷彩（隱藏）',p:0,hidden:true,d:'紫光外觀',u:[.28,.2,.45],v:[.16,.1,.28],t:[.75,.45,1]}]},
 c:{title:'小配件（任務中撿到）',list:[
  {id:'none',n:'不配戴',p:0,d:''},
