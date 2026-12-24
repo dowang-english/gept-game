@@ -11,6 +11,11 @@
 .gtip{border:1px dashed var(--accent);padding:6px 10px;margin-bottom:10px;font-size:15px}.gtip p{margin:3px 0}
 .shake{animation:shk .35s}@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .gnudge{display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--accent);background:#ffffff08;padding:8px 12px;margin:10px 0}.gnudge small{color:#93a597}
+
+#gcombo{position:absolute;top:112px;left:50%;transform:translateX(-50%);background:#000a;border:1px solid var(--accent);padding:4px 12px;font:700 15px var(--disp);z-index:5;pointer-events:none}#gcombo.hot{border-color:#ffb020;color:#ffb020;animation:hotp .7s infinite alternate}@keyframes hotp{to{box-shadow:0 0 14px #ffb020}}
+.npcbtn{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:6;font:700 16px var(--disp);background:#ffb020;color:#111;border:0;padding:10px 16px;clip-path:var(--cut,none)}
+.gabil{display:flex;flex-direction:column;gap:5px;border-left:4px solid #ffb020;background:#ffffff08;padding:8px 12px;margin:10px 0}.arow{display:grid;grid-template-columns:78px 1fr 110px;gap:8px;align-items:center}.arow small{color:#93a597;font-size:12px}
+.npcreply{margin-top:10px}
 </style>
 </head>
 <body>
@@ -1094,9 +1099,20 @@ $('#toReport').onclick=()=>{
 };
 /* ---------- 跟讀：聽 → 跟著念 → 念錯重聽再念一次；無麥克風時改聽寫缺字 ---------- */
 let DICT=null,heard='',partial='',onStop=null;
-(async()=>{try{const d=await window.claude?.use?.('dictation');if(!d)return;DICT=d;
+function gSRShim(){const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SRc||DICT)return;
+  let rec=null,act=false,pf=()=>{},ff=()=>{},sf=()=>{};const MAP={'not-allowed':'not_granted','service-not-allowed':'not_granted','audio-capture':'unavailable','network':'upstream_error'};
+  DICT={active:()=>act,onPartial:f=>{pf=f},onFinal:f=>{ff=f},onState:f=>{sf=f},
+   start:o=>new Promise((res,rej)=>{let started=false;try{rec=new SRc()}catch(e){rej({code:'unavailable'});return}
+     rec.lang=(o&&o.language)||'en-US';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+     rec.onstart=()=>{act=true;started=true;res()};
+     rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)ff({text:r[0].transcript+' '});else it+=r[0].transcript}pf({text:it})};
+     rec.onerror=e=>{const c=MAP[e.error];if(!c)return;if(!started)rej({code:c});else sf({state:'idle',reason:c})};
+     rec.onend=()=>{act=false;sf({state:'idle',reason:'stopped'})};
+     try{rec.start()}catch(e){rej({code:'unavailable'})}}),
+   stop:()=>new Promise(r=>{if(!rec||!act){r();return}const prev=rec.onend;rec.onend=()=>{act=false;sf({state:'idle',reason:'stopped'});r()};try{rec.stop()}catch(e){r()}})}}
+(async()=>{try{const d=await window.claude?.use?.('dictation');if(!d){gSRShim();return}DICT=d;
   d.onPartial(e=>partial=e.text);d.onFinal(e=>{heard+=e.text;partial=''});
-  d.onState(e=>{if(e.state==='idle'&&e.reason&&e.reason!=='stopped'&&onStop){const f=onStop;onStop=null;f(e.reason)}})}catch(e){}})();
+  d.onState(e=>{if(e.state==='idle'&&e.reason&&e.reason!=='stopped'&&onStop){const f=onStop;onStop=null;f(e.reason)}})}catch(e){gSRShim()}})();
 const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),TENS=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
 const num=n=>n<20?ONES[n]:n<100?TENS[n/10|0]+(n%10?' '+ONES[n%10]:''):n<1000?ONES[n/100|0]+' hundred'+(n%100?' '+num(n%100):''):n<1e4?num(n/1000|0)+' thousand'+(n%1000?' '+num(n%1000):''):String(n);
 /* 辨識結果常寫成數字，比對前一律轉成英文單字 */
@@ -1425,7 +1441,7 @@ box.append(out,pick,inp);$('#report').append(note,box)})();
    敵人只造成視覺干擾；沒有倒數失敗、不扣生命、不陣亡。 */
 
 /* 玩家能力（第五階段）：存在 S.pstats，舊存檔沒有時用預設值 */
-const PS=()=>S.pstats||(S.pstats={search:1,repair:1,radar:1,hint:0});
+let PS=()=>S.pstats||(S.pstats={search:1,repair:1,radar:1,hint:0});
 function addStat(k,v){const s=PS();s[k]=Math.round((s[k]+v)*100)/100;save();const e=$('#pstat');e.classList.remove('up');void e.offsetWidth;e.classList.add('up');hudStat()}
 function hudStat(){const s=PS();$('#pstat').textContent='搜尋 '+s.search.toFixed(2)+'・修理 '+s.repair.toFixed(2)+'・雷達 '+Math.round(s.radar*100)+'%・提示 '+s.hint}
 
@@ -1886,6 +1902,183 @@ function gProgress(){let box=$('#gprog');if(!box){box=el('div');box.id='gprog';$
   for(let i=0;i<qs.length;i++){const a=await ask(qs[i],'出擊前熱身 '+(i+1)+'/2',{exam:false,noHint:true});if(a.ok)ok++}
   const go=()=>{if(ok===2){PS();S.pstats.hint=(S.pstats.hint||0)+1;save();toast('熱身滿分：第一場晶片提示 +1')}return _sr.call(this,g)};
   return go()}}
+
+
+/* ===== 戰鬥策略・角色能力升級・NPC 英文口說 =====
+   不改題庫與規則；軍資與金幣只在撤離結算時增加，答錯只扣「這趟身上的物資」。 */
+let gLast=null,gTyped=false;
+{const _sp=speak;let lt='',ls=0,tm=0;speak=function(tx,r,e){const n=Date.now();if(tx===lt&&n-ls<900&&!e)return;lt=tx;ls=n;
+  if(canSpeak)speechSynthesis.cancel();clearTimeout(tm);tm=setTimeout(()=>_sp(tx,r,e),90)}}
+/* ---------- 角色能力：由既有紀錄換算，舊存檔的努力也算 ---------- */
+const ABIL=[
+ {k:'v',n:'單字',th:[50,150,300,500],val:()=>(S.stat.vocab||[0,0])[0],u:'題答對',eff:'撿取速度 +0.05／級'},
+ {k:'g',n:'文法',th:[3,8,16,28],val:()=>GRAM.reduce((a,L)=>a+gState(L.id).stars,0),u:'顆星',eff:'修理速度 +0.05／級（干擾更短）'},
+ {k:'l',n:'聽力',th:[10,30,60,100],val:()=>(S.stat.ls||[0,0])[0],u:'題答對',eff:'雷達更新 +5%／級'},
+ {k:'r',n:'閱讀',th:[5,15,30,50],val:()=>(S.stat.rd||[0,0])[0],u:'題答對',eff:'每 2 級，每趟開局多 1 次晶片提示'}];
+const abLv=a=>1+a.th.filter(x=>a.val()>=x).length;
+function abBonus(){const L={};ABIL.forEach(a=>L[a.k]=abLv(a)-1);return{search:.05*L.v,repair:.05*L.g,radar:.05*L.l,hint:L.r>>1}}
+{const raw=PS;PS=function(){const s=raw(),b=abBonus(),o={};
+  for(const k of['search','repair','radar'])Object.defineProperty(o,k,{get:()=>s[k]+b[k],set:v=>{s[k]=Math.round((v-b[k])*100)/100},enumerable:true});
+  Object.defineProperty(o,'hint',{get:()=>s.hint,set:v=>{s.hint=v},enumerable:true});return o}}
+function gAbilCheck(){const now={};ABIL.forEach(a=>now[a.k]=abLv(a));const old=S.abLv;
+  if(JSON.stringify(old)===JSON.stringify(now))return;S.abLv=now;save();
+  if(old)ABIL.forEach(a=>{if(now[a.k]>(old[a.k]||1))toast('能力升級：'+a.n+' Lv'+now[a.k]+'！'+a.eff.split('／')[0])})}
+function gAbilPanel(){let box=$('#gabil');if(!box){box=document.createElement('div');box.id='gabil';box.className='gabil';$('#gnudge').before(box)}
+  box.innerHTML='';box.append(el('b',null,'角色能力'));
+  for(const a of ABIL){const lv=abLv(a),v=a.val(),nx=a.th[lv-1],row=el('div','arow');
+    const bar=el('div','meter'),f=el('i');const lo=lv>1?a.th[lv-2]:0;f.style.width=(nx?Math.min(100,(v-lo)/(nx-lo)*100):100)+'%';bar.append(f);
+    row.append(el('span',null,a.n+' Lv'+lv),bar,el('small',null,nx?v+' / '+nx+' '+a.u:'已滿級'));row.title=a.eff;box.append(row)}
+  box.append(el('small',null,'單字／聽力／閱讀看答對題數，文法看文法教室的星星。加成有上限，不影響軍資與金幣。'))}
+/* ---------- 戰鬥策略 ---------- */
+const hardQ=q=>!!q&&(q.weak||q.g>(run&&run.g===1?1:2));
+{const _ask=ask;ask=async function(q,label,opt){const r=await _ask.call(this,q,label,opt);
+  gLast={q,ok:r.ok};const R=run;
+  if(R&&!(opt&&opt.exam)){
+    R.pg=R.gc||0;R.gc=r.ok?R.gc+1||1:0;R.gcrit=r.ok&&R.pg>=3;
+    if(!r.ok){R.loot.forEach(l=>l.v=Math.round(l.v*.85));toast('答錯：身上物資 −15%（已存的軍資不受影響）');hud()}
+    else if(R.gcrit)toast('💥 暴擊就緒！這次攻擊傷害加倍');
+    else if(R.gc===2)toast('再答對 1 題就會暴擊');
+    gComboHud();gAbilCheck()}
+  return r}}
+function gComboHud(){let e=$('#gcombo');if(!e){e=document.createElement('div');e.id='gcombo';$('#stage').append(e)}
+  const R=run;if(!R){e.hidden=true;return}e.hidden=false;const c=R.gc||0;
+  e.className=R.gcrit?'hot':'';e.textContent=R.gcrit?'連擊 ×'+c+'　💥 暴擊就緒':'連擊 ×'+c+(c>0&&c<3?'（'+(3-c)+' 題後暴擊）':'')}
+function gStunNear(except,r=3.5,sec=3){let n=0;for(const z of run.foes){if(z===except)continue;if(Math.hypot(z.px-P.px,z.py-P.py)<=r+1.5||Math.hypot(z.px-(except?except.px:P.px),z.py-(except?except.py:P.py))<=r){z.stun=Math.max(z.stun,sec);burst(z.px,1,z.py,[.5,.8,1],26);n++}}return n}
+{const _se=shootEnemy;shootEnemy=function(f,a,first){const R=run,crit=!!R.gcrit,hard=gLast&&gLast.ok&&hardQ(gLast.q);
+  _se.apply(this,arguments);
+  if(crit){R.gc=0;R.gcrit=false;gain('暴擊獎勵',Math.round(200*gearOf('w').bonus*(first?1.3:1)),false);burst(f.px,1.1,f.py,[1,.9,.3],60);beep(1400,.2,'triangle');toast('💥 暴擊！傷害加倍')}
+  if(hard){const n=gStunNear(f);toast('⚡ 特殊攻擊！'+(n?'附近 '+n+' 台敵人被震暈 3 秒':'（附近沒有其他敵人）'))}
+  gComboHud()}}
+/* 首領戰：暴擊一發扣 2 血；特殊攻擊震暈其他敵人 */
+bossFight=(src=>{const code=src.toString().replace('if(a.ok){f.hp--;','if(a.ok){f.hp-=gBossHit();');return(0,eval)('('+code+')')})(bossFight);
+function gBossHit(){const R=run,crit=!!R.gcrit;if(crit){R.gc=0;R.gcrit=false;toast('💥 暴擊！首領裝甲 −2')}
+  if(gLast&&gLast.ok&&hardQ(gLast.q)){const n=gStunNear(null,4,3);if(n)toast('⚡ 特殊攻擊！附近敵人被震暈')}
+  gComboHud();return crit?2:1}
+{const _hud=hud;hud=function(){_hud();gComboHud()}}
+/* ---------- 補給品：每日文法任務連續天數 ---------- */
+function gStreakNow(){const m=S.gmis;if(!m)return 0;const d=dayNo();return m.last>=d-1?m.streak||0:0}
+{const _s=startRun;startRun=async function(g){const r=await _s.apply(this,arguments);
+  if(run&&!run.gsup){run.gsup=1;const raw=PS,b=abBonus();
+    if(S.pstats&&b.hint>S.pstats.hint){S.pstats.hint=b.hint;save()}
+    const st=gStreakNow(),d=dayNo();
+    if(st>=3&&S.supplyDay!==d){S.supplyDay=d;const kit=st>=7?['medkit','chip']:[shuffle(['medkit','chip'])[0]];
+      kit.forEach(k=>{if(k==='medkit'){run.jamHalf=true;setTimeout(()=>toast('補給：小型急救包（下次干擾時間減半）'),600)}else{S.pstats.hint=(S.pstats.hint||0)+1;save();setTimeout(()=>toast('補給：資料晶片（下一題排除一個錯誤選項）'),1900)}});
+      setTimeout(()=>radio('Supply drop confirmed.','文法任務連續 '+st+' 天，補給已送達。'),300)}
+    gComboHud()}
+  return r}}
+/* ---------- NPC：腳本式英文口說 ---------- */
+const SR_=window.SpeechRecognition||window.webkitSpeechRecognition;
+const NUMW='\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|twenty|thirty|forty|fifty';
+const NPCS={
+1:[
+ {name:'Mia',role:'補給員',look:{o:'green',c:'band'},turns:[
+  {q:"Hello! What's your name?",zh:'他問你叫什麼名字。',hint:'My name is ...',ok:[/\b(my name is|i am|i'm|im|call me) [a-z]+/],fix:[[/\bmy name (am|are)\b|\bi (is|are)\b/,'be 動詞：I am ... / My name is ...。']],model:'My name is Tom.'},
+  {q:'How old are you?',zh:'他問你幾歲。',hint:'I am ... years old.',ok:[new RegExp("\\b(i am|i'm|im) (\\w+ )?("+NUMW+")\\b"),new RegExp('\\b('+NUMW+') years old\\b')],fix:[[/\bi have (\w+) years?\b/,'說年齡用 be 動詞：I am thirteen years old，不是 I have。'],[new RegExp('\\b('+NUMW+') year old\\b'),'兩歲以上要 years old（years 要加 s）。']],model:'I am thirteen years old.'},
+  {q:'What time do you get up on school days?',zh:'他問你上學日幾點起床。',hint:'I get up at ...',ok:[/\b(get up|wake up|got up|woke up) at \w+/],fix:[[/\bi (gets up|getting up|am get up)\b/,'I 後面用原形：I get up。']],model:'I get up at six thirty.'},
+  {q:'Do you have any brothers or sisters?',zh:'他問你有沒有兄弟姊妹。',hint:'I have ... / No, I do not.',ok:[/\b(have|has|got)\b.*\b(brother|brothers|sister|sisters)\b/,/\bno\b.*\bi (don't|do not)\b/,/\bonly child\b/],fix:[[/\bi has\b|\bi am have\b|\bi don't has\b|\bi doesn't\b/,'I 用 have；don\'t 後面接原形 have。']],model:'I have one brother.'}]},
+ {name:'Leo',role:'哨兵',look:{o:'desert',c:'goggle'},turns:[
+  {q:'What do you usually eat for breakfast?',zh:'他問你早餐通常吃什麼。',hint:'I usually eat ...',ok:[/\bi (usually |often |always |sometimes )?(eat|have|drink)\b/],fix:[[/\bi (eats|haves|drinks)\b/,'I 後面動詞用原形：I eat / I have。']],model:'I usually eat bread and eggs.'},
+  {q:'How often do you exercise?',zh:'他問你多常運動。',hint:'I exercise ... times a week.',ok:[/\b(every day|once|twice|\w+ times? a (week|day|month)|always|usually|often|sometimes|never|seldom)\b/],fix:[[new RegExp('\\b(two|three|four|five|2|3|4|5) time (a|per)\\b|\\bone times\\b'),'兩次以上要 times（three times a week）；一次是 once。']],model:'I exercise three times a week.'},
+  {q:'Is there a park near your home?',zh:'他問你家附近有沒有公園。',hint:'Yes, there is ... / No, there isn\'t.',ok:[/\bthere (is|are|isn't|aren't|was)\b/,/\bthere's\b/],fix:[[/\bthere (have|has)\b|\bhave a park\b/,'「有」用 There is / There are，不用 there have。']],model:'Yes, there is a park near my home.'},
+  {q:'Can you swim?',zh:'他問你會不會游泳。',hint:'Yes, I can. / No, I can\'t.',ok:[/\bi (can|can't|cannot)\b/,/\b(yes|no)\b/],fix:[[/\bcan (to \w+|\w+ing)\b|\bcan (swims|runs|plays|speaks|cooks|dances|sings|draws)\b/,'can 後面直接接原形動詞：I can swim。']],model:'Yes, I can swim.'}]}],
+2:[
+ {name:'Dr. Chen',role:'醫護兵',look:{o:'snow',c:'charm'},turns:[
+  {q:"You look pale. What's wrong?",zh:'他說你臉色很差，問你怎麼了。',hint:'I have a ...',ok:[/\b(i have|i've got|i got|i feel|i'm sick|i am sick)\b/,/\bmy \w+ hurts?\b/],fix:[[/\bi (has|haves)\b|\bi am have\b/,'I 後面用 have，不是 has。']],model:'I have a headache.'},
+  {q:'Why did you stay up late last night?',zh:'他問你昨晚為什麼熬夜。',hint:'Because ...',ok:[/\bbecause\b/],fix:[[/\bbecause\b.*\bso\b|\bso\b.*\bbecause\b/,'because 和 so 不能放在同一句，擇一使用。']],model:'Because I had a lot of homework.'},
+  {q:'What did you do yesterday?',zh:'他問你昨天做了什麼。',hint:'I went / I played ...',ok:[/\bi (\w+ed|went|saw|ate|had|did|was|were|bought|made|took|came|got|read|wrote|met|ran|swam|slept)\b/],fix:[[/\b(i|we) (goed|buyed|eated|runned|writed|taked|maked|comed|seed|haved)\b/,'不規則動詞要用特別的過去式：went, bought, ate, ran...。'],[/\byesterday,? (i|we) (go|see|eat|buy|make|take|come|get|run|swim|sleep|meet|have|do|play|watch|study|visit|cook|stay)\b|\b(i|we) (go|see|eat|buy|make|take|come|get|run|swim|sleep|meet|have|do|play|watch|study|visit|cook|stay)\b[^.]*\byesterday\b/,'yesterday 是過去時間，動詞要用過去式（went, played...）。']],model:'I went to the park and played basketball.'},
+  {q:'What were you doing when the typhoon came?',zh:'他問颱風來的時候你在做什麼。',hint:'I was ...ing',ok:[/\b(i|we) (was|were) \w+ing\b/],fix:[[/\bi were\b|\bwe was\b/,'I 配 was，we 配 were。'],[/\b(i|we) (was|were) (go|play|watch|sleep|read|study|cook|eat|do|sit|walk|run)\b/,'過去進行式：was / were + V-ing。']],model:'I was sleeping at home.'}]},
+ {name:'Sam',role:'路人',look:{o:'urban',c:'antenna'},turns:[
+  {q:'Excuse me. How can I get to the train station from here?',zh:'他問你怎麼去火車站（請你指路）。',hint:'Go straight and turn right.',ok:[/\b(go straight|turn (left|right)|walk|it's|it is|next to|across from|between|at the corner)\b/],fix:[[/\bgo (to )?straightly\b|\bgo street\b|\bturn to (the )?(left|right)\b/,'Go straight / Turn left 不加 to，也不加 -ly。']],model:'Go straight and turn right at the corner.'},
+  {q:'How long does it take to get there?',zh:'他問到那裡要多久。',hint:'It takes about ... minutes.',ok:[/\bit takes\b|\babout \w+\b|\bminutes?\b|\ban hour\b|\bhalf an hour\b/],fix:[[/\bit (take|taking)\b/,'It takes + 時間。'],[new RegExp('\\b('+NUMW+') minute\\b'),'兩分鐘以上，minute 要加 s（minutes）。']],model:'It takes about ten minutes.'},
+  {q:'How do you go to school?',zh:'他問你怎麼去上學。',hint:'I go to school by ...',ok:[/\bby (bus|bike|train|mrt|car|scooter|metro|bicycle)\b|\bon foot\b|\bwalk\b/],fix:[[/\bby (a|the|my) (bus|bike|train|car|scooter)\b|\bon (bus|bike|train)\b|\bby foot\b|\bby walk\b/,'交通方式：by bus（不加 a / the / my）；走路是 on foot。']],model:'I go to school by bike.'},
+  {q:'Is there a convenience store near here?',zh:'他問這附近有沒有便利商店。',hint:'Yes, there is ...',ok:[/\bthere (is|are|isn't|aren't)\b|\bthere's\b/,/\b(yes|no)\b/],fix:[[/\bthere (have|has)\b/,'「有」用 There is / There are。']],model:'Yes, there is one next to the bank.'}]}],
+3:[
+ {name:'Kai',role:'工程師',look:{o:'cyber',c:'goggle'},turns:[
+  {q:'Which is more interesting, English or math?',zh:'他問英文和數學哪個比較有趣。',hint:'English is more interesting than ...',ok:[/\b(more|\w+er)\b.*\bthan\b/,/\binteresting\b/],fix:[[/\b(\w+er|more \w+) then\b/,'比較級後面接 than，不是 then。'],[/\bmore (easier|bigger|taller|better|harder)\b|\b(gooder|more good|more easy|interestinger)\b/,'比較級不能 more 和 -er 一起用；good 的比較級是 better。']],model:'I think English is more interesting than math.'},
+  {q:'What is the most beautiful place in Taiwan, in your opinion?',zh:'他問你覺得台灣最美的地方在哪。',hint:'The most beautiful place is ...',ok:[/\bthe most \w+\b|\bthe \w+est\b|\bbeautiful\b/],fix:[[/\bmost \w+est\b|\bmost (tall|big|high|old|large|cheap|nice|good)\b/,'最高級：短字用 the + -est；長字用 the most + 形容詞，兩種不能混用。']],model:'The most beautiful place is Sun Moon Lake.'},
+  {q:'What did you use to do when you were little?',zh:'他問你小時候常常做什麼。',hint:'I used to ...',ok:[/\bused to \w+/],fix:[[/\bused to (\w+ing|went|played|did|was|were|had)\b|\buse to\b|\b(am|is|are) used to (go|play|eat|swim|watch)\b/,'過去常常：used to + 原形動詞。']],model:'I used to play in the park every day.'},
+  {q:'Do you think robots will take our jobs in the future?',zh:'他問你覺得未來機器人會搶走我們的工作嗎。',hint:'I think / I don\'t think ...',ok:[/\b(yes|no|maybe|i think|i don't think|i hope)\b/,/\bwill\b/],fix:[[/\bwill (goes|takes|helps|makes|plays|does|has|gets|comes|becomes|is|are|was)\b|\bwill to\b|\bwills\b/,'will 後面接原形動詞：will take / will help。']],model:'I think robots will help us, but they will not take all jobs.'}]},
+ {name:'Nora',role:'接應員',look:{o:'night',c:'antenna'},turns:[
+  {q:'Identify yourself. Who are you, and why are you here?',zh:'她要你表明身分，說明為什麼在這裡。',hint:"I'm ... and I'm here to ...",ok:[/\b(i am|i'm|im|my name is)\b/],fix:[[/\bi (is|are)\b/,'I 配 am。'],[/\b(want|need|plan|decide|hope) (go|going|goes|get|take)\b/,'want / need / plan / decide / hope 後面接 to + 原形。']],model:"I'm Tom, and I'm here to finish the mission."},
+  {q:'What do you plan to do after you leave this place?',zh:'她問你離開這裡後打算做什麼。',hint:'I plan to ...',ok:[/\bi (plan|want|need|hope|decide|will|am going)\b/,/\bi('m| am) going to\b|\bi'll\b/],fix:[[/\b(plan|want|need|hope|decide) (go|going|goes|get|take|have|eat|sleep|play|see|watch)\b|\bgoing to (goes|went|going|to)\b|\bwill (goes|went|going|to)\b/,'plan / want / decide 後面接 to + 原形；will / be going to 後面接原形。']],model:'I plan to go home and sleep.'},
+  {q:'If it rains tomorrow, what will you do?',zh:'她問你如果明天下雨你會做什麼。',hint:'I will ...',ok:[/\bi (will|would)\b|\bi'll\b|\bi('m| am) going to\b|\bstay\b/],fix:[[/\bif (it|i|you|we|they) will\b|\bif it (rain|rained)\b/,'if 條件句用現在式：If it rains，主要子句才用 will。']],model:'If it rains tomorrow, I will stay at home.'},
+  {q:'How was your trip here? Tell me about the weather.',zh:'她問你一路上怎麼樣、天氣如何。',hint:'It was ...',ok:[/\b(it was|was|were)\b.*\b(sunny|rainy|cloudy|windy|hot|cold|cool|warm|snowy|good|bad|terrible|great|nice)\b/],fix:[[/\bweather (were|are)\b|\bit be\b/,'the weather 是單數：The weather was ...。']],model:'It was cloudy and windy, but the trip was good.'}]}]};
+const gNz=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+function gJudge(T,said){const n=gNz(said);if(!n)return{r:'none'};
+  for(const[re,msg]of T.fix||[])if(re.test(n))return{r:'fix',msg};
+  if(n.split(' ').length>=2&&T.ok.some(re=>re.test(n)))return{r:'good'};
+  return{r:'miss'}}
+function gNpcPlace(R){const G=R.grid,cells=[];G.forEach((r,y)=>r.forEach((c,x)=>{if(c==='.'&&Math.hypot(x-P.x,y-P.y)>4)cells.push([x,y])}));
+  const defs=NPCS[R.g]||[],out=[],sp=shuffle(cells);
+  for(const d of defs){const i=sp.findIndex(c=>out.every(o=>Math.hypot(o.x-c[0],o.y-c[1])>6));const c=sp.splice(i<0?0:i,1)[0];if(!c)break;out.push({id:d.name,x:c[0],y:c[1],done:false})}return out}
+{const _snap=snapshot;snapshot=function(){_snap();if(run&&S.inRun&&run.npcs){S.inRun.npcs=run.npcs;save()}}}
+{const _res=resume;resume=function(){const s=S.inRun,sv=s&&s.npcs;_res();if(run){run.npcs=sv||gNpcPlace(run);snapshot()}}}
+{const _s2=startRun;startRun=async function(g){const r=await _s2.apply(this,arguments);if(run&&!run.npcs){run.npcs=gNpcPlace(run);snapshot()}return r}}
+{const _sc=scene;scene=function(t){_sc(t);if(!run||!run.npcs)return;
+  for(const n of run.npcs){const d=(NPCS[run.g]||[]).find(x=>x.name===n.id);if(!d)continue;const sv=S.eq;
+    S.eq={w:'pistol',a:'light',b:'small',o:d.look.o,c:d.look.c};
+    try{operator(n.x,n.y,Math.atan2(P.px-n.x,P.py-n.y),0,t)}finally{S.eq=sv}
+    ball(n.x,1.55+Math.sin(t*3+n.x)*.07,n.y,.17,.17,.17,n.done?[.3,1,.45]:[1,.85,.2],4)}}}
+/* 靠近 NPC：出現對話按鈕 */
+{const b=document.createElement('button');b.id='npcbtn';b.hidden=true;b.className='npcbtn';$('#stage').append(b);
+ const near=()=>run&&run.npcs&&!modalOpen&&!run.fighting?run.npcs.find(n=>Math.hypot(n.x-P.px,n.y-P.py)<1.5):null;
+ const _up=update;update=function(dt){_up(dt);const n=near();if(n){const d=NPCS[run.g].find(x=>x.name===n.id);b.hidden=false;b.textContent='💬 和 '+d.name+'（'+d.role+'）對話 [T]'+(n.done?'　已完成':'');b.onclick=()=>{b.hidden=true;npcTalk(n)}}else b.hidden=true};
+ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='t'&&!e.repeat&&!e.target.matches('input')){const n=near();if(n){e.preventDefault();b.hidden=true;npcTalk(n)}}})}
+/* 對話一回合：NPC 發問 → 玩家用麥克風（或打字）回答 → 判斷 → 糾正 → 跟讀示範 */
+function npcTurn(d,T,i,n){return new Promise(res=>{
+  const b=openModal();let tries=0,busy=false,sr=null,said='';
+  b.append(el('div','tag','NPC 口說・'+d.name+'（'+d.role+'）・第 '+(i+1)+'/'+n+' 句'));
+  const q=el('p','q','💬 '+T.q);b.append(q);const zh=el('p','hint','（'+T.zh+'　試試看：'+T.hint+'）');zh.hidden=true;b.append(zh);
+  const tools=el('div','voice'),again=el('button','btn say','🔊 再聽一次'),see=el('button','btn say','看中文與提示');again.onclick=()=>speak(T.q,.8);see.onclick=()=>{zh.hidden=false;see.disabled=true};tools.append(again,see);b.append(tools);
+  const area=el('div','npcreply'),fb=el('div','fb');b.append(area,fb);
+  const mic=el('button','btn main','🎤 開始回答'),typedBox=el('div'),inp=el('input','type'),send=el('button','btn','送出');
+  for(const[k,v]of Object.entries({autocomplete:'off',autocorrect:'off',autocapitalize:'none',spellcheck:'false','aria-label':'輸入英文回答'}))inp.setAttribute(k,v);
+  inp.placeholder='用英文打出你的回答';inp.onpaste=inp.ondrop=e=>e.preventDefault();typedBox.append(inp,send);
+  const canMic=!!(DICT||SR_);const spoke=()=>{};const swap=el('button','btn say',canMic?'麥克風不方便？改用打字':'');
+  typedBox.hidden=canMic&&!gTyped;if(canMic){area.append(mic,swap);if(gTyped)swap.hidden=true}else area.append(el('p','hint','這個裝置不能用麥克風，改用打字回答。'));area.append(typedBox);
+  swap.onclick=()=>{gTyped=true;typedBox.hidden=false;swap.hidden=true;inp.focus()};
+  const lock=()=>{mic.disabled=true;inp.disabled=true;send.disabled=true;swap.disabled=true};
+  const done=r=>{b.querySelectorAll('.say').forEach(x=>x.disabled=false);res(r)};
+  const show=(txt)=>{
+    const j=gJudge(T,txt);lock();fb.innerHTML='';
+    fb.append(el('p','hint','你說：'+(txt.trim()||'（沒有聽到聲音）')));
+    if(j.r==='good'){spStat(true);fb.append(el('p','good','回答得很好！NPC 聽懂了。'),el('p','ans','參考說法：'+T.model),el('p','hint','最後，跟著念一次參考說法。'));
+      shadow(fb,T.model,true).then(()=>{const go=el('button','btn main','繼續');go.onclick=()=>done('good');fb.append(go);go.scrollIntoView({block:'nearest'})});return}
+    spStat(false);
+    fb.append(el('p','bad',j.r==='fix'?'有一個小地方可以更好':j.r==='none'?'沒有聽到你的回答':'NPC 沒有抓到重點'));
+    if(j.r==='fix')fb.append(el('p','why',j.msg));
+    fb.append(el('p','ans','參考說法：'+T.model));
+    const row=el('div','voice');fb.append(row);
+    const follow=()=>{row.remove();shadow(fb,T.model,true).then(()=>{const go=el('button','btn main','下一句');go.onclick=()=>done(j.r==='fix'?'fix':'miss');fb.append(go)})};
+    if(tries<1){const re=el('button','btn main','再說一次（用示範修正）');re.onclick=()=>{tries++;fb.innerHTML='';mic.disabled=false;inp.disabled=false;send.disabled=false;swap.disabled=false;inp.value=''};const sk=el('button','btn','直接看示範並跟讀');sk.onclick=follow;row.append(re,sk)}
+    else follow()};
+  const finishMic=(txt,err)=>{if(!busy)return;busy=false;mic.textContent='🎤 開始回答';mic.disabled=false;
+    if(err){fb.innerHTML='';const WHY={not_granted:'瀏覽器沒有允許麥克風。預覽頁面是內嵌在 Claude 裡，麥克風常被擋；請改用 GitHub 上線網址開啟，並在網址列允許麥克風。',unavailable:'找不到可用的麥克風，或被別的程式佔用。',upstream_error:'語音辨識服務連不上，請檢查網路。',rate_limited:'辨識次數太多，請稍後再試。'};
+    fb.append(el('p','bad','麥克風無法使用（代碼：'+err+'）'),el('p','why',WHY[err]||'請改用打字回答。'));typedBox.hidden=false;swap.hidden=true;return}show(txt)};
+  mic.onclick=()=>{
+    if(!busy){busy=true;said='';if(canSpeak)speechSynthesis.cancel();mic.textContent='■ 說完了';fb.innerHTML='';
+      if(DICT){heard='';partial='';onStop=reason=>{if(reason&&['not_granted','unavailable','upstream_error','rate_limited'].includes(reason))finishMic('',reason);else finishMic((heard+' '+partial).trim())};
+        DICT.start({language:'en-US'}).catch(e=>{if(!busy)return;if(e.code==='dismissed'){busy=false;onStop=null;mic.textContent='🎤 開始回答';fb.append(el('p','hint','請按允許麥克風。'))}else if(e.code==='stopped')finishMic((heard+' '+partial).trim());else finishMic('',e.code||'error')})}
+      else{let err=null,txt='';sr=new SR_();sr.lang='en-US';sr.interimResults=true;sr.maxAlternatives=1;
+        sr.onresult=e=>{txt='';for(const r of e.results)txt+=r[0].transcript+' '};sr.onerror=e=>{err=e.error};
+        sr.onend=()=>{if(!busy)return;finishMic(txt.trim(),err&&!['no-speech','aborted'].includes(err)?err:null)};
+        try{sr.start()}catch(e){finishMic('',String(e.message||e))}}}
+    else{mic.disabled=true;if(DICT)DICT.stop().then(()=>{onStop=null;if(busy)finishMic((heard+' '+partial).trim())}).catch(()=>finishMic('','upstream_error'));else if(sr)sr.stop()}};
+  const go=()=>{const v=inp.value.trim();if(!v)return;show(v)};send.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};
+  speak(T.q,.8);b.scrollIntoView({block:'nearest'});
+})}
+async function npcTalk(npc){const R=run;if(!R||R.fighting||modalOpen)return;path=[];keys={};joy=null;
+  const d=NPCS[R.g].find(x=>x.name===npc.id),turns=shuffle(d.turns).slice(0,3);let good=0;
+  for(let i=0;i<turns.length;i++){const r=await npcTurn(d,turns[i],i,turns.length);if(run!==R)return;if(r==='good')good++}
+  const b=openModal();b.append(el('div','tag','NPC 口說・'+d.name),el('h2',good>=2?'good':'bad',good>=2?'聊得很順利':'再練習一下'),el('p','q','回答到重點 '+good+' / '+turns.length));
+  if(good>=2&&!npc.done){npc.done=true;const bonus=good===3;const kit=bonus?['medkit','chip']:[shuffle(['medkit','chip'])[0]];
+    kit.forEach(k=>{if(k==='medkit'){R.jamHalf=true;b.append(el('p','good','獲得補給：小型急救包（下次干擾時間減半）'))}else{PS().hint++;save();b.append(el('p','good','獲得補給：資料晶片（下一題排除一個錯誤選項）'))}});
+    b.append(el('p','hint','NPC 的補給每趟每位只會給一次，不會增加軍資或金幣。'));snapshot()}
+  else if(good>=2)b.append(el('p','hint','這位 NPC 這趟已經給過補給了，不過多練習口說也很棒。'));
+  else b.append(el('p','hint','還沒拿到補給。可以再和 '+d.name+' 聊一次，每次問題會換。'));
+  const x=el('button','btn main','回到行動');x.onclick=closeModal;b.append(x)}
+/* ---------- 首頁 ---------- */
+{const _b=base;base=function(){_b.apply(this,arguments);gAbilCheck();gAbilPanel();const nb=$('#npcbtn');if(nb)nb.hidden=true;gComboHud()}}
 
 </script>
 </body>
