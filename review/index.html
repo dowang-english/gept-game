@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>段考複習線上測驗</title>
+<meta name="claude:search" content="七、八年級第三次段考複習的線上選擇題測驗。作答後自動批改、顯示解析，分數自動畫成五科雷達圖比較強弱。">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1c2330;--sub:#5c6675;--line:#dde1e8;--acc:#2563c9;--ok:#1d7a46;--no:#b3341f}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--ink:#e8ebf0;--sub:#a3acba;--line:#333b47;--acc:#7aa9f5;--ok:#63c48b;--no:#f08a76}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}h2{font-size:18px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px}
+button{cursor:pointer}button.on,button.go{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+label{display:block;padding:4px 0;cursor:pointer}
+.ok{color:var(--ok)}.no{color:var(--no)}.sub{color:var(--sub);font-size:14px}
+svg{width:100%;max-width:460px;display:block;margin:0 auto}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:4px 8px;text-align:center}td:first-child,th:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>第三次段考複習線上測驗</h1>
+<p class="sub">從下拉選單選自己的名字，再選場次，作答後按「交卷」。系統自動批改，分數直接進雷達圖。成績存在這台裝置的瀏覽器裡，請固定用同一台。每場只記第一次的分數。</p>
+<div class="row"><label for="who">學生</label><select id="who"><option value="8">Holly（八年級）</option><option value="7">Sicily（七年級）</option></select></div>
+<div class="row" id="exams"></div>
+<section class="card">
+<h2 id="rt">我的五科強弱</h2>
+<div id="radar"></div>
+<p id="verdict"></p>
+<div id="scores"></div>
+<div class="row"><button id="copy">複製成績</button><span class="sub" id="copied"></span></div>
+</section>
+<div id="paper"></div>
+</main>
+<script>
+const S=['國文','英語','數學','自然','社會'];
+const E={a:'小考1（1/8）',b:'小考2（1/15）',c:'總複習考（1/17）'};
+// 每題：題目|正解|誘答|誘答|誘答|解析
+const Q={
+'7a':[
+`〈兒時記趣〉的「余」指誰？|作者自己|作者的父親|作者的老師|作者的朋友|文言文的「余」是第一人稱「我」。
+「明察秋毫」的「秋毫」原指|秋天鳥獸新生的細毛|秋天的落葉|秋收的稻穗|秋夜的月光|引申為極細微的事物。
+「項為之強」的「強」意思是|僵硬|強壯|勉強|強迫|通「僵」，指脖子久仰而僵硬。
+〈紙船印象〉中的紙船主要象徵|母愛與童年回憶|遠行的志向|生活的貧窮|友情的脆弱|由母親摺紙船的回憶寫對母親的感念。
+〈紙船印象〉藉紙船寫情感，這種寫法是|借物抒情|開門見山說理|按時間記帳|對話辯論|藉具體事物抒發情感。`,
+`Look! The boys ___ basketball.|are playing|play|plays|is playing|Look! 表示正在發生，主詞是複數。
+___ your mother cooking now?|Is|Are|Does|Do|主詞單數，現在進行式用 be 動詞。
+Tom ___ in the pool now.|is swimming|is swiming|swims|swimming|swim 要重複 m 再加 ing。
+I am reading. 的否定句是|I am not reading.|I don't reading.|I not am reading.|I amn't read.|be 動詞後加 not。
+What ___ they doing?|are|is|do|does|they 搭配 are。`,
+`化簡 3x＋5－2x－8|x－3|x＋13|5x－3|x＋3|(3x－2x)＋(5－8)。
+化簡 2(3x－1)－(x＋4)|5x－6|5x＋2|7x－6|5x＋3|括號前是負號要變號。
+x＝－2 時，5－3x＝？|11|－1|－11|1|5－3×(－2)＝5＋6。
+解 4x－7＝9|x＝4|x＝1/2|x＝－4|x＝2|4x＝16。
+解 3(x－2)＝2x＋5|x＝11|x＝7|x＝－1|x＝1|3x－6＝2x＋5。`,
+`手碰到燙的東西立刻縮回，控制中樞是|脊髓|大腦|小腦|心臟|這是反射，不必先經大腦判斷。
+走平衡木時主要協調平衡的是|小腦|大腦|腦幹|脊髓|小腦協調肌肉、維持平衡。
+胰島素的作用是|使血糖下降|使血糖上升|使心跳停止|幫助呼吸|升糖素才使血糖上升。
+植物的莖朝光源彎曲是|向光性|向地性|睡眠運動|反射弧|朝刺激來源生長。
+把訊息由受器傳到中樞的是|感覺神經|運動神經|內分泌腺|肌肉|途徑：受器→感覺神經→中樞→運動神經→動器。`,
+`清代臺灣商人的同業組織稱為|郊|行會所|公司田|番社|如泉郊、糖郊。
+清代臺中一帶的重要水利設施是|葫蘆墩圳|瑠公圳|曹公圳|嘉南大圳|葫蘆墩圳在今豐原一帶。
+冬季臺灣北部多雨，主要受何者影響？|東北季風|西南季風|梅雨鋒面|焚風|季風經海面帶來水氣，受地形抬升。
+五、六月因鋒面滯留的降雨是|梅雨|颱風雨|午後雷陣雨|寒潮|冷暖氣團勢力相當。
+老師未經同意公開學生成績，可能侵害|隱私權|參政權|財產權|工作權|成績屬個人資料。`],
+'7b':[
+`〈下雨天，真好〉的作者是|琦君|洪醒夫|沈復|胡適|作者常寫童年與故鄉。
+〈下雨天，真好〉用什麼串起回憶？|雨|月亮|火車|老樹|以雨天貫串各個生活片段。
+作者懷念雨天，背後思念的是|親人與故鄉|雨具|晴天|考試|雨天是引子，人與事才是思念對象。
+元宵節是農曆|正月十五|正月初一|八月十五|五月初五|新年後第一個月圓。
+下列何者是元宵節常見活動？|猜燈謎|划龍舟|掃墓|賞月吃月餅|賞花燈、猜燈謎是元宵習俗。`,
+`There ___ a cat under the table.|is|are|be|have|a cat 是單數。
+There ___ some books on the desk.|are|is|has|be|books 是複數。
+Are there ___ students in the classroom?|any|some|a|an|疑問句用 any。
+「書店旁邊」的英文是|next to the bookstore|under the bookstore|on the bookstore|in the bookstore|next to 表示在旁邊。
+There ___ some milk in the glass.|is|are|were|have|milk 不可數，用單數動詞。`,
+`雞兔共 20 隻、腳 56 隻，兔有幾隻？|8|12|10|6|4x＋2(20－x)＝56。
+某物打 8 折後 480 元，原價是|600 元|576 元|384 元|560 元|0.8x＝480。
+每人 5 顆剩 8 顆，每人 7 顆少 4 顆，共幾人？|6|12|2|8|5x＋8＝7x－4。
+某數的 3 倍加 5 等於 26，某數是|7|31/3|21|9|3x＝21。
+爸爸 40 歲、兒子 10 歲，幾年後爸爸年齡是兒子的 3 倍？|5|10|15|3|40＋x＝3(10＋x)。`,
+`吸氣時橫膈的變化是|下降|上升|不動|消失|胸腔變大，空氣流入。
+尿素主要在哪個器官製造？|肝臟|腎臟|膀胱|肺|肝臟製造，腎臟過濾排出。
+下列何者是內溫動物？|鳥|蜥蜴|青蛙|魚|靠自身代謝產熱維持體溫。
+天氣熱時皮膚血管會|擴張|收縮|阻塞|消失|增加散熱。
+飯後血糖升高，胰臟增加分泌|胰島素|升糖素|腎上腺素|生長激素|胰島素使血糖下降。`,
+`清代漳州人與泉州人的武裝衝突稱為|分類械鬥|民變|抗官|開港|依祖籍分群互鬥。
+在淡水行醫、傳教、辦學的是|馬偕|郁永河|劉銘傳|沈葆楨|馬偕是加拿大籍傳教士。
+臺灣西南沿海地層下陷的主因是|超抽地下水|颱風|地震頻繁|水庫太多|養殖等大量抽水所致。
+臺灣河川蓄水不易的原因是|坡陡流急、降雨季節不均|河川太長|全年少雨|地勢平坦|水很快流入海。
+原住民族部落的公共事務常透過何者討論？|部落會議|法院|股東會|里民抽籤|部落成員共同討論決定。`],
+'7c':[
+`〈兒時記趣〉的「物外之趣」指|超出事物本身的樂趣|戶外活動的樂趣|收藏物品的樂趣|讀書的樂趣|來自細察與想像。
+「夏蚊成雷」的修辭是|譬喻兼誇飾|設問|頂真|借代|把蚊聲比作雷聲。
+作者把蚊子想像成|群鶴|蜜蜂|蝴蝶|飛龍|「私擬作群鶴舞空」。
+〈紙船印象〉主要抒發|對母親的感念|對老師的敬佩|對時局的批評|對旅行的嚮往|紙船連結母愛。
+〈下雨天，真好〉的作者是|琦君|沈復|洪醒夫|周敦頤|作者常寫懷舊散文。`,
+`Listen! She ___.|is singing|sings|sing|are singing|Listen! 表示正在發生。
+___ there any water in the bottle?|Is|Are|Do|Does|water 不可數。
+We ___ TV now.|aren't watching|don't watching|not watch|isn't watching|現在進行式否定。
+球在椅子下面：The ball is ___ the chair.|under|on|in|next to|under 表示下方。
+There ___ two dogs in the park.|are|is|be|has|兩隻狗為複數。`,
+`化簡 4(x－2)－2x|2x－8|2x－2|6x－8|2x＋8|4x－8－2x。
+解 5x＋3＝2x＋18|x＝5|x＝7|x＝3|x＝15|3x＝15。
+解 (x－1)/3＝4|x＝13|x＝11|x＝7/3|x＝12|x－1＝12。
+三個連續整數和為 72，最大的數是|25|24|23|26|中間數 72÷3＝24。
+一枝筆 a 元，買 3 枝付 100 元，找回|100－3a|3a－100|100－a|97a|3 枝共 3a 元。`,
+`把感覺訊息傳到中樞的是|感覺神經|運動神經|聯絡肌肉|血液|受器傳向中樞。
+分泌生長激素的腺體是|腦垂腺|甲狀腺|胰島|腎上腺|影響生長發育。
+呼氣時橫膈|上升|下降|不動|收縮下移|胸腔變小，氣體排出。
+胰島素分泌不足可能造成|糖尿病|夜盲症|壞血病|貧血|血糖無法順利降低。
+含羞草被碰觸後小葉閉合，主要因為|膨壓改變|細胞分裂|光合作用|神經傳導|植物沒有神經。`,
+`清代臺灣的米主要運往|中國大陸|美國|歐洲|澳洲|供應大陸糧食。
+開港後的主要出口品是|茶、糖、樟腦|米、鹽、鐵|石油、煤、銅|棉花、咖啡、橡膠|國際市場需求大。
+臺灣夏秋常帶來豪雨的熱帶天氣系統是|颱風|寒潮|沙塵暴|焚風|帶來大量水氣。
+為解決枯水期缺水，主要興建|水庫|燈塔|港口|隧道|豐水期蓄水。
+看到同學被霸凌，適當做法是|告訴師長或通報|跟著起鬨|錄影上傳|當作沒看見|透過校園管道保護當事人。`],
+'8a':[
+`〈差不多先生傳〉的作者是|胡適|陳黎|周敦頤|琦君|以寓言諷刺馬虎。
+本文主要的寫作手法是|反諷|直接抒情|寫景|書信|表面稱讚、實際批評。
+差不多先生最後因何喪命？|請牛醫治病|出車禍|餓死|被官府處罰|他認為王大夫和汪大夫差不多。
+〈愛蓮說〉中蓮象徵|君子|隱士|富貴者|商人|「蓮，花之君子者也」。
+「陶後鮮有聞」的「鮮」意思是|少|新鮮|鮮豔|美味|讀ㄒㄧㄢˇ。`,
+`We are going to ___ Bangkok next week.|visit|visits|visiting|visited|be going to 加原形。
+It ___ me two hours to finish my homework yesterday.|took|spent|cost|paid|It takes＋人＋時間＋to V。
+The bag ___ me 500 dollars last week.|cost|took|spent|paid|物當主詞用 cost。
+She spends an hour ___ every day.|reading|to read|read|reads|spend＋時間＋V-ing。
+I paid 100 dollars ___ the book.|for|to|on|with|pay 錢 for 物。`,
+`解 x²－5x＋6＝0|x＝2 或 3|x＝－2 或 －3|x＝1 或 6|x＝－1 或 6|(x－2)(x－3)＝0。
+解 x²＝7x|x＝0 或 7|x＝7|x＝0|x＝±7|直接除以 x 會漏掉 0。
+x＝2 是 x²＋kx－6＝0 的根，k＝？|1|－1|5|2|4＋2k－6＝0。
+解 (x－3)²＝16|x＝7 或 －1|x＝7|x＝19|x＝±4|x－3＝±4。
+x²＋2x＋5＝0 的實數解有幾個？|0|1|2|無限多|b²－4ac＝－16。`,
+`100 g 水由 20℃ 升到 50℃，吸熱多少卡？|3000|5000|2000|300|100×1×30。
+質量、吸熱相同時，比熱大者升溫|較少|較多|相同|不會升溫|ΔT＝H÷(m×s)。
+太陽的熱主要靠何種方式到地球？|輻射|傳導|對流|蒸發|輻射不需介質。
+燒水時水中主要的傳熱方式是|對流|輻射|真空傳導|昇華|熱水上升、冷水下降。
+50 g 物質吸熱 200 卡升溫 20℃，比熱是|0.2|2|5|0.5|200÷(50×20)。`,
+`鴉片戰爭後簽訂的條約是|南京條約|馬關條約|辛丑和約|北京條約|1842 年簽訂。
+臺灣因哪個條約割讓給日本？|馬關條約|南京條約|天津條約|辛丑和約|甲午戰敗後簽訂。
+日本多地震的主因是|位於板塊交界帶|緯度高|雨量多|人口多|板塊擠壓。
+為爭取共同利益、不以執政為目的的團體是|利益團體|政黨|內閣|法院|政黨以執政為目標。
+民調支持度隨事件起伏，呈現公共意見的|變動性|固定性|私密性|強制性|意見隨時間改變。`],
+'8b':[
+`〈聲音鐘〉的「聲音鐘」指|小販的叫賣聲|教堂鐘聲|鬧鐘|上課鐘|叫賣聲按時出現像報時。
+〈聲音鐘〉主要運用的感官描寫是|聽覺|嗅覺|味覺|觸覺|以聲音為描寫對象。
+把叫賣聲比作時鐘，是什麼修辭？|譬喻|設問|映襯|頂真|以鐘喻聲。
+油桐花主要是什麼顏色？|白色|紫色|黃色|藍色|花落如雪，稱「五月雪」。
+隨腳步移動描寫不同景物的寫法是|移步換景|倒敘法|夾敘夾議|首尾呼應|觀察點改變，景物跟著改變。`,
+`How do I ___ to the train station?|get|getting|got|gets|助動詞後用原形。
+He ___ get up early every day.|has to|have to|has|must to|He 是第三人稱單數。
+Today is Sunday. You ___ have to go to school.|don't|aren't|doesn't|mustn't|don't have to 表示不必。
+We go to school ___ foot.|on|by|in|with|on foot 是固定用法。
+Turn left ___ Park Road.|on|of|for|at to|在某條路上轉彎用 on。`,
+`兩個連續正整數相乘為 132，較大的數是|12|11|13|66|11×12＝132。
+長比寬多 3、面積 40 的長方形，寬是|5|8|4|10|x(x＋3)＝40。
+全班 40 人，某組 8 人，相對次數是|20%|8%|32%|5%|8÷40。
+四組次數 3、7、12、8，前三組累積次數|22|12|30|19|3＋7＋12。
+某正數的平方比它的 2 倍多 15，此數是|5|3|15|7|x²－2x－15＝0，取正根。`,
+`下列何者是化合物？|水|氧氣|鐵|空氣|水由氫、氧化合；空氣是混合物。
+某原子有 11 個質子、12 個中子，質量數是|23|11|12|1|質子數＋中子數。
+發現電子的科學家是|湯姆森|拉塞福|查兌克|道耳頓|由陰極射線實驗發現。
+週期表的直行稱為|族|週期|類|序|橫列才是週期。
+二氧化碳的化學式是|CO₂|CO|C₂O|O₂|1 個碳、2 個氧。`,
+`清末代表女性意識覺醒的人物是|秋瑾|慈禧|李清照|花木蘭|提倡女權並參與革命。
+清末通商口岸中由外國人管理的區域是|租界|行省|藩屬|屯田|外人擁有管理權。
+日本進口原料、製成產品再出口，稱為|加工貿易|以物易物|轉口免稅|計畫經濟|日本天然資源少。
+公民投票是|對事投票|對人投票|選民意代表|選總統|公投決定政策或法案。
+一人一票、票票等值是哪一原則？|平等|普通|直接|無記名|每票價值相同。`],
+'8c':[
+`「濯清漣而不妖」的意思是|經清水洗滌卻不妖豔|在污泥中仍乾淨|香氣遠傳|直立不分枝|比喻樸實不媚俗。
+〈愛蓮說〉中菊象徵|隱逸者|君子|富貴者|勇士|菊，花之隱逸者也。
+「可愛者甚蕃」的「蕃」意思是|多|外族|茂密的葉|番茄|可愛的花很多。
+〈差不多先生傳〉諷刺的態度是|做事馬虎|過度節儉|愛慕虛榮|膽小怕事|凡事只要差不多。
+〈聲音鐘〉呈現的主要是|庶民生活的人情味|戰爭的殘酷|深山的寂靜|求學的艱辛|叫賣聲充滿生活活力。`,
+`It will ___ tomorrow.|rain|rains|raining|rained|will 加原形。
+It takes me 20 minutes ___ to school.|to walk|walking|walk|walked|It takes＋人＋時間＋to V。
+She doesn't ___ to work today.|have|has|having|had|doesn't 後用原形。
+We are going to ___ a train.|take|takes|taking|took|be going to 加原形。
+How long will you stay? 適當回答是|For three days.|Three times.|By bus.|On Monday.|問多久用 for＋時間。`,
+`解 x²－9＝0|x＝±3|x＝3|x＝9|x＝±9|(x＋3)(x－3)＝0。
+解 x²－6x＋9＝0|x＝3（重根）|x＝±3|x＝－3|x＝6 或 0|(x－3)²＝0。
+解 x²－2x－1＝0|x＝1±√2|x＝－1±√2|x＝1±√3|x＝±1|(x－1)²＝2。
+解 x²＋4x－1＝0|x＝－2±√5|x＝2±√5|x＝－2±√3|x＝－4±√5|(x＋2)²＝5。
+四組次數 5、10、15、10，第三組相對次數|37.5%|15%|30%|75%|15÷40。`,
+`物質吸熱公式 H＝|m×s×ΔT|m÷s×ΔT|m＋s＋ΔT|s×ΔT÷m|熱量＝質量×比熱×溫度變化。
+原子序等於|質子數|中子數|質量數|分子數|原子序＝質子數。
+原子中帶正電的粒子是|質子|電子|中子|分子|中子不帶電。
+水的化學式是|H₂O|HO₂|H₂|O₂|2 個氫、1 個氧。
+下列何者是元素？|鐵|水|食鹽|空氣|元素不能以一般化學方法再分解。`,
+`《辛丑和約》在哪個事件後簽訂？|八國聯軍|鴉片戰爭|甲午戰爭|英法聯軍|義和團事件引發八國聯軍。
+先後順序正確的是|自強運動→戊戌變法→八國聯軍|戊戌變法→自強運動→八國聯軍|八國聯軍→自強運動→戊戌變法|自強運動→八國聯軍→戊戌變法|約 1860 年代、1898、1900 年。
+日本工業主要集中在|太平洋沿岸|日本海沿岸|中央山地|北海道內陸|港口多、平原與人口集中。
+日本與南韓共同面臨的人口問題是|少子高齡化|嬰兒潮|性別全為男性|人口爆炸|勞動力減少。
+別人無法得知你投給誰，是哪一原則？|無記名|普通|平等|直接|保護投票自由。`]
+};
+const $=id=>document.getElementById(id);
+let store={};try{store=JSON.parse(localStorage.getItem('quiz115')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('quiz115',JSON.stringify(store))}catch(e){}};
+store.sc=store.sc||{};store.pick=store.pick||{};store.done=store.done||{};
+let g=store.g||'8',x=store.x||'a';
+const items=k=>Q[k].flatMap((block,s)=>block.split('\n').map((line,i)=>{
+ const p=line.split('|'),opts=p.slice(1,5),r=(p[0].length+i+s)%4;
+ return{id:s+'-'+i,s,q:p[0],a:p[1],why:p[5],opts:opts.slice(r).concat(opts.slice(0,r))}}));
+const el=(t,txt,c)=>{const n=document.createElement(t);if(txt!=null)n.textContent=txt;if(c)n.className=c;return n};
+function tabs(box,map,cur,set){box.replaceChildren(...Object.entries(map).map(([k,v])=>{const b=el('button',v,k===cur?'on':'');b.onclick=()=>{set(k);store.g=g;store.x=x;save();render()};return b}))}
+function radar(){
+ const pt=(i,f)=>{const a=i/5*2*Math.PI-Math.PI/2;return[230+Math.cos(a)*f*130,180+Math.sin(a)*f*130]};
+ const poly=fs=>fs.map((f,i)=>pt(i,f).join(',')).join(' ');
+ let h='<svg viewBox="0 0 460 360" role="img" aria-label="五科成績雷達圖">';
+ [.25,.5,.75,1].forEach(f=>h+=`<polygon points="${poly(S.map(()=>f))}" fill="none" stroke="var(--line)"/>`);
+ S.forEach((n,i)=>{const[a,b]=pt(i,1.25);h+=`<line x1="230" y1="180" x2="${pt(i,1)[0]}" y2="${pt(i,1)[1]}" stroke="var(--line)"/><text x="${a}" y="${b+5}" text-anchor="middle" fill="var(--ink)" font-size="15">${n}</text>`});
+ const style={a:['3 4',.4],b:['8 4',.7],c:['0',1]};
+ let last=null;
+ for(const k in E){const v=store.sc[g+k];if(!v)continue;last=k;h+=`<polygon points="${poly(v.map(n=>n/100))}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="${style[k][0]}" opacity="${style[k][1]}"/>`}
+ $('radar').innerHTML=h+'</svg>';
+ if(last){const v=store.sc[g+last],hi=Math.max(...v),lo=Math.min(...v),names=n=>S.filter((_,i)=>v[i]===n).join('、');
+  $('verdict').textContent=hi===lo?`${E[last]}：五科都是 ${hi} 分`:`${E[last]}：最強 ${names(hi)}（${hi}），需加強 ${names(lo)}（${lo}）`}
+ else $('verdict').textContent='交卷後這裡會顯示最強和需加強的科目。';
+ const t=el('table'),row=(c,tag)=>{const r=el('tr');c.forEach(v=>r.append(el(tag||'td',v)));t.append(r)};
+ row(['科目','小考1（點線）','小考2（虛線）','總複習考（實線）'],'th');
+ S.forEach((n,i)=>row([n,...Object.keys(E).map(k=>store.sc[g+k]?store.sc[g+k][i]:'—')]));
+ $('scores').replaceChildren(t);
+}
+function render(){
+ $('who').value=g;
+ tabs($('exams'),E,x,k=>x=k);
+ $('rt').textContent=(g==='8'?'Holly':'Sicily')+' 的五科強弱';
+ radar();
+ const key=g+x,list=items(key),pick=store.pick[key]=store.pick[key]||{},done=store.done[key],box=$('paper');
+ box.replaceChildren(el('h2',$('who').selectedOptions[0].text+' '+E[x]));
+ let sec=-1;
+ list.forEach((it,n)=>{
+  if(it.s!==sec){sec=it.s;box.append(el('h2',S[sec]))}
+  const c=el('div',null,'card');c.append(el('div',(it.id.split('-')[1]*1+1)+'. '+it.q));
+  it.opts.forEach(o=>{const l=el('label'),r=el('input');r.type='radio';r.name=it.id;r.checked=pick[it.id]===o;r.disabled=!!done;r.onchange=()=>{pick[it.id]=o;save()};l.append(r,' '+o);c.append(l)});
+  if(done){const ok=pick[it.id]===it.a;c.append(el('div',(ok?'✓ 答對':'✗ 答錯，正解：'+it.a)+'｜解析：'+it.why,ok?'ok':'no'))}
+  box.append(c)});
+ const bar=el('div',null,'row'),msg=el('span',null,'sub');
+ const b=el('button',done?'再練一次（不改已記錄的分數）':'交卷','go');
+ b.onclick=()=>{
+  if(done){delete store.done[key];store.pick[key]={};save();render();return}
+  const left=list.filter(it=>!pick[it.id]).length;
+  if(left){msg.textContent=`還有 ${left} 題沒作答`;return}
+  if(!store.sc[key])store.sc[key]=S.map((_,s)=>{const q=list.filter(it=>it.s===s);return Math.round(q.filter(it=>pick[it.id]===it.a).length/q.length*100)});
+  store.done[key]=true;save();render();$('radar').scrollIntoView({behavior:'smooth'})};
+ bar.append(b,msg);box.append(bar);
+}
+$('who').onchange=e=>{g=store.g=e.target.value;$('copied').textContent='';save();render()};
+$('copy').onclick=async()=>{
+ const text=[$('who').selectedOptions[0].text,...Object.keys(E).map(k=>E[k]+'：'+(store.sc[g+k]?S.map((n,i)=>n+store.sc[g+k][i]).join(' '):'未考'))].join('\n');
+ try{await navigator.clipboard.writeText(text);$('copied').textContent='已複製'}catch(e){$('copied').textContent=text}};
+render();
+</script>
+</body>
+</html>
